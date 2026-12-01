@@ -145,7 +145,7 @@ html[lang=en] .lnk b{transform:scaleX(-1)}html[lang=en] .svc:hover .lnk b{transf
 .lv3{position:relative;border-radius:24px;border:1px solid rgba(232,182,76,.35);background:radial-gradient(ellipse at 50% 30%,#18264A,#0A1020 70%);overflow:hidden;min-height:460px;cursor:grab;touch-action:pan-y}
 .lv3:active{cursor:grabbing}
 .lv3 canvas{display:block;position:absolute;inset:0;width:100%!important;height:100%!important}
-.lv3 .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut)}
+.lv3 .fl2d{position:absolute;}@media (max-width:560px){#lv3 .mlab span{font-size:10px}}.lv3 .fl2d{position:absolute;inset:0;width:100%;height:100%}.lv3 .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut)}
 .lv3 .tg{position:absolute;top:14px;inset-inline-start:14px;display:flex;gap:6px;flex-wrap:wrap;z-index:2}
 .lv3 .tg button{font:700 13px Cairo,sans-serif;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(7,12,23,.7);color:#C9D1E0;cursor:pointer}
 .lv3 .tg button.on{background:var(--gold);border-color:var(--gold);color:#1A1203}
@@ -956,12 +956,30 @@ function kpis(){const d=D[year],p=D[year==='2026'?'2025':null],sum=a=>a.reduce((
  document.getElementById('spark').innerHTML=`<defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E8B64C" stop-opacity=".45"/><stop offset="1" stop-color="#E8B64C" stop-opacity="0"/></linearGradient></defs><path d="M${pts.map(p=>p.join(' ')).join(' L')} L300 56 L0 56Z" fill="url(#sg)"/><path d="M${pts.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="#F7D98A" stroke-width="2.2" vector-effect="non-scaling-stroke"/>`;
  const lo=d.sales.indexOf(mn),q4=sum(d.sales.slice(9)),q4p=q4/S*100;
  document.getElementById('ins').innerHTML=en?`<strong>Insight:</strong> ${ME[bi]} is the peak month and Q4 brings ${q4p.toFixed(0)}% of yearly sales; ${ME[lo]} is the weakest — a good month for a targeted campaign.`:`<strong>قراءة سريعة:</strong> ${MA[bi]} هو شهر الذروة، والربع الأخير يحقق ${q4p.toFixed(0)}% من مبيعات العام، و${MA[lo]} الأضعف — شهر مناسب لحملة إعلانية موجهة.`}
-let started=false;
+let started=false,flat=false;
+// 2D fallback when WebGL is unavailable (some phones allow only one 3D context)
+function flatChart(){if(flat)return;flat=true;
+ box.querySelectorAll('canvas,.mlab').forEach(x=>x.remove());const ld=box.querySelector('.ld');ld&&ld.remove();
+ const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('class','fl2d');sv.setAttribute('preserveAspectRatio','none');box.insertBefore(sv,box.firstChild);
+ const C=['#E8B64C','#5B8DEF','#7FE0A8'],K=['sales','cost','net'],LA=['المبيعات','التكلفة','صافي الربح'],LE=['Sales','Cost','Net profit'];
+ function draw(){const W=Math.max(300,box.clientWidth),H=Math.max(300,box.clientHeight),en=isEn(),d=D[year],mx=Math.max(...D['2026'].sales,...D['2025'].sales)*1.08;
+  const top=64,bot=H-70,l=16,r=W-16,cw=(r-l)/12,bw=Math.min(16,cw/4.2);let h=`<defs>${C.map((c,i)=>`<linearGradient id="fg${i}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".35"/></linearGradient>`).join('')}</defs>`;
+  for(let g=0;g<=4;g++){const y=bot-(bot-top)*g/4;h+=`<line x1="${l}" x2="${r}" y1="${y}" y2="${y}" stroke="#2a3a60" stroke-opacity=".6" stroke-dasharray="3 5"/>`}
+  for(let i=0;i<12;i++){const mi=en?i:11-i,cx=l+cw*(i+.5);
+   for(let k=0;k<3;k++){const v=d[K[k]][mi],bh=Math.max(2,(bot-top)*v/mx),x=cx+(k-1.5)*bw*1.15;
+    h+=`<rect class="b" data-k="${k}" data-i="${mi}" x="${x}" y="${bot-bh}" width="${bw}" height="${bh}" rx="3" fill="url(#fg${k})"><animate attributeName="height" from="0" to="${bh}" dur=".7s" fill="freeze"/><animate attributeName="y" from="${bot}" to="${bot-bh}" dur=".7s" fill="freeze"/></rect>`}
+   h+=`<text x="${cx}" y="${bot+20}" text-anchor="middle" font-size="${W<560?10:12}" font-weight="700" fill="#DCE3F0" font-family="Cairo,sans-serif"${W<560?` transform="rotate(-40 ${cx} ${bot+20})"`:''}>${en?ME[mi]:MA[mi]}</text>`}
+  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.innerHTML=h}
+ draw();new ResizeObserver(draw).observe(box);addEventListener('langchange',()=>{draw();kpis()});
+ document.getElementById('lvT').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;year=b.dataset.y;document.querySelectorAll('#lvT button').forEach(x=>x.classList.toggle('on',x===b));kpis();draw()});
+ const show=e=>{const b=e.target.closest&&e.target.closest('rect.b');if(!b){tip.style.opacity=0;return}const en=isEn(),k=+b.dataset.k,i=+b.dataset.i,rc=box.getBoundingClientRect(),v=D[year][K[k]][i]*1000;
+  tip.innerHTML=`${en?ME[i]:MA[i]} · ${en?LE[k]:LA[k]}: <b>${fmt(v)}</b>`;tip.style.opacity=1;tip.style.left=Math.min(box.clientWidth-tip.offsetWidth-8,Math.max(8,e.clientX-rc.left+12))+'px';tip.style.top=Math.max(8,e.clientY-rc.top-44)+'px'};
+ box.addEventListener('pointermove',show);box.addEventListener('pointerdown',show);box.addEventListener('pointerleave',()=>tip.style.opacity=0)}
 function start(){if(started)return;started=true;kpis();
  try{
  const T=THREE,W=()=>box.clientWidth,H=()=>box.clientHeight;
  const r=new T.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(W(),H());r.outputEncoding=T.sRGBEncoding;
- box.insertBefore(r.domElement,box.firstChild);box.querySelector('.ld').remove();
+ const gl=r.getContext();if(!gl||gl.isContextLost())throw new Error('no-gl');box.insertBefore(r.domElement,box.firstChild);box.querySelector('.ld').remove();r.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();flatChart()});
  const sc=new T.Scene(),cam=new T.PerspectiveCamera(36,W()/H(),.1,100);
  sc.add(new T.HemisphereLight(0xdfe8ff,0x1a2238,.55));const sun=new T.DirectionalLight(0xfff1d6,.9);sun.position.set(5,9,6);sc.add(sun);const f2=new T.PointLight(0xe8b64c,1.2,30);f2.position.set(-6,4,-4);sc.add(f2);
  const root=new T.Group();sc.add(root);
@@ -994,8 +1012,9 @@ function start(){if(started)return;started=true;kpis();
  box.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();dist=Math.min(24,Math.max(10,dist+e.deltaY*.01))},{passive:false});
  const ray=new T.Raycaster(),mouse=new T.Vector2();let mpx=0,mpy=0,hover=false,cur=null;
  const fit=()=>{r.setSize(W(),H());cam.aspect=W()/H();dist=W()<560?28:23;cam.updateProjectionMatrix()};new ResizeObserver(fit).observe(box);fit();
- let vis=false;new IntersectionObserver(e=>vis=e[0].isIntersecting).observe(box);
- (function loop(t){requestAnimationFrame(loop);if(!vis||document.hidden)return;
+ let vis=true;new IntersectionObserver(e=>vis=e[e.length-1].isIntersecting).observe(box);
+ let frames=0;setTimeout(()=>{if(!flat&&(gl.isContextLost()||(vis&&frames===0)))flatChart()},4000);
+ (function loop(t){if(flat)return;requestAnimationFrame(loop);if(!vis||document.hidden)return;frames++;
   if(!drag){az+=vaz;vaz*=.92;if(auto&&t-idle>3500)az+=.0022}
   place();placeLabels();
   bars.forEach(b=>{const h=b.scale.y+(b.userData.h-b.scale.y)*.07;b.scale.y=h});
@@ -1003,7 +1022,7 @@ function start(){if(started)return;started=true;kpis();
    if(o!==cur){if(cur)cur.material=mats[cur.userData.k];cur=o||null;if(cur)cur.material=hi[cur.userData.k]}
    if(cur){const en=isEn(),u=cur.userData,v=D[year][KEY[u.k]][u.i]*1000;tip.innerHTML=`${en?ME[u.i]:MA[u.i]} · ${en?LBE[u.k]:LBA[u.k]}: <b>${fmt(v)}</b>`;tip.style.opacity=1;tip.style.left=Math.min(box.clientWidth-tip.offsetWidth-8,mpx+14)+'px';tip.style.top=Math.max(8,mpy-40)+'px'}else tip.style.opacity=0}
   r.render(sc,cam)})(performance.now());
- }catch(e){console.log(e);box.querySelector('.ld')&&(box.querySelector('.ld').textContent='—')}}
+ }catch(e){console.log(e);flatChart()}}
 new IntersectionObserver((e,o)=>{if(e[0].isIntersecting){o.disconnect();start()}},{rootMargin:'300px'}).observe(box);
 }
 
