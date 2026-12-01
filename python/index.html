@@ -874,7 +874,7 @@ function search(raw){
     <div class="res">${scored.slice(0,8).map(({it}) => `<a href="#${it.sec.id}" data-go="${it.uid}"><i>${it.sec.name}</i><b>${esc(it.t)}</b>${it.d?`<span>${esc(it.d)}</span>`:""}</a>`).join("")}</div>
     <div class="cards">${scored.filter(({it}) => !it.sec.practice).map(({it}) => card(it)).join("")}</div>${footer()}`;
 }
-const CONTACT = {email:"mohammadeldeeb.basel@gmail.com", phone:"002-01066660553", wa:"201066660553"};
+const CONTACT = {email:"info@aldeebdata.com", phone:"002-01066660553", wa:"201066660553"};
 function contactHTML(){
   const p = CONTACT.phone ? ` · <a href="https://wa.me/${CONTACT.wa}" target="_blank" rel="noopener">${CONTACT.phone}</a>` : "";
   return `<a href="mailto:${CONTACT.email}">${CONTACT.email}</a>${p}`;
