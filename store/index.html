@@ -302,7 +302,7 @@ b.onclick=function(){var n=document.documentElement.getAttribute('data-theme')==
 <a class="way" id="wWa" target="_blank" rel="noopener">واتساب<small>01508666176</small></a>
 <a class="way" href="tel:+201066660553">اتصال هاتفي<small>01066660553</small></a>
 <a class="way" href="https://t.me/aldeebdata" target="_blank" rel="noopener">تليجرام<small>t.me/aldeebdata</small></a>
-<a class="way" href="mailto:mohammadeldeeb.basel@gmail.com?subject=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D9%85%D8%AA%D8%AC%D8%B1%20%D9%82%D9%88%D8%A7%D9%84%D8%A8%20%D8%A7%D9%84%D8%AF%D9%8A%D8%A8">بريد إلكتروني<small>mohammadeldeeb.basel@gmail.com</small></a>
+<a class="way" href="mailto:info@aldeebdata.com?subject=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D9%85%D8%AA%D8%AC%D8%B1%20%D9%82%D9%88%D8%A7%D9%84%D8%A8%20%D8%A7%D9%84%D8%AF%D9%8A%D8%A8">بريد إلكتروني<small>info@aldeebdata.com</small></a>
 <button class="way" type="button" id="wBot">المساعد الذكي<small>متاح على مدار الساعة</small></button>
 </div>
 </div>
@@ -334,7 +334,7 @@ b.onclick=function(){var n=document.documentElement.getAttribute('data-theme')==
 </section>
 </main>
 
-<footer><div class="wrap">الديب لتحليل البيانات والبرمجيات — ALDEEB Data Analysis · سجل تجاري رقم 37319 — الإسكندرية<br><a href="https://aldeebdata.com/">الموقع الرئيسي</a>·<a href="#catalog">القوالب</a>·<a href="#faq">الأسئلة الشائعة</a>·<a href="#contact">تواصل معنا</a>·<a href="https://t.me/aldeebdata">تليجرام</a>·<a href="https://youtube.com/@aldeebdata">يوتيوب</a><br>Developed and provided by : Mohammad Aldeeb · 002-01066660553 · mohammadeldeeb.basel@gmail.com</div></footer>
+<footer><div class="wrap">الديب لتحليل البيانات والبرمجيات — ALDEEB Data Analysis · سجل تجاري رقم 37319 — الإسكندرية<br><a href="https://aldeebdata.com/">الموقع الرئيسي</a>·<a href="#catalog">القوالب</a>·<a href="#faq">الأسئلة الشائعة</a>·<a href="#contact">تواصل معنا</a>·<a href="https://t.me/aldeebdata">تليجرام</a>·<a href="https://youtube.com/@aldeebdata">يوتيوب</a><br>Developed and provided by : Mohammad Aldeeb · 002-01066660553 · info@aldeebdata.com</div></footer>
 <div class="zoom" id="zoom" role="dialog" aria-label="تكبير الصورة"><img id="zImg" alt=""><p id="zCap"></p></div>
 <button class="fab" type="button" id="fab" aria-label="فتح المساعد الذكي">💬 اسأل المساعد</button>
 <div class="chat" id="chat" role="dialog" aria-label="المساعد الذكي"><div class="top"><span><b>المساعد الذكي لمتجر الديب</b><small>يجيب عن الأسئلة الشائعة ويرشّح القالب المناسب</small></span><button class="x" type="button" id="chatX" aria-label="إغلاق">×</button></div><div class="msgs" id="msgs" aria-live="polite"></div><div class="quick" id="quick"></div><button class="human" type="button" id="human">التحدث إلى مسؤول الدعم</button><form class="send" id="sendF"><input id="ask" placeholder="اكتب سؤالك…" aria-label="سؤالك" autocomplete="off"><button type="submit">إرسال</button></form></div>
@@ -493,7 +493,7 @@ $('wWa').href=wa('السلام عليكم، لديّ استفسار عن متج�
 function inq(){const m=$('iMsg').value.trim();if(!m){$('iErr').style.display='block';$('iMsg').focus();return null}$('iErr').style.display='none';
 return 'استفسار من متجر قوالب الديب\nالاسم: '+($('iName').value.trim()||'—')+'\nالموضوع: '+$('iTopic').value+'\n\n'+m}
 $('iWa').onclick=()=>{const t=inq();if(t)window.open(wa(t),'_blank')};
-$('iMail').onclick=()=>{const t=inq();if(t)location.href='mailto:mohammadeldeeb.basel@gmail.com?subject='+encodeURIComponent('متجر قوالب الديب — '+$('iTopic').value)+'&body='+encodeURIComponent(t)};
+$('iMail').onclick=()=>{const t=inq();if(t)location.href='mailto:info@aldeebdata.com?subject='+encodeURIComponent('متجر قوالب الديب — '+$('iTopic').value)+'&body='+encodeURIComponent(t)};
 // ---- assistant (knowledge base, runs in the browser)
 const KB=[
 {k:['سعر','اسعار','بكام','تكلفه','كام','ثمن'],a:'الأسعار تبدأ من 50 جنيهًا، ويُحدَّد سعر كل ملف حسب حجمه ووظائفه، وهو مكتوب على بطاقة كل قالب. توجد باقات شاملة بأسعار أقل، وخصم 10% عند شراء ثلاثة ملفات و20% عند خمسة أو أكثر.'},
