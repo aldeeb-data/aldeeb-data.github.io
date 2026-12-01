@@ -207,6 +207,31 @@ html[lang=en] .lnk b{transform:scaleX(-1)}html[lang=en] .svc:hover .lnk b{transf
 #cd span{background:#1B2742;border:1px solid var(--line);border-radius:8px;padding:0 8px;font-weight:700;color:#F7F2E6}
 /* store service */
 .ss{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+/* websites service */
+.ws{display:grid;grid-template-columns:1.05fr 1fr;gap:44px;align-items:center}
+.ws-vis{position:relative;padding-bottom:40px}
+.brw{border-radius:14px;overflow:hidden;background:#0A0F1A;border:1px solid rgba(232,182,76,.28);box-shadow:0 40px 90px -30px rgba(0,0,0,.9)}
+.brw-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#121A2A;border-bottom:1px solid var(--line)}
+.brw-bar i{width:9px;height:9px;border-radius:50%;background:#3A4558}
+.brw-bar i:nth-child(1){background:#E0605A}.brw-bar i:nth-child(2){background:#E8B64C}.brw-bar i:nth-child(3){background:#4CC27A}
+.brw-url{flex:1;margin-inline-start:10px;background:#0A0F1A;border-radius:8px;padding:4px 10px;font-size:12px;color:#C9D1E0;direction:ltr;text-align:left;display:flex;gap:6px;align-items:center}
+.brw-url svg{width:11px;height:11px;stroke:#4CC27A;fill:none;stroke-width:2.4}
+.brw img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.ws-ph{position:absolute;bottom:0;inset-inline-start:-18px;width:31%;aspect-ratio:9/19;border-radius:22px;overflow:hidden;border:6px solid #1C2436;background:#0A0F1A;box-shadow:0 30px 60px -20px rgba(0,0,0,.9),0 0 0 1px rgba(232,182,76,.3)}
+.ws-ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.ws-tag{position:absolute;top:-14px;inset-inline-start:16px;z-index:2;background:linear-gradient(135deg,#F3D48A,#C9932F);color:#1A1306;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;box-shadow:0 10px 30px -10px rgba(232,182,76,.7)}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:46px}
+.pk>div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px;display:flex;flex-direction:column;gap:10px}
+.pk>div.hot{border-color:rgba(232,182,76,.55);box-shadow:0 0 0 1px rgba(232,182,76,.25),0 30px 60px -30px rgba(232,182,76,.35)}
+.pk h3{margin:0;font-size:19px;color:#F7F2E6}
+.pk small{color:var(--gold2);font-weight:600;font-size:13px}
+.pk ul{list-style:none;padding:0;margin:4px 0 8px;display:grid;gap:7px;font-size:14px;color:#C9D1E0;flex:1}
+.pk li{display:flex;gap:8px;align-items:flex-start}
+.pk li::before{content:"";flex:none;width:7px;height:7px;margin-top:8px;border-radius:50%;background:var(--gold2)}
+.pk .btn{align-self:flex-start}
+.ws-note{text-align:center;color:#B3BED3;font-size:14px;margin:22px auto 0;max-width:640px}
+@media (max-width:900px){.ws{grid-template-columns:1fr;gap:30px}.ws-vis{order:-1;margin-inline-start:14px}.pk{grid-template-columns:1fr}}
+
 .phone{position:relative;width:min(300px,78vw);aspect-ratio:9/18.5;margin:0 auto;border-radius:42px;background:#0A0F1A;border:10px solid #1C2436;box-shadow:0 40px 90px -30px rgba(0,0,0,.9),0 0 0 1px rgba(232,182,76,.3);overflow:hidden;transform:rotate(-4deg)}
 .phone::before{content:"";position:absolute;top:8px;left:50%;width:90px;height:22px;margin-left:-45px;border-radius:12px;background:#05080f;z-index:3}
 .scr{position:absolute;inset:0;padding:42px 12px 12px;background:#F6F3EC;color:#1B2232;display:flex;flex-direction:column;gap:9px;font-size:12px}
@@ -449,7 +474,7 @@ footer a{color:#B9C3D8;text-decoration:none}footer a:hover{color:var(--gold2)}
 <h3><span class="ar">المواقع الإلكترونية والصفحات</span><span class="en">Websites & landing pages</span></h3>
 <p><span class="ar">مواقع شركات ثنائية اللغة بمؤثرات ثلاثية الأبعاد وشهادة أمان، وصفحات تعريفية وكروت رقمية.</span><span class="en">Bilingual company websites with 3D effects and SSL, landing pages and digital business cards.</span></p>
 <div class="tags"><span><i class="ar">عربي/إنجليزي</i><i class="en">AR/EN</i></span><span>3D</span><span>SSL</span></div>
-<a class="lnk" href="#contact"><span class="ar">اطلب موقعك</span><span class="en">Request a website</span><b>←</b></a></article>
+<a class="lnk" href="#websites"><span class="ar">اطلب موقعك</span><span class="en">Request a website</span><b>←</b></a></article>
 <article class="svc tilt rv"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></div>
 <h3><span class="ar">الحملات الإعلانية الرقمية</span><span class="en">Digital ad campaigns</span></h3>
 <p><span class="ar">تخطيط حملات فيسبوك وإنستجرام وتنفيذها ومتابعتها بالأرقام، مع إعلانات فيديو وتقارير أداء دورية.</span><span class="en">Facebook and Instagram campaigns planned, run and measured, with video ads and regular reports.</span></p>
@@ -564,7 +589,35 @@ footer a{color:#B9C3D8;text-decoration:none}footer a:hover{color:var(--gold2)}
  </div>
 </section>
 
-<section id="games" class="alt">
+<section id="websites" class="alt">
+ <div class="wrap">
+  <div class="ws">
+   <div class="rv">
+    <div class="st" style="text-align:start;margin:0"><small>WEBSITES</small><h2><span class="ar">موقع احترافي باسم نشاطك</span><span class="en">A professional website in your name</span></h2><p><span class="ar">نصمّم موقع شركتك وننشره على دومين باسمك، ببريد رسمي وتجربة سريعة على الهاتف والحاسوب — بنفس مستوى هذا الموقع الذي تتصفحه الآن</span><span class="en">We design and publish your company website on your own domain, with an official email and a fast experience on phone and desktop — the same level as the site you are browsing now</span></p></div>
+    <ul class="feat">
+     <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><div><b><span class="ar">دومين باسمك وبريد رسمي</span><span class="en">Your own domain and official email</span></b><span><span class="ar">رابط مثل <bdi dir="ltr">yourcompany.com</bdi> وبريد مثل <bdi dir="ltr">info@yourcompany.com</bdi> يرفع ثقة عملائك من أول رسالة.</span><span class="en">A link like yourcompany.com and an info@ email that builds trust from the first message.</span></span></div></li>
+     <li><svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/></svg><div><b><span class="ar">تصميم فاخر بلمسة ثلاثية الأبعاد</span><span class="en">Premium design with a 3D touch</span></b><span><span class="ar">هوية بصرية متكاملة، وحركة وتأثيرات تليق بنشاطك، بالعربية والإنجليزية.</span><span class="en">A complete visual identity, motion and effects that suit your business, in Arabic and English.</span></span></div></li>
+     <li><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><div><b><span class="ar">سريع على الهاتف أولًا</span><span class="en">Fast, mobile first</span></b><span><span class="ar">صفحات خفيفة، وزر واتساب ثابت، ومعاينة بالشعار عند مشاركة الرابط.</span><span class="en">Light pages, a sticky WhatsApp button and a logo preview when the link is shared.</span></span></div></li>
+     <li><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg><div><b><span class="ar">جاهز لمحركات البحث ومرتبط بأعمالك</span><span class="en">Search-ready and linked to your work</span></b><span><span class="ar">تهيئة لجوجل، وربط بالمتجر ولوحات المتابعة وصفحات التواصل الاجتماعي.</span><span class="en">Google-ready, linked to your store, dashboards and social pages.</span></span></div></li>
+    </ul>
+    <div class="cta" style="justify-content:flex-start"><a class="btn gold" data-wa="السلام عليكم، أرغب في تنفيذ موقع إلكتروني لنشاطي."><span class="ar">اطلب موقعك الآن</span><span class="en">Request your website</span></a><a class="btn ghost" href="#top"><span class="ar">شاهد نموذجًا: هذا الموقع</span><span class="en">See a sample: this site</span></a></div>
+   </div>
+   <div class="rv ws-vis" aria-hidden="true">
+    <span class="ws-tag"><span class="ar">نموذج من أعمالنا</span><span class="en">From our work</span></span>
+    <div class="brw"><div class="brw-bar"><i></i><i></i><i></i><span class="brw-url"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>aldeebdata.com</span></div><img src="img/web-desk.jpg" alt="" loading="lazy"></div>
+    <div class="ws-ph"><img src="img/web-mob.jpg" alt="" loading="lazy"></div>
+   </div>
+  </div>
+  <div class="pk">
+   <div class="rv"><small><span class="ar">للبداية السريعة</span><span class="en">Quick start</span></small><h3><span class="ar">صفحة تعريفية</span><span class="en">Landing page</span></h3><ul><li><span class="ar">صفحة واحدة بأقسام نشاطك وخدماتك</span><span class="en">One page with your sections and services</span></li><li><span class="ar">زر واتساب وأرقام التواصل والموقع على الخريطة</span><span class="en">WhatsApp button, contacts and map</span></li><li><span class="ar">مناسبة للحملات الإعلانية</span><span class="en">Ideal for ad campaigns</span></li></ul><a class="btn ghost sm" data-wa="السلام عليكم، أرغب في صفحة تعريفية لنشاطي."><span class="ar">اطلب عرض سعر</span><span class="en">Get a quote</span></a></div>
+   <div class="rv hot"><small><span class="ar">الأكثر طلبًا</span><span class="en">Most requested</span></small><h3><span class="ar">موقع شركة متكامل</span><span class="en">Full company website</span></h3><ul><li><span class="ar">دومين باسمك وبريد رسمي</span><span class="en">Your domain and official email</span></li><li><span class="ar">تصميم فاخر بالعربية والإنجليزية</span><span class="en">Premium Arabic/English design</span></li><li><span class="ar">معرض أعمال وخدمات وأسئلة شائعة</span><span class="en">Portfolio, services and FAQ</span></li><li><span class="ar">تهيئة لمحركات البحث ومعاينة بالشعار</span><span class="en">SEO and logo link preview</span></li></ul><a class="btn gold sm" data-wa="السلام عليكم، أرغب في موقع شركة متكامل."><span class="ar">اطلب عرض سعر</span><span class="en">Get a quote</span></a></div>
+   <div class="rv"><small><span class="ar">للبيع أونلاين</span><span class="en">Sell online</span></small><h3><span class="ar">موقع ومتجر</span><span class="en">Website + store</span></h3><ul><li><span class="ar">كل مزايا موقع الشركة</span><span class="en">Everything in the company website</span></li><li><span class="ar">متجر بالمنتجات والأسعار وطلب على واتساب</span><span class="en">Store with products, prices and WhatsApp ordering</span></li><li><span class="ar">لوحة متابعة للطلبات والمبيعات</span><span class="en">Orders and sales dashboard</span></li></ul><a class="btn ghost sm" data-wa="السلام عليكم، أرغب في موقع ومتجر إلكتروني لنشاطي."><span class="ar">اطلب عرض سعر</span><span class="en">Get a quote</span></a></div>
+  </div>
+  <p class="ws-note rv"><span class="ar">التصميم والتنفيذ والنشر علينا، والتعديلات بعد التسليم متاحة. أرسل لنا اسم نشاطك وشعارك ونبدأ.</span><span class="en">Design, build and publishing are on us, with edits after delivery. Send us your business name and logo and we start.</span></p>
+ </div>
+</section>
+
+<section id="games">
  <div class="wrap">
   <div class="st rv"><small>DEEB GAMES</small><h2><span class="ar">نتعلم ونلعب</span><span class="en">Learn by playing</span></h2><p><span class="ar">ألعاب تفاعلية للتدريب والتسويق، ويمكن تخصيص لعبة لفريق عملك</span><span class="en">Interactive games for training and marketing, customisable for your team</span></p></div>
   <div class="games">
@@ -577,7 +630,7 @@ footer a{color:#B9C3D8;text-decoration:none}footer a:hover{color:var(--gold2)}
  </div>
 </section>
 
-<section id="library">
+<section id="library" class="alt">
  <div class="wrap">
   <div class="st rv"><small>ALDEEB LIBRARY</small><h2><span class="ar">مكتبات الديب المرجعية</span><span class="en">ALDEEB reference libraries</span></h2><p><span class="ar">مرجعان عمليان بالعربي للمحاسبين ومحللي البيانات: أكواد ومعادلات جاهزة للنسخ وأمثلة من واقع العمل</span><span class="en">Two practical Arabic references for accountants and analysts: ready-to-copy formulas and code with real work examples</span></p></div>
   <div class="games">
