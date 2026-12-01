@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحدي المحاسب | ALDEEB Data Analysis</title>
+<meta name="description" content="لعبة أسئلة تفاعلية للمحاسبين: أربعة مستويات: التسوية البنكية والخزينة والمرتبات والخصم تحت حساب الضريبة؛ خمسة عشر سؤالًا متدرجًا في كل مستوى، مع وسائل مساعدة وشرح لكل إجابة.">
+<style>
+:root{--bg:#070B14;--panel:#0F1626;--line:#26314A;--gold:#E8B64C;--gold2:#F6D98A;--tx:#EEF1F7;--mut:#9AA4BA;--ok:#3FBF7F;--bad:#E25D5D}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1A2440 0%,var(--bg) 60%);color:var(--tx);font-family:"Segoe UI",Tahoma,Arial,sans-serif;min-height:100%}
+button{font-family:inherit;cursor:pointer}
+.app{max-width:1060px;margin:0 auto;padding:14px;display:grid;grid-template-columns:1fr 250px;gap:14px;min-height:100vh;align-content:start}
+@media(max-width:820px){.app{grid-template-columns:1fr}.ladder{display:none!important}.opt.gone{display:none}}
+.prog{font-size:13px;color:var(--mut);font-weight:700}.prog b{color:var(--gold2)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:12px;border:1px solid var(--gold);border-radius:16px;padding:10px 14px;background:linear-gradient(180deg,#141C30,#0C1220)}
+header img{width:46px;height:46px;border-radius:12px;border:1px solid var(--gold)}
+header .t{flex:1}
+header h1{margin:0;font-size:20px;color:var(--gold2)}
+header .s{font-size:12px;color:var(--mut)}
+.main{display:flex;flex-direction:column;gap:12px;min-width:0}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.life{display:flex;gap:8px}
+.life button{border:1px solid var(--gold);background:#141C30;color:var(--gold2);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;min-height:42px}
+.life button:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.timer{margin-inline-start:auto;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;border:3px solid var(--gold);color:var(--gold2)}
+.timer.low{border-color:var(--bad);color:var(--bad)}
+.q{border:2px solid var(--gold);border-radius:20px;padding:22px;background:linear-gradient(180deg,#121B30,#0B1222);text-align:center;font-size:21px;line-height:1.7;font-weight:700;min-height:120px;display:grid;place-items:center;position:relative}
+.q .n{position:absolute;top:-13px;right:20px;background:var(--gold);color:#1A1405;font-size:13px;padding:2px 12px;border-radius:999px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.opts{grid-template-columns:1fr}.q{font-size:18px;padding:18px}}
+.opt{display:flex;align-items:center;gap:10px;text-align:start;border:1.5px solid var(--line);background:var(--panel);color:var(--tx);border-radius:14px;padding:12px 14px;font-size:16px;min-height:60px;line-height:1.5;transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--gold);background:#17213A}
+.opt b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1B2742;color:var(--gold2);font-size:14px}
+.opt.pick{border-color:var(--gold);background:#2A220D}
+.opt.ok{border-color:var(--ok);background:#0F3324}
+.opt.bad{border-color:var(--bad);background:#3A1414}
+.opt.gone{visibility:hidden}
+.opt .pct{margin-inline-start:auto;font-size:12px;color:var(--gold2);font-weight:700}
+.exp{border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:12px;padding:12px 14px;background:#0E1525;font-size:15px;line-height:1.8;display:none}
+.exp.on{display:block}
+.exp strong{color:var(--gold2)}
+.next{align-self:center;border:0;background:var(--gold);color:#1A1405;font-weight:800;font-size:17px;border-radius:999px;padding:12px 30px;min-height:48px;display:none}
+.next.on{display:inline-block}
+.ladder{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:10px;align-self:start}
+.ladder h2{margin:4px 6px 8px;font-size:14px;color:var(--mut)}
+.ladder ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;gap:3px}
+.ladder li{display:flex;justify-content:space-between;padding:5px 10px;border-radius:8px;font-size:13px;color:var(--mut)}
+.ladder li.safe{color:var(--gold2);font-weight:700}
+.ladder li.done{color:var(--ok)}
+.ladder li.cur{background:var(--gold);color:#1A1405;font-weight:800}
+.screen{grid-column:1/-1;border:2px solid var(--gold);border-radius:22px;padding:26px;text-align:center;background:linear-gradient(180deg,#121B30,#0B1222)}
+.screen h2{margin:0 0 8px;font-size:28px;color:var(--gold2)}
+.screen p{color:var(--mut);line-height:1.9;margin:6px 0}
+.screen ul{text-align:start;display:inline-block;color:var(--tx);line-height:2;margin:10px 0}
+.big{font-size:44px;font-weight:900;color:var(--gold2);margin:8px 0}
+.rank{display:inline-block;border:1px solid var(--gold);border-radius:999px;padding:6px 18px;color:var(--gold2);font-weight:800;margin:6px 0 14px}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.acts button,.acts a{border:1px solid var(--gold);background:#141C30;color:var(--gold2);border-radius:999px;padding:11px 20px;font-weight:800;font-size:15px;text-decoration:none;min-height:46px;display:inline-flex;align-items:center}
+.acts .main-btn{background:var(--gold);color:#1A1405}
+footer{grid-column:1/-1;text-align:center;color:var(--mut);font-size:12px;padding:6px 0 14px;line-height:1.8}
+footer a{color:var(--gold)}
+.lvls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.lvls button{font:inherit;text-align:right;padding:12px 14px;border-radius:12px;border:1px solid rgba(201,162,39,.35);background:rgba(255,255,255,.03);color:inherit;cursor:pointer;line-height:1.6}
+.lvls button b{display:block;font-size:16px}
+.lvls button small{color:var(--mut);font-size:12px}
+.lvls button.sel{border-color:var(--gold);background:rgba(201,162,39,.14);box-shadow:0 0 0 1px var(--gold) inset}
+.note{font-size:12.5px;color:var(--mut);border-right:3px solid var(--gold);padding:6px 10px;margin:8px 0}
+.acts .main-btn.alt{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+@media(max-width:520px){.lvls{grid-template-columns:1fr}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<header>
+<img src="data:image/jpeg;base64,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" alt="ALDEEB Data Analysis">
+<div class="t"><h1>تحدي المحاسب</h1><div class="s" id="sub">أربعة مستويات · خمسة عشر سؤالًا في كل مستوى</div></div>
+</header>
+
+<section class="screen" id="start">
+<h2>هل تستطيع أن تصل إلى «مدير مالي»؟</h2>
+<p>اختر المستوى: خمسة عشر سؤالًا تبدأ سهلة وتزداد صعوبة، ولكل سؤال 45 ثانية.</p>
+<div class="lvls" id="lvls"></div>
+<p class="note hidden" id="lvNote"></p>
+<ul>
+<li>لديك ثلاث وسائل مساعدة، تُستخدم كل منها مرة واحدة.</li>
+<li>عند السؤالين الخامس والعاشر تحفظ رتبتك، ولا تنزل عنها إذا أخطأت بعدهما.</li>
+<li>بعد كل إجابة يظهر الشرح المحاسبي.</li>
+</ul>
+<div class="acts"><button class="main-btn" id="go">ابدأ التحدي</button></div>
+</section>
+
+<div class="main hidden" id="play">
+<div class="bar">
+<div class="life">
+<button id="l50" title="يحذف إجابتين خاطئتين">حذف إجابتين</button>
+<button id="lAud" title="يعرض رأي مجموعة من الزملاء">رأي الزملاء</button>
+<button id="lHint" title="يعرض تلميحًا قصيرًا">تلميح</button>
+</div>
+<div class="prog" id="prog"></div>
+<div class="timer" id="timer">45</div>
+</div>
+<div class="q" id="q"><span class="n" id="qn"></span><span id="qt"></span></div>
+<div class="opts" id="opts"></div>
+<div class="exp" id="exp"></div>
+<button class="next" id="next">السؤال التالي</button>
+</div>
+
+<aside class="ladder hidden" id="ladder"><h2>سلم الرتب</h2><ol id="lad"></ol></aside>
+
+<section class="screen hidden" id="end">
+<h2 id="endT"></h2>
+<div class="big" id="endScore"></div>
+<div class="rank" id="endRank"></div>
+<p id="endMsg"></p>
+<div class="acts">
+<button class="main-btn" id="again">العب مرة أخرى</button>
+<button class="main-btn alt" id="other">اختر مستوى آخر</button>
+<a id="share" target="_blank" rel="noopener">شارك نتيجتك على واتساب</a>
+<a href="https://wa.me/201508666176?text=%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D9%84%D8%B9%D8%A8%D8%A9%20%C2%AB%D8%AA%D8%AD%D8%AF%D9%8A%20%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D8%B3%D8%A8%C2%BB%20%D9%84%D9%81%D8%B1%D9%8A%D9%82%20%D8%B9%D9%85%D9%84%D9%8A" target="_blank" rel="noopener">اطلب لعبة لفريق عملك</a>
+</div>
+</section>
+
+<footer>تحدي المحاسب من <b>الديب لتحليل البيانات والبرمجيات — ALDEEB Data Analysis</b> · سجل تجاري رقم 37319 — الإسكندرية<br>
+Developed and provided by : Mohammad Aldeeb · واتساب <a href="https://wa.me/201508666176" dir="ltr">01508666176</a> · <a href="https://aldeebdata.com">aldeebdata.com</a></footer>
+</div>
+
+<script>
+var LEVELS=[
+{id:"bank",name:"التسوية البنكية",q:[
+{q:"ما الغرض الأساسي من إعداد مذكرة التسوية البنكية؟",o:["مطابقة رصيد كشف البنك برصيد دفتر البنك لدى المنشأة وتفسير الفروق بينهما","حساب الفوائد المستحقة على القروض","إعداد قائمة التدفقات النقدية","تحديد رصيد الخزينة النقدية في نهاية اليوم"],a:0,h:"الكلمة المفتاحية: رصيدان لا يتطابقان.",e:"تُعد التسوية البنكية للمطابقة بين الرصيد في كشف البنك والرصيد في دفتر البنك لدى المنشأة، وتفسير كل فرق بينهما حتى يتساوى الرصيدان المعدلان."},
+{q:"شيك أصدرته المنشأة لمورد، وسجلته في دفاترها، ولم يقدمه المورد للبنك حتى آخر الشهر. ماذا يسمى؟",o:["شيك مرتد","شيك صادر لم يُصرف","إيداع بالطريق","شيك مقبول الدفع"],a:1,h:"الشيك خرج من المنشأة ولم يصل إلى البنك بعد.",e:"هو شيك صادر لم يُصرف: مسجل في دفاتر المنشأة، ولم يظهر بعد في كشف البنك لأن المستفيد لم يقدمه للصرف."},
+{q:"إيداع نقدي سجلته المنشأة في آخر يوم من الشهر، ولم يظهر في كشف البنك. ماذا يسمى؟",o:["مصروف بنكي","شيك صادر لم يُصرف","إيداع بالطريق","تحويل وارد"],a:2,h:"المبلغ في طريقه إلى الحساب.",e:"هو إيداع بالطريق: سجلته المنشأة، وسيظهر في كشف البنك في الفترة التالية."},
+{q:"عند إعداد المذكرة بالطريقة المزدوجة، كيف يعالج الشيك الصادر الذي لم يُصرف؟",o:["يُطرح من رصيد كشف البنك","يُضاف إلى رصيد كشف البنك","يُطرح من رصيد الدفاتر","يُضاف إلى رصيد الدفاتر"],a:0,h:"الدفاتر سجلته بالفعل، فالطرف الذي لم يعلم به بعد هو البنك.",e:"الدفاتر خفضت الرصيد عند إصدار الشيك، والبنك لم يخفضه بعد؛ لذلك يُطرح المبلغ من رصيد كشف البنك."},
+{q:"وكيف يعالج الإيداع بالطريق؟",o:["يُطرح من رصيد الدفاتر","يُضاف إلى رصيد كشف البنك","يُطرح من رصيد كشف البنك","لا يدخل في التسوية"],a:1,h:"البنك لم يستلم المبلغ بعد.",e:"الدفاتر أضافت المبلغ، والبنك لم يضفه بعد؛ لذلك يُضاف إلى رصيد كشف البنك."},
+{q:"ظهرت في كشف البنك «مصاريف إدارة حساب» لم تسجلها المنشأة. كيف تعالج في المذكرة؟",o:["تُضاف إلى رصيد كشف البنك","تُطرح من رصيد كشف البنك","تُطرح من رصيد الدفاتر","تُضاف إلى رصيد الدفاتر"],a:2,h:"البنك خصمها فعلًا، والدفاتر لم تعلم بها.",e:"البنك خصم المصاريف، والدفاتر لم تسجلها بعد؛ لذلك تُطرح من رصيد الدفاتر، ثم يُسجل قيد بها."},
+{q:"أضاف البنك عائدًا دائنًا على الحساب، ولم تسجله المنشأة. كيف يعالج؟",o:["يُضاف إلى رصيد الدفاتر","يُطرح من رصيد الدفاتر","يُضاف إلى رصيد كشف البنك","يُطرح من رصيد كشف البنك"],a:0,h:"زيادة سجلها البنك ولم تصل إلى الدفاتر.",e:"البنك أضاف العائد، والدفاتر لم تسجله؛ لذلك يُضاف إلى رصيد الدفاتر، ثم يُسجل قيد به."},
+{q:"شيك من عميل أودعته المنشأة، ثم ردّه البنك لعدم كفاية الرصيد، ولم تسجل المنشأة الرد. كيف يعالج؟",o:["يُضاف إلى رصيد كشف البنك","يُطرح من رصيد الدفاتر، ويُعاد المبلغ مديونية على العميل","يُطرح من رصيد كشف البنك","يُهمل لأنه سيُعاد إيداعه"],a:1,h:"الدفاتر ما زالت تعتبر المبلغ موجودًا في البنك.",e:"الشيك المرتد يُطرح من رصيد الدفاتر، ويُسجل قيد يعيد المبلغ مديونية على العميل حتى يسدده."},
+{q:"رصيد كشف البنك 50,000، وشيكات صادرة لم تُصرف 8,000، وإيداع بالطريق 5,000. كم الرصيد المعدل لكشف البنك؟",o:["63,000","53,000","47,000","42,000"],a:2,h:"اطرح الشيكات، وأضف الإيداع.",e:"50,000 − 8,000 + 5,000 = 47,000 جنيه."},
+{q:"رصيد الدفاتر 45,500، ومصاريف بنكية لم تُسجل 300، وتحويل وارد من عميل لم يُسجل 2,000. كم الرصيد المعدل للدفاتر؟",o:["47,200","47,800","43,200","45,200"],a:0,h:"المصاريف تُطرح، والتحويل الوارد يُضاف.",e:"45,500 − 300 + 2,000 = 47,200 جنيه."},
+{q:"شيك صادر مسجل في الدفاتر بمبلغ 5,460، وصرفه البنك بمبلغ 5,640، وأصل الشيك 5,640. كيف يعالج الفرق؟",o:["يُضاف 180 إلى رصيد الدفاتر","يُطرح 180 من رصيد الدفاتر، ويُصحح القيد","يُطرح 180 من رصيد كشف البنك","يُسجل الفرق في حساب فروق متنوعة"],a:1,h:"الخطأ في دفاتر المنشأة، والمبلغ المصروف أكبر.",e:"بما أن الأصل 5,640، فالدفاتر سجلت أقل بمبلغ 180؛ يُطرح الفرق من رصيد الدفاتر ويُصحح القيد. ولا يُحسم الفرق قبل الرجوع إلى أصل الشيك."},
+{q:"بعد الانتهاء من المذكرة، أي البنود يُسجل لها قيد يومية في دفاتر المنشأة؟",o:["كل بنود المذكرة","البنود المعدلة لرصيد كشف البنك فقط","البنود المعدلة لرصيد الدفاتر فقط","لا يُسجل أي قيد"],a:2,h:"القيود تُسجل فيما يخص دفاتر المنشأة وحدها.",e:"تُسجل القيود للبنود التي عدلت رصيد الدفاتر (المصاريف والعوائد والتحويلات والشيكات المرتدة وأخطاء المنشأة). أما بنود كشف البنك فتنتظر ظهورها في الكشف التالي."},
+{q:"ما القيد الصحيح لتسجيل مصاريف بنكية بمبلغ 300 جنيه؟",o:["من ح/ البنك إلى ح/ المصروفات البنكية","من ح/ المصروفات البنكية إلى ح/ البنك","من ح/ الخزينة إلى ح/ البنك","من ح/ المصروفات البنكية إلى ح/ الخزينة"],a:1,h:"المصروف مدين، والبنك نقص.",e:"من ح/ المصروفات البنكية 300، إلى ح/ البنك 300؛ لأن المصروف يزيد والرصيد في البنك ينقص."},
+{q:"طلبت من الذكاء الاصطناعي المطابقة، فطابق إيداعين بمبلغ 12,000 لكل منهما مع حركتين في كشف البنك. ما الإجراء الصحيح؟",o:["اعتماد المطابقة لأن المبالغ متساوية","حذف الحركتين من المذكرة","مراجعة كل مطابقة بالتاريخ والمستند قبل اعتمادها","إعادة الطلب حتى يتغير الناتج"],a:2,h:"تساوي المبلغ لا يعني أنها الحركة نفسها.",e:"عند تكرار المبلغ نفسه قد تُطابق الحركة الخطأ. يراجع المحاسب كل مطابقة بالتاريخ والمستند قبل اعتمادها؛ فالمطابقة عمل الأداة، والحكم عمل المحاسب."},
+{q:"انتهيت من المذكرة، وبقي فرق قدره 90 جنيهًا بين الرصيدين المعدلين. ما الإجراء الصحيح؟",o:["تسجيل الفرق في حساب فروق متنوعة لأنه صغير","اعتبار التسوية منتهية","البحث عن سبب الفرق؛ فالتسوية لم تنته بعد","قسمة الفرق على البنود المعلقة"],a:2,h:"مذكرة التسوية تنتهي بتساوي الرصيدين، لا بصغر الفرق.",e:"التسوية لا تنتهي إلا بتساوي الرصيدين المعدلين. أي فرق غير مفسر، مهما صغر، قد يخفي خطأ أكبر؛ فيُبحث عن سببه قبل الاعتماد."}
+]},
+{id:"cash",name:"الخزينة",q:[
+{q:"ما المستند الذي يُثبت استلام نقدية في الخزينة؟",o:["إذن صرف نقدية","إيصال استلام نقدية","إذن إضافة مخزني","فاتورة مشتريات"],a:1,h:"المستند يُحرر عند دخول النقدية.",e:"إيصال استلام النقدية (سند القبض) هو مستند دخول النقدية إلى الخزينة، ويُحرر بنسختين: للدافع وللمنشأة."},
+{q:"وما المستند الذي يُثبت صرف نقدية من الخزينة؟",o:["إذن صرف نقدية","إيصال استلام نقدية","أمر توريد","إشعار دائن"],a:0,h:"المستند يُحرر عند خروج النقدية.",e:"إذن صرف النقدية (سند الصرف) يُثبت خروج النقدية، ويوقع عليه المستلم، ويعتمده المسؤول قبل الصرف."},
+{q:"ما الغرض من الجرد المفاجئ للخزينة؟",o:["حساب أرباح اليوم","التحقق من مطابقة النقدية الفعلية للرصيد الدفتري","تحديد احتياجات الخزينة من الفكة","إعداد التسوية البنكية"],a:1,h:"المقارنة بين ما في الدفاتر وما في اليد.",e:"الجرد المفاجئ يتحقق من أن النقدية الموجودة فعلًا تساوي الرصيد الدفتري، ويكشف العجز أو الزيادة في وقتها."},
+{q:"رصيد الخزينة أول اليوم 10,000، والمقبوضات 25,000، والمدفوعات 18,000. كم الرصيد الدفتري آخر اليوم؟",o:["53,000","33,000","17,000","3,000"],a:2,h:"أول المدة + المقبوضات − المدفوعات.",e:"10,000 + 25,000 − 18,000 = 17,000 جنيه."},
+{q:"في المثال السابق، أسفر الجرد الفعلي عن 16,800 جنيه. ما النتيجة؟",o:["زيادة 200","عجز 200","عجز 1,200","لا فرق"],a:1,h:"الفعلي أقل من الدفتري.",e:"الفعلي 16,800 أقل من الدفتري 17,000؛ فالنتيجة عجز قدره 200 جنيه."},
+{q:"ما المعالجة السليمة لعجز في الخزينة لم يُعرف سببه؟",o:["يُضاف إلى الإيرادات","يُهمل لأنه صغير","يُثبت، ويُحقق في سببه، ويُحمَّل على المسؤول وفق لائحة المنشأة","يُرحَّل إلى الشهر التالي دون قيد"],a:2,h:"العجز لا يُخفى ولا يُهمل.",e:"يُثبت العجز في الدفاتر، ويُحقق في سببه، ثم يُعالج وفق لائحة المنشأة، وعادةً يُحمَّل على أمين الخزينة إذا لم يُبرر."},
+{q:"وإذا كانت النقدية الفعلية أكبر من الرصيد الدفتري دون سبب معروف؟",o:["تُعد ربحًا فورًا","تُعاد إلى أمين الخزينة","تُثبت في حساب وسيط حتى يُعرف سببها","تُطرح من المصروفات"],a:2,h:"الزيادة قد تكون إيصالًا لم يُسجل.",e:"الزيادة غالبًا تعني مقبوضات لم تُسجل أو مدفوعات سُجلت ولم تُصرف؛ تُثبت في حساب وسيط حتى يُعرف سببها، ولا تُعد ربحًا قبل التحقق."},
+{q:"في نظام العهدة الثابتة، بأي مبلغ تُعوَّض العهدة عند تقديم المستندات؟",o:["بمبلغ العهدة كاملًا","بمبلغ المصروفات المؤيدة بالمستندات","بالرصيد المتبقي مع الموظف","بمتوسط مصروفات الشهر"],a:1,h:"الهدف إعادة العهدة إلى مبلغها الأصلي.",e:"تُعوَّض العهدة الثابتة بمبلغ المصروفات المؤيدة بالمستندات، فتعود إلى مبلغها الأصلي."},
+{q:"عهدة ثابتة 5,000 جنيه. قدم الموظف مستندات بمبلغ 3,200، ومعه نقدية 1,800. كم يُصرف له تعويضًا؟",o:["5,000","1,800","3,200","1,400"],a:2,h:"التعويض = المستندات المقبولة.",e:"يُصرف 3,200 جنيه، فتعود العهدة إلى 5,000 (1,800 + 3,200)."},
+{q:"من مبادئ الرقابة الداخلية على الخزينة ألا يكون أمين الخزينة هو نفسه:",o:["من يستلم النقدية","من يحفظ مفتاح الخزينة","من يسجل القيود ويعتمد الصرف","من يعد كشف الجرد اليومي"],a:2,h:"الفصل بين الحيازة والتسجيل والاعتماد.",e:"الفصل بين حيازة النقدية وتسجيلها واعتماد صرفها يمنع أن ينفرد شخص واحد بالعملية كلها دون رقابة."},
+{q:"ما قيد إيداع نقدية من الخزينة في البنك؟",o:["من ح/ الخزينة إلى ح/ البنك","من ح/ البنك إلى ح/ الخزينة","من ح/ البنك إلى ح/ الإيرادات","من ح/ الخزينة إلى ح/ رأس المال"],a:1,h:"البنك يزيد، والخزينة تنقص.",e:"من ح/ البنك، إلى ح/ الخزينة؛ لأن رصيد البنك يزيد ورصيد الخزينة ينقص بالمبلغ نفسه."},
+{q:"مدفوعات العملاء بالبطاقات خلال الوردية، كيف تُعامل عند جرد الدرج؟",o:["تُضاف إلى النقدية المتوقعة في الدرج","لا تدخل في جرد الدرج، وتُطابق مع تقرير ماكينة الدفع","تُطرح من النقدية في الدرج","تُعد عجزًا"],a:1,h:"البطاقة لا تترك نقودًا في الدرج.",e:"مدفوعات البطاقات لا تدخل الدرج؛ تُستبعد من جرد النقدية، وتُطابق مع تقرير إقفال ماكينة الدفع."},
+{q:"رصيد بداية الوردية 2,000. المبيعات 40,000؛ منها 15,000 بالبطاقة والباقي نقدًا. صُرف من الدرج 500 مصروفات. كم النقدية المتوقعة في الدرج؟",o:["41,500","26,500","27,000","25,500"],a:1,h:"بداية الوردية + المبيعات النقدية − المصروفات.",e:"المبيعات النقدية 40,000 − 15,000 = 25,000؛ والمتوقع 2,000 + 25,000 − 500 = 26,500 جنيه."},
+{q:"ما الإجراء الصحيح عند تسليم الخزينة من وردية إلى أخرى؟",o:["تسليم المفتاح فقط","جرد النقدية بحضور الطرفين وتوقيعهما على محضر التسليم","ترك الجرد لنهاية الأسبوع","الاكتفاء برصيد البرنامج"],a:1,h:"المسؤولية تنتقل بالتوقيع.",e:"يُجرد الدرج بحضور المسلِّم والمستلم ويوقعان على المحضر؛ فتنتقل المسؤولية بمبلغ محدد ومعروف."},
+{q:"طلبت من الذكاء الاصطناعي ترتيب حركات الخزينة وحساب الرصيد، فظهر رصيد سالب في أحد الأيام. ما الإجراء الصحيح؟",o:["اعتماد الرصيد كما ظهر","تحويل الرصيد السالب إلى صفر","مراجعة ترتيب الحركات وتواريخها ومستنداتها؛ فرصيد الخزينة لا يكون سالبًا","حذف حركات ذلك اليوم"],a:2,h:"لا يمكن صرف نقود غير موجودة.",e:"رصيد الخزينة لا يكون سالبًا؛ فظهوره يعني حركة مقبوضات لم تُسجل، أو تاريخًا خاطئًا، أو صرفًا بلا مستند. يُراجع السبب قبل اعتماد أي رصيد."}
+]},
+{id:"pay",name:"المرتبات",q:[
+{q:"كيف يُحسب صافي المرتب؟",o:["الأجر الأساسي فقط","إجمالي الاستحقاقات مطروحًا منه الاستقطاعات","الأجر الأساسي مضافًا إليه الاستقطاعات","إجمالي الاستحقاقات مقسومًا على 30"],a:1,h:"ما يستحقه العامل ناقص ما يُحجز منه.",e:"صافي المرتب = إجمالي الاستحقاقات (الأساسي والبدلات والحوافز والإضافي) − إجمالي الاستقطاعات."},
+{q:"أي مما يلي يُعد من الاستحقاقات؟",o:["قسط سلفة","جزاء تأخير","بدل انتقال","خصم غياب"],a:2,h:"ما يُضاف إلى أجر العامل.",e:"بدل الانتقال من الاستحقاقات؛ أما قسط السلفة والجزاء وخصم الغياب فمن الاستقطاعات."},
+{q:"أي مما يلي يُعد من الاستقطاعات؟",o:["حافز إنتاج","استرداد قسط سلفة","بدل وجبة","أجر ساعات إضافية"],a:1,h:"ما يُحجز من أجر العامل.",e:"استرداد قسط السلفة استقطاع من المرتب؛ والبقية استحقاقات تُضاف إليه."},
+{q:"أساسي 6,000، وبدلات 1,500، وحوافز 1,000، والاستقطاعات 900. كم صافي المرتب؟",o:["8,500","7,600","9,400","6,600"],a:1,h:"اجمع الاستحقاقات ثم اطرح الاستقطاعات.",e:"6,000 + 1,500 + 1,000 = 8,500؛ و8,500 − 900 = 7,600 جنيه."},
+{q:"موظف أجره الشهري 6,000، ولائحة المنشأة تحسب اليوم على أساس 30 يومًا. كم أجر اليوم؟",o:["200","240","250","300"],a:0,h:"الأجر الشهري ÷ عدد أيام الحساب.",e:"6,000 ÷ 30 = 200 جنيه لليوم."},
+{q:"غاب الموظف نفسه ثلاثة أيام دون إذن، ولائحة المنشأة تخصم أجر أيام الغياب. كم يُخصم؟",o:["200","400","600","900"],a:2,h:"أجر اليوم × أيام الغياب.",e:"200 × 3 = 600 جنيه."},
+{q:"أجر اليوم 200 جنيه عن 8 ساعات، ولائحة المنشأة تحسب الساعة الإضافية بأجر ونصف. كم يستحق عن 4 ساعات إضافية؟",o:["100","120","150","200"],a:2,h:"احسب أجر الساعة أولًا، ثم اضربه في 1.5.",e:"أجر الساعة 200 ÷ 8 = 25؛ والإضافية 25 × 1.5 = 37.5؛ وعن 4 ساعات 37.5 × 4 = 150 جنيه."},
+{q:"صُرفت لموظف سلفة 3,000 جنيه تُسترد على ستة أشهر بأقساط متساوية. كم القسط الشهري؟",o:["300","500","600","1,000"],a:1,h:"المبلغ ÷ عدد الأشهر.",e:"3,000 ÷ 6 = 500 جنيه تُستقطع شهريًا."},
+{q:"ما قيد صرف السلفة للموظف نقدًا؟",o:["من ح/ المرتبات إلى ح/ الخزينة","من ح/ سلف العاملين إلى ح/ الخزينة","من ح/ الخزينة إلى ح/ سلف العاملين","من ح/ سلف العاملين إلى ح/ الإيرادات"],a:1,h:"السلفة حق للمنشأة على الموظف، وليست مصروفًا.",e:"من ح/ سلف العاملين، إلى ح/ الخزينة؛ فالسلفة مديونية على الموظف تُسترد، ولا تُعد مصروفًا."},
+{q:"ما قيد استحقاق مرتبات الشهر قبل صرفها؟",o:["من ح/ الخزينة إلى ح/ المرتبات","من ح/ المرتبات والأجور إلى ح/ المرتبات المستحقة وحسابات الاستقطاعات","من ح/ المرتبات المستحقة إلى ح/ المرتبات والأجور","لا يُسجل قيد حتى الصرف"],a:1,h:"المصروف بالإجمالي، والالتزام بالصافي والاستقطاعات.",e:"يُحمَّل المصروف بإجمالي الاستحقاقات، ويُثبت الصافي التزامًا للعاملين، وتُثبت الاستقطاعات التزامات لجهاتها أو تسديدًا لسلفهم."},
+{q:"الاستقطاعات المحجوزة من المرتبات لصالح جهة خارجية، قبل توريدها، تُعد في دفاتر المنشأة:",o:["إيرادًا","مصروفًا إضافيًا","التزامًا على المنشأة","أصلًا"],a:2,h:"المبلغ ليس للمنشأة، وعليها أن تورده.",e:"هي مبالغ محجوزة لحساب جهة أخرى؛ فتبقى التزامًا على المنشأة حتى توريدها في موعدها."},
+{q:"بأي مبلغ يظهر مصروف المرتبات في قائمة الدخل؟",o:["بصافي المرتبات المصروفة","بإجمالي الاستحقاقات","بالأجر الأساسي فقط","بالاستقطاعات فقط"],a:1,h:"تكلفة العامل على المنشأة لا تنقص بما يُحجز منه.",e:"المصروف هو إجمالي الاستحقاقات؛ فالاستقطاعات جزء من أجر العامل حُجز لجهة أخرى، وليست تخفيضًا للتكلفة."},
+{q:"عُيّن موظف يوم 16 من شهر يُحسب 30 يومًا، وأجره الأساسي 6,000. كم يستحق عن هذا الشهر؟",o:["2,800","3,000","3,200","6,000"],a:1,h:"احسب أيام العمل من 16 إلى 30.",e:"من اليوم 16 إلى 30 خمسة عشر يومًا؛ و200 × 15 = 3,000 جنيه."},
+{q:"عند مراجعة كشف المرتبات قبل الاعتماد، بماذا يُطابق إجمالي صافي الكشف؟",o:["بإجمالي الأجور الأساسية","بإجمالي التحويلات البنكية والنقدية المصروفة فعلًا","بمرتبات الشهر السابق","بعدد العاملين"],a:1,h:"ما في الكشف يجب أن يساوي ما خرج فعلًا.",e:"إجمالي الصافي في الكشف يجب أن يساوي ما صُرف فعلًا تحويلًا ونقدًا؛ وأي فرق يعني صرفًا زائدًا أو ناقصًا أو اسمًا مكررًا."},
+{q:"أعد الذكاء الاصطناعي كشف المرتبات، فظهر اسمان بإملاء مختلف لهما الكود نفسه. ما الإجراء الصحيح؟",o:["صرف المرتبين لأن الاسمين مختلفان","حذف أحدهما عشوائيًا","مراجعة الكود والبيانات في ملف العاملين، وحذف التكرار قبل الصرف","تقسيم المرتب بين الاسمين"],a:2,h:"الكود الواحد يعني شخصًا واحدًا.",e:"الكود الموحد يدل غالبًا على موظف واحد بإملاءين؛ يُراجع ملف العاملين ويُحذف التكرار قبل الصرف، وإلا صُرف مرتبان لشخص واحد."}
+]},
+{id:"wht",name:"الخصم تحت حساب الضريبة",note:"النسب والحدود وفق المادتين 59 و70 من قانون الضريبة على الدخل والقرارات المنفذة لهما، كما نُشرت حتى ديسمبر 2026. اللعبة للتدريب، ولا تغني عن المحاسب القانوني المعتمد للمنشأة.",q:[
+{q:"ما طبيعة المبلغ المخصوم تحت حساب الضريبة؟",o:["ضريبة إضافية على المشتري","دفعة مقدمة من ضريبة المورد السنوية، تخصمها الجهة الدافعة وتوردها","غرامة على التأخير","رسم خدمة للمصلحة"],a:1,h:"الكلمة المفتاحية: «تحت حساب».",e:"هو دفعة مقدمة من ضريبة المورد على أرباحه، تخصمها الجهة الدافعة من مستحقه وتوردها للمصلحة، ويخصمها المورد من ضريبته السنوية."},
+{q:"من يتحمل المبلغ المخصوم فعليًا؟",o:["الجهة الدافعة","المورد، لأنه يُخصم من مستحقه","مصلحة الضرائب","يُقسم بينهما"],a:1,h:"المبلغ يُقتطع من الفاتورة قبل دفعها.",e:"يُخصم المبلغ من مستحق المورد، فلا يخرج من مال الجهة الدافعة؛ ويُحسب للمورد عند تسوية ضريبته."},
+{q:"ما نسبة الخصم على التوريدات والمقاولات والمشتريات؟",o:["0.5%","1%","3%","5%"],a:1,h:"أقل النسب.",e:"نسبة الخصم على المقاولات والتوريدات والمشتريات 1%."},
+{q:"وما نسبة الخصم على الخدمات؟",o:["1%","2%","3%","5%"],a:2,h:"بين التوريدات والعمولات.",e:"نسبة الخصم على الخدمات 3%."},
+{q:"وما نسبة الخصم على الوكالة بالعمولة والسمسرة؟",o:["1%","3%","5%","10%"],a:2,h:"أعلى النسب الشائعة.",e:"نسبة الخصم على العمولة والسمسرة 5%."},
+{q:"متى يُطبق الخصم على مبالغ التوريد والمقاولات والخدمات؟",o:["على كل مبلغ مهما صغر","على كل مبلغ يُدفع ويزيد على 300 جنيه","على كل مبلغ يزيد على 1,000 جنيه","مرة واحدة في نهاية السنة"],a:1,h:"يوجد حد أدنى بالجنيه.",e:"يُخصم من كل مبلغ يُدفع ويزيد على 300 جنيه، وفق المادة 59."},
+{q:"ما نسبة الخصم على أتعاب أصحاب المهن غير التجارية (المادة 70)، وما حدها؟",o:["1% على ما يزيد على 300 جنيه","3% على ما يزيد على 300 جنيه","5% على كل مبلغ يزيد على 100 جنيه","5% على ما يزيد على 1,000 جنيه"],a:2,h:"حدها أقل من حد التوريدات.",e:"تُخصم 5% من كل مبلغ يزيد على 100 جنيه يُدفع لأصحاب المهن غير التجارية."},
+{q:"على أي قيمة يُحسب الخصم إذا كانت الفاتورة خاضعة للضريبة على القيمة المضافة؟",o:["على الإجمالي شاملًا القيمة المضافة","على القيمة قبل الضريبة على القيمة المضافة","على قيمة الضريبة فقط","على متوسط القيمتين"],a:1,h:"القيمة المضافة ليست دخلًا للمورد.",e:"يُحسب الخصم على قيمة التوريد أو الخدمة قبل الضريبة على القيمة المضافة؛ لأن القيمة المضافة لا تُعد إيرادًا للمورد."},
+{q:"فاتورة توريد قيمتها قبل الضريبة 20,000 جنيه. كم مبلغ الخصم؟",o:["100","200","600","1,000"],a:1,h:"التوريدات 1%.",e:"20,000 × 1% = 200 جنيه."},
+{q:"فاتورة خدمات 10,000 جنيه، والقيمة المضافة 14% (1,400). كم يُدفع للمورد؟",o:["11,400","11,100","11,058","10,700"],a:1,h:"الخصم 3% على 10,000 فقط.",e:"الخصم 10,000 × 3% = 300؛ والمدفوع 11,400 − 300 = 11,100 جنيه."},
+{q:"ما قيد سداد الفاتورة السابقة في دفاتر الجهة الدافعة؟",o:["من ح/ المورد 11,400، إلى ح/ البنك 11,400","من ح/ المورد 11,400، إلى ح/ البنك 11,100 وح/ ضريبة الخصم المستحقة 300","من ح/ ضريبة الخصم 300، إلى ح/ المورد 300","من ح/ البنك 11,100، إلى ح/ المورد 11,100"],a:1,h:"المورد يُغلق بالكامل، والخصم يصبح التزامًا.",e:"يُقفل حساب المورد بكامل الفاتورة 11,400؛ ويُدفع له 11,100، ويبقى 300 التزامًا على المنشأة لحين توريده."},
+{q:"ما قيد توريد المبالغ المخصومة إلى مصلحة الضرائب؟",o:["من ح/ ضريبة الخصم المستحقة إلى ح/ البنك","من ح/ البنك إلى ح/ ضريبة الخصم المستحقة","من ح/ المصروفات إلى ح/ البنك","من ح/ المورد إلى ح/ البنك"],a:0,h:"الالتزام يُسدد فيختفي.",e:"من ح/ ضريبة الخصم المستحقة، إلى ح/ البنك؛ فيُقفل الالتزام بالتوريد."},
+{q:"كيف يسجل المورد المبلغ الذي خُصم منه؟",o:["مصروفًا","خصمًا مسموحًا به للعميل","أصلًا: ضرائب مخصومة تحت الحساب تُخصم من ضريبته السنوية","إيرادًا"],a:2,h:"المبلغ حق له لدى المصلحة.",e:"يسجله المورد أصلًا (ضرائب مخصومة تحت الحساب)، ويخصمه من ضريبته المستحقة عند تقديم الإقرار السنوي."},
+{q:"دُفعت فاتورة خدمة قيمتها 290 جنيهًا. هل يُخصم منها تحت حساب الضريبة؟",o:["نعم، 3%","نعم، 1%","لا، لأن المبلغ لا يزيد على 300 جنيه","نعم، 5%"],a:2,h:"راجع الحد الأدنى.",e:"لا يُخصم؛ لأن الخصم يُطبق على المبالغ التي تزيد على 300 جنيه. ولا يجوز تجزئة فاتورة واحدة للتهرب من الحد."},
+{q:"حسب الذكاء الاصطناعي الخصم على إجمالي فواتير الشهر شاملة القيمة المضافة. ما الإجراء الصحيح؟",o:["اعتماد الناتج لأنه أكبر وأحوط","إعادة الحساب على القيمة قبل الضريبة، ومراجعة نسبة كل فاتورة حسب نوعها","تقسيم الناتج على 1.14 فقط","توريد الناتج ثم تصحيحه في السنة التالية"],a:1,h:"الوعاء خطأ، والنسب قد تختلف بين الفواتير.",e:"الخطأ في الوعاء؛ يُعاد الحساب على القيمة قبل الضريبة، وتُراجع نسبة كل فاتورة حسب نوعها (توريد أو خدمة أو عمولة) والحد الأدنى، قبل التوريد."}
+]}
+];
+var CUR=LEVELS[0],Q=CUR.q;
+var RANKS=[[0,"محاسب متدرب"],[5,"محاسب"],[10,"رئيس حسابات"],[15,"مدير مالي"]];
+var POINTS=[10,20,30,40,50,70,90,110,130,150,180,210,240,270,300];
+var L=["أ","ب","ج","د"], st={}, tick=null, $=function(i){return document.getElementById(i)};
+function rankFor(n){var r=RANKS[0][1];RANKS.forEach(function(x){if(n>=x[0])r=x[1]});return r}
+function safeAt(n){return n>=10?10:n>=5?5:0}
+function shuffle(q){var idx=[0,1,2,3];for(var i=3;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t}
+  return {q:q.q,h:q.h,e:q.e,o:idx.map(function(k){return q.o[k]}),a:idx.indexOf(q.a)}}
+function ladder(){var pts=st.done?POINTS[st.done-1]:0;$('prog').innerHTML='';var b1=document.createElement('b');b1.textContent=pts+' نقطة';$('prog').appendChild(b1);$('prog').appendChild(document.createTextNode(' · الرتبة المضمونة: '+rankFor(safeAt(st.done))));var ol=$('lad');ol.innerHTML='';POINTS.forEach(function(p,i){var li=document.createElement('li');var n=i+1;
+  li.className=(n===5||n===10||n===15?'safe ':'')+(n<=st.done?'done ':'')+(n===st.i+1&&!st.over?'cur':'');
+  var a=document.createElement('span');a.textContent=n;var b=document.createElement('span');b.textContent=p+' نقطة'+(n===5?' · محاسب':n===10?' · رئيس حسابات':n===15?' · مدير مالي':'');
+  li.appendChild(a);li.appendChild(b);ol.appendChild(li)})}
+function start(){st={i:0,done:0,over:false,used:{}};st.qs=Q.map(shuffle);['l50','lAud','lHint'].forEach(function(id){$(id).disabled=false});
+  $('start').classList.add('hidden');$('end').classList.add('hidden');$('play').classList.remove('hidden');$('ladder').classList.remove('hidden');show()}
+function show(){var q=st.qs[st.i];$('qn').textContent=CUR.name+' · السؤال '+(st.i+1)+' من 15';$('qt').textContent=q.q;
+  var box=$('opts');box.innerHTML='';q.o.forEach(function(t,k){var b=document.createElement('button');b.className='opt';b.type='button';
+    var s=document.createElement('b');s.textContent=L[k];var sp=document.createElement('span');sp.textContent=t;b.appendChild(s);b.appendChild(sp);
+    b.onclick=function(){answer(k)};box.appendChild(b)});
+  $('exp').className='exp';$('next').className='next';ladder();startTimer()}
+function startTimer(){clearInterval(tick);st.t=45;paint();tick=setInterval(function(){st.t--;paint();if(st.t<=0){clearInterval(tick);answer(-1)}},1000)}
+function paint(){var el=$('timer');el.textContent=st.t;el.className='timer'+(st.t<=10?' low':'')}
+function answer(k){clearInterval(tick);var q=st.qs[st.i],bs=$('opts').children;
+  for(var i=0;i<4;i++){bs[i].disabled=true}
+  if(k>=0)bs[k].classList.add('pick');
+  setTimeout(function(){bs[q.a].classList.add('ok');var right=k===q.a;if(!right&&k>=0)bs[k].classList.add('bad');
+    var ex=$('exp');ex.innerHTML='';var s=document.createElement('strong');s.textContent=right?'إجابة صحيحة. ':(k<0?'انتهى الوقت. ':'إجابة غير صحيحة. ');
+    ex.appendChild(s);ex.appendChild(document.createTextNode(q.e));ex.className='exp on';
+    if(right){st.done=st.i+1;ladder();if(st.done===15){$('next').textContent='اعرض النتيجة';$('next').className='next on';st.win=true}else{$('next').textContent='السؤال التالي';$('next').className='next on'}}
+    else{st.over=true;st.done=safeAt(st.done);$('next').textContent='اعرض النتيجة';$('next').className='next on'}},700)}
+$('next').onclick=function(){if(st.over||st.win){end()}else{st.i++;show()}};
+function end(){$('play').classList.add('hidden');$('ladder').classList.add('hidden');var n=st.done,pts=n?POINTS[n-1]:0,r=rankFor(n);
+  $('endT').textContent=st.win?'أحسنت، أكملت التحدي كاملًا':'انتهى التحدي';
+  $('endScore').textContent=pts+' نقطة';$('endRank').textContent='رتبتك: '+r;
+  $('endMsg').textContent=st.win?'أجبت عن الأسئلة الخمسة عشر كلها. شارك نتيجتك وتحدَّ زملاءك.':'وصلت إلى السؤال '+(st.i+1)+'. راجع الشرح وجرّب مرة أخرى.';
+  var txt='حصلت على '+pts+' نقطة ورتبة «'+r+'» في «تحدي المحاسب: '+CUR.name+'». هل تستطيع أن تتفوق عليّ؟ https://aldeebdata.com';
+  $('share').href='https://wa.me/?text='+encodeURIComponent(txt);
+  try{var best=+(localStorage.getItem('aldeeb-challenge-'+CUR.id)||0);if(pts>best)localStorage.setItem('aldeeb-challenge-'+CUR.id,pts)}catch(e){}
+  $('end').classList.remove('hidden')}
+function bestOf(id){try{return +(localStorage.getItem('aldeeb-challenge-'+id)||0)}catch(e){return 0}}
+function pick(k){CUR=LEVELS[k];Q=CUR.q;var bs=$('lvls').children;for(var i=0;i<bs.length;i++)bs[i].classList.toggle('sel',i===k);
+  $('sub').textContent='المستوى '+(k+1)+': '+CUR.name+' · خمسة عشر سؤالًا';
+  if(CUR.note){$('lvNote').textContent=CUR.note;$('lvNote').classList.remove('hidden')}else{$('lvNote').classList.add('hidden')}}
+function lvList(){var box=$('lvls');box.innerHTML='';LEVELS.forEach(function(L0,k){var b=document.createElement('button');b.type='button';b.id='lv-'+L0.id;
+  var t=document.createElement('b');t.textContent='المستوى '+(k+1)+': '+L0.name;var m=document.createElement('small');var be=bestOf(L0.id);
+  m.textContent=be?'أفضل نتيجة لك: '+be+' نقطة':'لم تلعبه بعد';b.appendChild(t);b.appendChild(m);b.onclick=function(){pick(k)};box.appendChild(b)});
+  pick(LEVELS.indexOf(CUR))}
+try{var h=(location.hash||'').slice(1);LEVELS.forEach(function(L0){if(L0.id===h)CUR=L0})}catch(e){}
+lvList();
+$('go').onclick=start;$('again').onclick=start;$('other').onclick=function(){$('end').classList.add('hidden');lvList();$('start').classList.remove('hidden')};
+$('l50').onclick=function(){if(st.over)return;this.disabled=true;var q=st.qs[st.i],wrong=[0,1,2,3].filter(function(k){return k!==q.a});wrong.sort(function(){return Math.random()-.5});
+  var bs=$('opts').children;bs[wrong[0]].classList.add('gone');bs[wrong[1]].classList.add('gone');bs[wrong[0]].disabled=true;bs[wrong[1]].disabled=true};
+$('lAud').onclick=function(){if(st.over)return;this.disabled=true;var q=st.qs[st.i],bs=$('opts').children,vis=[0,1,2,3].filter(function(k){return !bs[k].classList.contains('gone')});
+  var hard=st.i/14,c=Math.round(70-30*hard+Math.random()*10),rest=100-c,p={};p[q.a]=c;var others=vis.filter(function(k){return k!==q.a});
+  others.forEach(function(k,j){var v=j===others.length-1?rest:Math.floor(Math.random()*rest);p[k]=v;rest-=v});
+  vis.forEach(function(k){var s=document.createElement('span');s.className='pct';s.textContent=(p[k]||0)+'%';bs[k].appendChild(s)})};
+$('lHint').onclick=function(){if(st.over)return;this.disabled=true;var ex=$('exp');ex.innerHTML='';var s=document.createElement('strong');s.textContent='تلميح: ';ex.appendChild(s);ex.appendChild(document.createTextNode(st.qs[st.i].h));ex.className='exp on'};
+</script>
+</body>
+</html>
