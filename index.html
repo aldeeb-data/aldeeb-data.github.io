@@ -229,6 +229,11 @@ html[lang=en] .lnk b{transform:scaleX(-1)}html[lang=en] .svc:hover .lnk b{transf
 .pk li{display:flex;gap:8px;align-items:flex-start}
 .pk li::before{content:"";flex:none;width:7px;height:7px;margin-top:8px;border-radius:50%;background:var(--gold2)}
 .pk .btn{align-self:flex-start}
+.wsf{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;margin:46px 0 6px;padding:22px;border-radius:24px;background:linear-gradient(135deg,rgba(17,32,78,.85),rgba(8,14,34,.9));border:1px solid rgba(209,167,67,.35)}
+.wsf-img{position:relative;display:block;border-radius:18px;overflow:hidden;aspect-ratio:1440/860}.wsf-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s}.wsf-img:hover img{transform:scale(1.05)}
+.wsf-3d{position:absolute;top:12px;inset-inline-start:12px;background:#D1A743;color:#0B1630;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px}
+.wsf-tx small{color:#D1A743;font-weight:700;letter-spacing:.5px}.wsf-tx h3{margin:6px 0 10px;font-size:22px}.wsf-tx p{color:#B3BED3;line-height:1.9;margin:0 0 16px}
+@media (max-width:900px){.wsf{grid-template-columns:1fr;gap:18px;padding:16px}}
 .ws-note{text-align:center;color:#B3BED3;font-size:14px;margin:22px auto 0;max-width:640px}
 @media (max-width:900px){.ws{grid-template-columns:1fr;gap:30px}.ws-vis{order:-1;margin-inline-start:14px}.pk{grid-template-columns:1fr}}
 
@@ -528,6 +533,7 @@ footer a{color:#B9C3D8;text-decoration:none}footer a:hover{color:var(--gold2)}
   <div class="st rv"><small>OUR WORK</small><h2><span class="ar">نماذج من أعمالنا</span><span class="en">Selected work</span></h2><p><span class="ar">لقطات حقيقية من أنظمة ولوحات وقوالب نفذناها، والبيانات الحساسة مموهة</span><span class="en">Real screens from systems, dashboards and templates we built, with sensitive data blurred</span></p></div>
   <div class="filters rv" id="filters">
    <button class="on" data-f="all" type="button"><span class="ar">الكل</span><span class="en">All</span></button>
+   <button data-f="web" type="button"><span class="ar">المواقع</span><span class="en">Websites</span></button>
    <button data-f="erp" type="button">ERP</button>
    <button data-f="dash" type="button"><span class="ar">لوحات المتابعة</span><span class="en">Dashboards</span></button>
    <button data-f="xls" type="button"><span class="ar">قوالب الإكسيل</span><span class="en">Excel templates</span></button>
@@ -606,6 +612,15 @@ footer a{color:#B9C3D8;text-decoration:none}footer a:hover{color:var(--gold2)}
     <span class="ws-tag"><span class="ar">نموذج من أعمالنا</span><span class="en">From our work</span></span>
     <div class="brw"><div class="brw-bar"><i></i><i></i><i></i><span class="brw-url"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>aldeebdata.com</span></div><img src="img/web-desk.jpg" alt="" loading="lazy"></div>
     <div class="ws-ph"><img src="img/web-mob.jpg" alt="" loading="lazy"></div>
+   </div>
+  </div>
+  <div class="wsf rv">
+   <a class="wsf-img" href="#work" data-gf="web"><img src="img/euro-3d-top.jpg" alt="" loading="lazy"><span class="wsf-3d">3D</span></a>
+   <div class="wsf-tx">
+    <small><span class="ar">مشروع منفَّذ</span><span class="en">Delivered project</span></small>
+    <h3><span class="ar">موقع الشركة الأوروبية للمقاولات العمومية</span><span class="en">European General Contracting website</span></h3>
+    <p><span class="ar">موقع شركة مقاولات تعمل في مصر والإمارات وجامبيا: شاشة دخول بالشعار المجسّم، ومبنى ثلاثي الأبعاد يدور ويُقرَّب باللمس، ومعرض مشروعات بالتصفية، وخريطة للتواجد، وطلب عروض الأسعار عبر واتساب، بالعربية والإنجليزية، على دومين الشركة وببريدها الرسمي.</span><span class="en">A contracting company operating in Egypt, the UAE and The Gambia: an intro with a 3D logo, a 3D building you rotate and zoom by touch, a filterable projects gallery, a presence map and WhatsApp quote requests, in Arabic and English, on the company's own domain and official email.</span></p>
+    <div class="cta" style="justify-content:flex-start"><a class="btn gold" href="https://european-constructions.com/" target="_blank" rel="noopener"><span class="ar">زيارة الموقع</span><span class="en">Visit the website</span></a><a class="btn ghost" href="#work" data-gf="web"><span class="ar">شاهد اللقطات</span><span class="en">See the shots</span></a></div>
    </div>
   </div>
   <div class="pk">
@@ -757,7 +772,7 @@ footer a{color:#B9C3D8;text-decoration:none}footer a:hover{color:var(--gold2)}
    <div><h4><span class="ar">روابط</span><span class="en">Links</span></h4><ul><li><a href="#services"><span class="ar">خدماتنا</span><span class="en">Services</span></a></li><li><a href="store/index.html"><span class="ar">متجر القوالب</span><span class="en">Templates store</span></a></li><li><a href="#erp">DEEB ERP</a></li><li><a href="challenge/index.html"><span class="ar">تحدي المحاسب</span><span class="en">Accountant Challenge</span></a></li><li><a href="card/index.html"><span class="ar">الكارت التعريفي</span><span class="en">Digital card</span></a></li></ul></div>
    <div><h4><span class="ar">تواصل</span><span class="en">Contact</span></h4><ul><li><a data-wa="السلام عليكم."><span class="ar">واتساب الطلبات:</span><span class="en">WhatsApp orders:</span> <span dir="ltr">01508666176</span></a></li><li><a href="tel:+201066660553"><span class="ar">هاتف:</span><span class="en">Phone:</span> <span dir="ltr">01066660553</span></a></li><li><a href="mailto:info@aldeebdata.com">info@aldeebdata.com</a></li><li><span class="ar">السبت – الخميس، 3 – 9 مساءً</span><span class="en">Sat – Thu, 3 – 9 pm</span></li></ul></div>
   </div>
-  <div class="fb">© <span id="yr">2026</span> <span class="ar">الديب لتحليل البيانات والبرمجيات — جميع الحقوق محفوظة</span><span class="en">ALDEEB Data Analysis — All rights reserved</span><br><span class="dev">Developed and provided by : Mohammad Aldeeb · 01066660553 · info@aldeebdata.com</span></div>
+  <div class="fb">© <span id="yr">2026</span> <span class="ar">الديب لتحليل البيانات والبرمجيات — جميع الحقوق محفوظة</span><span class="en">ALDEEB Data Analysis — All rights reserved</span><br><a href="javascript:void(0)" onclick="openRating()" style="color:#f3d98b;text-decoration:none;font-weight:700">★ <span class="ar">قيّم تجربتك مع الموقع</span><span class="en">Rate your visit</span></a><br><span class="dev">Developed and provided by : Mohammad Aldeeb · 01066660553 · info@aldeebdata.com</span></div>
  </div>
 </footer>
 
@@ -777,7 +792,7 @@ const WA='201508666176',$=id=>document.getElementById(id),isEn=()=>document.docu
 const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
 document.querySelectorAll('[data-wa]').forEach(a=>{a.href=wa(a.dataset.wa);a.target='_blank';a.rel='noopener'});
 // gallery
-const G=[["erp-dashboard-1", "erp", "لوحة المالك — نظام ALBAHY ERP", "Owner dashboard — ALBAHY ERP"], ["erp-pos-sale", "erp", "شاشة البيع — نقطة البيع", "Point-of-sale screen"], ["erp-dashboard-2", "erp", "مؤشرات المبيعات والتحصيل", "Sales and collection KPIs"], ["erp-month-sales", "erp", "مبيعات الشهر بالتفصيل", "Monthly sales detail"], ["erp-pos-invoice", "erp", "الفاتورة من نقطة البيع", "POS invoice"], ["erp-dashboard-3", "erp", "تحليل الأصناف والفروع", "Items and branches analysis"], ["src1", "dash", "لوحة تحليل المبيعات التفاعلية", "Interactive sales dashboard"], ["src2", "dash", "التصفية حسب التصنيف", "Filtering by category"], ["demo-dash", "dash", "لوحة نموذجية لمعرض أجهزة (بيانات تجريبية)", "Sample showroom dashboard (demo data)"], ["t-d1", "dash", "لوحة المدير الشهرية", "Monthly manager dashboard"], ["t-k1", "xls", "الخزينة اليومية بالورديات", "Daily treasury by shift"], ["t-g1", "xls", "اليومية والأستاذ وميزان المراجعة", "Journal, ledger and trial balance"], ["t-t2", "xls", "الخصم والتحصيل تحت حساب الضريبة", "Withholding tax"], ["t-m1", "xls", "المخازن والجرد", "Inventory and stock count"], ["game-night", "game", "فاضي يا أسطى؟ — ميدان النافورة والمونوريل ليلًا", "Fady ya Osta? — fountain square & monorail at night"], ["game-pyramids", "game", "فاضي يا أسطى؟ — حي الهرم والأهرامات في نهاية الشارع", "Fady ya Osta? — Haram district with the pyramids"], ["game-day", "game", "فاضي يا أسطى؟ — ميدان النافورة نهارًا", "Fady ya Osta? — fountain square by day"], ["game-haram", "game", "فاضي يا أسطى؟ — بوابة «أهلًا بكم في الهرم»", "Fady ya Osta? — Haram welcome gate"], ["game-day-zeena", "game", "فاضي يا أسطى؟ — شارع الزينة نهارًا", "Fady ya Osta? — festive street by day"], ["game-smouha", "game", "فاضي يا أسطى؟ — حي سموحة الراقي", "Fady ya Osta? — upscale Smouha"], ["game-rural", "game", "فاضي يا أسطى؟ — قرية أبيس الريفية", "Fady ya Osta? — rural Abis village"], ["game-day-toll", "game", "فاضي يا أسطى؟ — بوابة الرسوم", "Fady ya Osta? — toll gate"], ["game-zeena", "game", "فاضي يا أسطى؟ — شارع بزينة", "Fady ya Osta? — festive street"], ["game-albahy", "game", "فاضي يا أسطى؟ — إعلان الباهي ستور داخل اللعبة", "Fady ya Osta? — Al Bahy Store in-game ad"], ["albahy-shop", "shop", "متجر الباهي ستور — 510 أصناف", "Al Bahy Store shop — 510 items"], ["store", "shop", "متجر قوالب الديب", "ALDEEB templates store"], ["game-start", "game", "تحدي المحاسب — اختيار المستوى", "Accountant Challenge — level picker"], ["game-play", "game", "تحدي المحاسب — مستوى الخزينة", "Accountant Challenge — treasury level"]];let cur='all',list=[],idx=0;
+const G=[["euro-hero", "web", "موقع الشركة الأوروبية للمقاولات العمومية — الواجهة الرئيسية", "European General Contracting website — home"], ["euro-3d-top", "web", "مبنى The Hive ثلاثي الأبعاد — يدور ويُقرَّب بالسحب", "The Hive 3D building — drag to rotate and zoom"], ["euro-3d", "web", "قسم النموذج ثلاثي الأبعاد ببيانات المشروع", "3D showcase section with project details"], ["euro-3d-side", "web", "مبنى The Hive من زاوية أخرى", "The Hive building from another angle"], ["euro-intro", "web", "شاشة الدخول بالشعار المجسّم", "Intro screen with the 3D logo"], ["euro-services", "web", "قسم الخدمات — من المصنع إلى الموقع", "Services — from factory to site"], ["euro-projects", "web", "معرض المشروعات بالتصفية", "Filterable projects gallery"], ["euro-mobile", "web", "الموقع على الهاتف", "The website on mobile"], ["erp-dashboard-1", "erp", "لوحة المالك — نظام ALBAHY ERP", "Owner dashboard — ALBAHY ERP"], ["erp-pos-sale", "erp", "شاشة البيع — نقطة البيع", "Point-of-sale screen"], ["erp-dashboard-2", "erp", "مؤشرات المبيعات والتحصيل", "Sales and collection KPIs"], ["erp-month-sales", "erp", "مبيعات الشهر بالتفصيل", "Monthly sales detail"], ["erp-pos-invoice", "erp", "الفاتورة من نقطة البيع", "POS invoice"], ["erp-dashboard-3", "erp", "تحليل الأصناف والفروع", "Items and branches analysis"], ["src1", "dash", "لوحة تحليل المبيعات التفاعلية", "Interactive sales dashboard"], ["src2", "dash", "التصفية حسب التصنيف", "Filtering by category"], ["demo-dash", "dash", "لوحة نموذجية لمعرض أجهزة (بيانات تجريبية)", "Sample showroom dashboard (demo data)"], ["t-d1", "dash", "لوحة المدير الشهرية", "Monthly manager dashboard"], ["t-k1", "xls", "الخزينة اليومية بالورديات", "Daily treasury by shift"], ["t-g1", "xls", "اليومية والأستاذ وميزان المراجعة", "Journal, ledger and trial balance"], ["t-t2", "xls", "الخصم والتحصيل تحت حساب الضريبة", "Withholding tax"], ["t-m1", "xls", "المخازن والجرد", "Inventory and stock count"], ["game-night", "game", "فاضي يا أسطى؟ — ميدان النافورة والمونوريل ليلًا", "Fady ya Osta? — fountain square & monorail at night"], ["game-pyramids", "game", "فاضي يا أسطى؟ — حي الهرم والأهرامات في نهاية الشارع", "Fady ya Osta? — Haram district with the pyramids"], ["game-day", "game", "فاضي يا أسطى؟ — ميدان النافورة نهارًا", "Fady ya Osta? — fountain square by day"], ["game-haram", "game", "فاضي يا أسطى؟ — بوابة «أهلًا بكم في الهرم»", "Fady ya Osta? — Haram welcome gate"], ["game-day-zeena", "game", "فاضي يا أسطى؟ — شارع الزينة نهارًا", "Fady ya Osta? — festive street by day"], ["game-smouha", "game", "فاضي يا أسطى؟ — حي سموحة الراقي", "Fady ya Osta? — upscale Smouha"], ["game-rural", "game", "فاضي يا أسطى؟ — قرية أبيس الريفية", "Fady ya Osta? — rural Abis village"], ["game-day-toll", "game", "فاضي يا أسطى؟ — بوابة الرسوم", "Fady ya Osta? — toll gate"], ["game-zeena", "game", "فاضي يا أسطى؟ — شارع بزينة", "Fady ya Osta? — festive street"], ["game-albahy", "game", "فاضي يا أسطى؟ — إعلان الباهي ستور داخل اللعبة", "Fady ya Osta? — Al Bahy Store in-game ad"], ["albahy-shop", "shop", "متجر الباهي ستور — 510 أصناف", "Al Bahy Store shop — 510 items"], ["store", "shop", "متجر قوالب الديب", "ALDEEB templates store"], ["game-start", "game", "تحدي المحاسب — اختيار المستوى", "Accountant Challenge — level picker"], ["game-play", "game", "تحدي المحاسب — مستوى الخزينة", "Accountant Challenge — treasury level"]];let cur='all',list=[],idx=0;
 function render(){const en=isEn();list=G.filter(g=>cur==='all'||g[1]===cur);
  $('gal').innerHTML=list.map((g,i)=>`<div class="gi" data-i="${i}" role="button" tabindex="0"><img loading="lazy" src="img/${g[0]}.${g[0].startsWith('src')?'jpeg':'jpg'}" alt="${en?g[3]:g[2]}">${g[1]==='erp'?'<span class="badge">ERP</span>':''}<div class="cap">${en?g[3]:g[2]}</div></div>`).join('')}
 function show(){const g=list[idx],en=isEn();$('lbimg').src='img/'+g[0]+(g[0].startsWith('src')?'.jpeg':'.jpg');$('lbimg').alt=en?g[3]:g[2];$('lbcap').textContent=(en?g[3]:g[2])+'  ('+(idx+1)+'/'+list.length+')'}
@@ -790,6 +805,7 @@ $('lb').addEventListener('click',e=>{if(e.target.id==='lb')close()});
 document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')close();if(e.key==='ArrowRight')step(isEn()?1:-1);if(e.key==='ArrowLeft')step(isEn()?-1:1)});
 let tx=0;$('lb').addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});$('lb').addEventListener('touchend',e=>{const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>50)step(d<0?1:-1)});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#filters button').forEach(x=>x.classList.remove('on'));b.classList.add('on');cur=b.dataset.f;render()});
+document.querySelectorAll('[data-gf]').forEach(a=>a.addEventListener('click',()=>{const b=document.querySelector('#filters [data-f="'+a.dataset.gf+'"]');if(b)b.click()}));
 // marquee
 const MQ=[['تحليل البيانات','Data analysis'],['لوحات المتابعة','Dashboards'],['DEEB ERP','DEEB ERP'],['تطبيقات الموبايل','Mobile apps'],['المتاجر الإلكترونية','Online stores'],['المواقع','Websites'],['الحملات الإعلانية','Ad campaigns'],['قوالب الإكسيل','Excel templates'],['الهوية البصرية','Branding'],['Power BI','Power BI'],['Python','Python'],['VBA','VBA'],['DEEB GAMES','DEEB GAMES']];
 function mq(){const h=MQ.map(m=>`<span>${isEn()?m[1]:m[0]}</span>`).join('');$('mq').innerHTML=h+h}
@@ -1065,6 +1081,69 @@ btn.addEventListener('click',e=>{e.stopPropagation();on?stop():play()});btn._st=
 if(pref!=='off'){const first=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('#mus'))return;['pointerdown','keydown'].forEach(ev=>removeEventListener(ev,first,true));try{play()}catch(_){}};['pointerdown','keydown'].forEach(ev=>addEventListener(ev,first,true))}
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;document.hidden?ctx.suspend():(on&&ctx.resume())});
 }
+</script>
+<style>
+#rate{position:fixed;bottom:20px;inset-inline-start:20px;z-index:95;width:min(340px,calc(100vw - 110px));background:linear-gradient(160deg,#111c33,#0a1222);border:1px solid rgba(212,175,55,.45);border-radius:20px;padding:18px 18px 16px;box-shadow:0 24px 60px -12px rgba(0,0,0,.7);color:#e8ecf4;transform:translateY(30px);opacity:0;visibility:hidden;transition:.45s cubic-bezier(.2,.8,.2,1)}
+#rate.show{transform:none;opacity:1;visibility:visible}
+#rate .rx{position:absolute;top:8px;inset-inline-end:10px;background:none;border:0;color:#8a96ad;font-size:20px;cursor:pointer;line-height:1}
+#rate h5{margin:0 0 4px;font-size:16px;color:#f3d98b}#rate p{margin:0 0 10px;font-size:13px;color:#aab4c8}
+#rate .st{display:flex;gap:6px;direction:ltr;justify-content:center;margin:6px 0 10px}
+#rate .st button{background:none;border:0;cursor:pointer;padding:2px;font-size:30px;line-height:1;color:#3a4660;transition:transform .15s,color .15s}
+#rate .st button.on{color:#f2c94c}#rate .st button:hover{transform:scale(1.15)}
+#rate textarea,#rate input{width:100%;box-sizing:border-box;background:#0b1426;border:1px solid #2a3753;border-radius:12px;color:#e8ecf4;font:inherit;font-size:13px;padding:9px 11px;margin-bottom:8px;resize:none}
+#rate .rs{width:100%;border:0;border-radius:12px;padding:10px;font:inherit;font-weight:700;cursor:pointer;background:linear-gradient(90deg,#c9a13b,#f3d98b);color:#0b1630}
+#rate .rs:disabled{opacity:.6;cursor:default}#rate .rf{display:none}#rate.step2 .rf{display:block}
+#rate .rok{display:none;text-align:center;padding:6px 0}#rate.done .rok{display:block}#rate.done .rq{display:none}
+#rate .rok b{display:block;font-size:22px;color:#f3d98b;margin-bottom:6px}
+#rate .rg{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:12px;background:#fff;color:#1a1a1a;font-weight:700;text-decoration:none}
+</style>
+<div id="rate" role="dialog" aria-live="polite">
+ <button class="rx" type="button" aria-label="close">×</button>
+ <div class="rq">
+  <h5><span class="ar">كيف كانت تجربتك مع موقعنا؟</span><span class="en">How was your visit?</span></h5>
+  <p><span class="ar">تقييمك يساعدنا على التطوير، ويستغرق ثوانيَ.</span><span class="en">Your rating helps us improve — it takes seconds.</span></p>
+  <div class="st"><button type="button" data-v="1">★</button><button type="button" data-v="2">★</button><button type="button" data-v="3">★</button><button type="button" data-v="4">★</button><button type="button" data-v="5">★</button></div>
+  <div class="rf">
+   <textarea rows="3" id="rate-msg" maxlength="600"></textarea>
+   <input id="rate-name" maxlength="60">
+   <button class="rs" type="button"><span class="ar">إرسال التقييم</span><span class="en">Send rating</span></button>
+  </div>
+ </div>
+ <div class="rok"><b><span class="ar">شكرًا لك!</span><span class="en">Thank you!</span></b><span class="rmsg"></span><div class="rgw"></div></div>
+</div>
+<script>
+(function(){
+const ENDPOINT='https://formsubmit.co/ajax/info@aldeebdata.com';
+const GOOGLE_REVIEW='';/* رابط «اكتب تقييمًا» من ملف النشاط على جوجل */
+const box=document.getElementById('rate');if(!box)return;
+const en=()=>document.documentElement.lang==='en';
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let val=0,shown=false;
+const msg=box.querySelector('#rate-msg'),nm=box.querySelector('#rate-name');
+function ph(){msg.placeholder=en()?'What did you like, or what should we improve? (optional)':'ما الذي أعجبك؟ أو ما الذي نطوّره؟ (اختياري)';nm.placeholder=en()?'Your name (optional)':'الاسم (اختياري)'}
+function open(force){if(shown&&!force)return;shown=true;ph();box.classList.add('show')}
+window.openRating=()=>{box.classList.remove('done','step2');val=0;paint(0);open(true)};
+function close(){box.classList.remove('show');if(!box.classList.contains('done'))set('aldeeb-rate-snooze',Date.now())}
+box.querySelector('.rx').onclick=close;
+const stars=[...box.querySelectorAll('.st button')];
+function paint(n){stars.forEach(s=>s.classList.toggle('on',+s.dataset.v<=n))}
+stars.forEach(s=>{s.onmouseenter=()=>paint(+s.dataset.v);s.onmouseleave=()=>paint(val);s.onclick=()=>{val=+s.dataset.v;paint(val);box.classList.add('step2');msg.focus()}});
+box.querySelector('.rs').onclick=async function(){
+ if(!val)return;this.disabled=true;
+ const body={_subject:'تقييم جديد لموقع aldeebdata.com — '+val+' نجوم',التقييم:'★'.repeat(val)+' ('+val+'/5)',الرأي:msg.value||'—',الاسم:nm.value||'—',الصفحة:location.href,اللغة:en()?'EN':'AR',_template:'table',_captcha:'false'};
+ try{await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)})}catch(e){}
+ set('aldeeb-rated','1');box.classList.add('done');
+ const m=box.querySelector('.rmsg'),g=box.querySelector('.rgw');
+ if(val>=4){m.textContent=en()?'We are glad you liked it.':'يسعدنا أن الموقع نال إعجابك.';
+  if(GOOGLE_REVIEW)g.innerHTML='<a class="rg" target="_blank" rel="noopener" href="'+GOOGLE_REVIEW+'">'+(en()?'Share it on Google ★':'شاركنا تقييمك على جوجل ★')+'</a>'}
+ else m.textContent=en()?'Your feedback reached us and we will work on it.':'وصلتنا ملاحظاتك، وسنعمل عليها.';
+ setTimeout(()=>box.classList.remove('show'),val>=4&&GOOGLE_REVIEW?12000:3500);
+};
+if(get('aldeeb-rated'))return;
+const sn=+get('aldeeb-rate-snooze')||0;if(Date.now()-sn<14*864e5)return;
+let t=setTimeout(()=>open(),70000);
+addEventListener('scroll',function f(){const p=scrollY/(document.documentElement.scrollHeight-innerHeight);if(p>.6&&performance.now()>25000){removeEventListener('scroll',f);clearTimeout(t);open()}},{passive:true});
+})();
 </script>
 </body>
 </html>
