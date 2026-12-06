@@ -274,7 +274,7 @@ function build(si){
   for(let k=0;k<rpz.count;k++){const v=new V().fromBufferAttribute(rpz,k);v.multiplyScalar(.75+.5*fbm(v.x*1.7+5,v.y*1.7,v.z*1.7,3));v.y*=.6;rpz.setXYZ(k,v.x,v.y,v.z)}
   rg.computeVertexNormals();rg.setAttribute('color',new THREE.Float32BufferAttribute(new Array(rpz.count*3).fill(.8),3));
   const nR=Math.floor(len*1.1),rocks=new THREE.InstancedMesh(rg,rockMat(),nR),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new V();let ri=0;
-  for(let k=0;k<nR;k++){const i=3+Math.floor(rnd()*(N-8));const a=-PI/2+(rnd()-.5)*1.6,s=.06+Math.pow(rnd(),3)*.5*Math.min(1,Rr[i]/1.4);
+  for(let k=0;k<nR;k++){const i=10+Math.floor(rnd()*(N-15));const a=-PI/2+(rnd()-.5)*1.6,s=.05+Math.pow(rnd(),3)*.32*Math.min(1,Rr[i]/1.4);
     q.setFromEuler(new THREE.Euler(rnd()*6,rnd()*6,rnd()*6));m4.compose(floorAt(i,a,s*.2),q,sc.set(s,s,s));rocks.setMatrixAt(ri++,m4)}
   rocks.count=ri;group.add(rocks);
   const cg=new THREE.ConeGeometry(1,1,7,4),cpz=cg.attributes.position;
