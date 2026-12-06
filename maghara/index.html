@@ -163,7 +163,7 @@ R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.toneMapping=THREE.ACESFilmicTo
 const cave=new THREE.Scene();cave.fog=new THREE.FogExp2(0x000000,.085);
 let out=null;
 const cam=new THREE.PerspectiveCamera(72,1,.05,3000);cam.rotation.order='YXZ';cave.add(cam);
-const lamp=new THREE.SpotLight(0xfff0d8,42,32,.62,.65,1.5);lamp.position.set(.1,.05,0);lamp.target.position.set(0,-.1,-1);cam.add(lamp,lamp.target);
+const lamp=new THREE.SpotLight(0xfff0d8,30,34,.66,.75,1.35);lamp.position.set(.1,.12,.05);lamp.target.position.set(0,-.1,-1);cam.add(lamp,lamp.target);
 const spill=new THREE.PointLight(0xffe6c4,.7,4,2);cam.add(spill);
 const caveHemi=new THREE.HemisphereLight(0x2a2218,0x000000,.05);cave.add(caveHemi);
 const hands=new THREE.Group();cam.add(hands);const HL=new THREE.Group(),HR=new THREE.Group();hands.add(HL,HR);hands.visible=false;let hph=0,handsOK=false;
@@ -218,7 +218,19 @@ function makeBat(){if(!batG){const body=new THREE.SphereGeometry(1,10,8);body.sc
     [[0,0],[.05,.035],[.1,.045],[.16,.025],[.145,-.005],[.12,.005],[.095,-.018],[.07,-.004],[.045,-.024],[.01,-.02]].forEach(([a,b],k)=>k?sh.lineTo(a,b):sh.moveTo(a,b));
     const w=new THREE.ShapeGeometry(sh);w.rotateX(-PI/2);batG={body,w,m:new THREE.MeshStandardMaterial({color:0x2b211c,roughness:.9,side:THREE.DoubleSide})}}
   const g=new THREE.Group(),wl=new THREE.Mesh(batG.w,batG.m),wr=new THREE.Mesh(batG.w,batG.m);wr.scale.x=-1;wl.rotation.z=1.3;wr.rotation.z=-1.3;g.add(new THREE.Mesh(batG.body,batG.m),wl,wr);g.userData.w=[wl,wr];return g}
-const rockMat=()=>new THREE.MeshStandardMaterial({map:rockMap,bumpMap:rockBump,bumpScale:3.2,roughness:.93,metalness:0,vertexColors:true,side:THREE.DoubleSide});
+const TEX={};const TL=new THREE.TextureLoader();
+const TEX_P=Promise.all(['wall','wall_n','floor','floor_n','dark','dark_n','sand','sand_n'].map(n=>new Promise(res=>{TL.load('tex/'+n+'.jpg',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(!n.endsWith('_n'))t.colorSpace=THREE.SRGBColorSpace;TEX[n]=t;res()},undefined,()=>res())})));
+let STAGE_TEX='wall';
+function rockMat(opt={}){const base=opt.tex||STAGE_TEX;
+  if(!TEX[base])return new THREE.MeshStandardMaterial({map:rockMap,bumpMap:rockBump,bumpScale:3.2,roughness:.93,metalness:0,vertexColors:true,side:THREE.DoubleSide});
+  const m=new THREE.MeshStandardMaterial({map:TEX[base],normalMap:TEX[base+'_n'],normalScale:new THREE.Vector2(1.6,1.6),roughness:.88,metalness:0,vertexColors:true,side:THREE.DoubleSide});
+  if(opt.floor&&TEX.floor){m.onBeforeCompile=sh=>{sh.uniforms.floorMap={value:TEX.floor};sh.uniforms.floorNrm={value:TEX.floor_n||TEX[base+'_n']};
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aFloor;varying float vFloor;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFloor=aFloor;');
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D floorMap;uniform sampler2D floorNrm;varying float vFloor;')
+     .replace('#include <map_fragment>','vec4 _c1=texture2D(map,vMapUv);vec4 _c2=texture2D(floorMap,vMapUv*2.2);diffuseColor*=mix(_c1,_c2*vec4(.62,.6,.58,1.),vFloor);')
+     .replace('#include <normal_fragment_maps>','vec3 mapN=mix(texture2D(normalMap,vNormalMapUv).xyz,texture2D(floorNrm,vNormalMapUv*2.2).xyz,vFloor)*2.0-1.0;mapN.xy*=normalScale;normal=normalize(tbn*mapN);')
+     .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.72,vFloor);')};m.customProgramCacheKey=()=>'floorblend'}
+  return m}
 
 /* ---------- level ---------- */
 let L=null,group=null;
@@ -232,7 +244,7 @@ function build(si){
     yaw=clamp(yaw+(rnd()-.5)*S.me*(tmb?.08:riv?.55:1),-1.25,1.25);
     pitch=forced.length?forced.shift():(i<2||i>n-3?0:riv?-.02:tmb?-.09:clamp(pitch*.5+(rnd()-.5)*S.vert*2,-.6,.4));
     p=p.clone().add(new V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(4))}
-  const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),len=curve.getLength(),N=Math.floor(len/.35),step=len/N;
+  const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal'),len=curve.getLength(),N=Math.floor(len/.24),step=len/N;
   const C=[],T=[],Nn=[],Bn=[],Rr=[],up=new V(0,1,0);
   const sq=[];for(let k=0;k<S.sq;k++)sq.push({s:lerp(.12,.86,(k+rnd())/S.sq)*len,w:2.5+rnd()*3.5});
   for(let i=0;i<=N;i++){const u=i/N,s=u*len,c=curve.getPointAt(u),t=curve.getTangentAt(u).normalize();
@@ -247,20 +259,20 @@ function build(si){
     C.push(c);T.push(t);Nn.push(nn);Bn.push(bb);Rr.push(r)}
   const wallR=(i,a)=>{const r=Rr[i],c=C[i],ca=Math.cos(a),sa=Math.sin(a);
     const x=c.x+(Nn[i].x*ca+Bn[i].x*sa)*r,y=c.y+(Nn[i].y*ca+Bn[i].y*sa)*r,z=c.z+(Nn[i].z*ca+Bn[i].z*sa)*r;
-    let k=.78+.5*fbm(x*.45,y*.45,z*.45,3);if(sa<-.35)k*=1-.3*(-sa-.35)/.65;
+    let k=.74+.5*fbm(x*.45,y*.45,z*.45,3)+.13*(fbm(x*1.4,y*1.4,z*1.4,2)-.5)+.035*Math.sin(y*7+4*vn(x*.6,y*.6,z*.6));if(sa<-.35)k*=1-.3*(-sa-.35)/.65;
     if(S.tomb){const tb=sstep(S.tomb*N+4,S.tomb*N+16,i);if(tb>0)k=lerp(k,.95/Math.max(Math.abs(ca),Math.abs(sa))*(1+.012*vn(x*4,y*4,z*4)),tb)}
     if(S.exit&&i>N-4)k=lerp(k,.95,(i-(N-4))/4);return r*k};
   // tube mesh
-  const RAD=44,pos=[],col=[],uv=[],idx=[];
+  const RAD=72,pos=[],col=[],uv=[],idx=[],flo=[],vrep=Math.max(4,Math.round(S.base*4.6));
   for(let i=0;i<=N;i++)for(let j=0;j<=RAD;j++){const a=j/RAD*2*PI,w=wallR(i,a),ca=Math.cos(a),sa=Math.sin(a);
     const v=C[i].clone().addScaledVector(Nn[i],ca*w).addScaledVector(Bn[i],sa*w);pos.push(v.x,v.y,v.z);
-    let tone=.55+.7*fbm(v.x*.12,v.y*.12,v.z*.12,3);if(sa<-.4)tone*=.78;col.push(tone,tone*.97,tone*.92);uv.push(i*step*.6,j/RAD*Math.max(3,Rr[i]*4))}
+    let tone=.72+.45*fbm(v.x*.12,v.y*.12,v.z*.12,3);const fw=sstep(-.3,-.75,sa);if(TEX.wall){tone=lerp(tone,.95,.4)}else if(sa<-.4)tone*=.78;col.push(tone,tone*.96,tone*.92);flo.push(fw);uv.push(i*step*.7,j/RAD*vrep)}
   for(let i=0;i<N;i++)for(let j=0;j<RAD;j++){const a=i*(RAD+1)+j,b=a+RAD+1;idx.push(a,b,a+1,b,b+1,a+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
-  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setAttribute('aFloor',new THREE.Float32BufferAttribute(flo,1));g.setIndex(idx);g.computeVertexNormals();
   if(S.tomb){const tr=Math.floor(S.tomb*N+10);g.addGroup(0,tr*RAD*6,0);g.addGroup(tr*RAD*6,(N-tr)*RAD*6,1);if(!tombMap)makeTomb();
-    group.add(new THREE.Mesh(g,[rockMat(),new THREE.MeshStandardMaterial({map:tombMap,bumpMap:tombMap,bumpScale:2.5,roughness:.9,vertexColors:true,side:THREE.DoubleSide})]))}
-  else group.add(new THREE.Mesh(g,rockMat()));
+    group.add(new THREE.Mesh(g,[rockMat({floor:true}),TEX.sand?new THREE.MeshStandardMaterial({map:TEX.sand,normalMap:TEX.sand_n,normalScale:new THREE.Vector2(1.4,1.4),roughness:.9,vertexColors:true,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:tombMap,bumpMap:tombMap,bumpScale:2.5,roughness:.9,vertexColors:true,side:THREE.DoubleSide})]))}
+  else group.add(new THREE.Mesh(g,rockMat({floor:true})));
   const floorAt=(i,a=-PI/2,off=.05)=>{const w=wallR(i,a)-off;return C[i].clone().addScaledVector(Nn[i],Math.cos(a)*w).addScaledVector(Bn[i],Math.sin(a)*w)};
   // guide rope
   const ropeEnd=S.norope?Math.floor(N*S.norope):N-3,rp=[];for(let i=2;i<ropeEnd;i+=5)rp.push(floorAt(i,-PI/2+.55,.06));
@@ -474,7 +486,7 @@ const inp={mx:0,my:0,kx:0,ky:0};
 
 function startStage(si){
   $('#load').classList.add('on');
-  Promise.race([MODEL_P,new Promise(r=>setTimeout(r,8000))]).then(()=>{if(!rockMap)makeTex();build(si);$('#load').classList.remove('on');
+  Promise.race([Promise.all([MODEL_P,TEX_P]),new Promise(r=>setTimeout(r,10000))]).then(()=>{if(!rockMap)makeTex();const S0=STAGES[si];STAGE_TEX=(S0.glow||S0.exit==='storm'||S0.bats)&&TEX.dark?'dark':'wall';build(si);$('#load').classList.remove('on');
     const S=L.S,i=3;P.idx=i;P.pos.copy(L.floorAt(i,-PI/2,.55));P.vel.set(0,0,0);const t=L.T[i];P.yaw=Math.atan2(-t.x,-t.z);P.pitch=0;
     P.bat=100;P.fear=0;P.air=1;P.lamp=true;P.calm=false;P.raft=null;P.rdone=false;hands.visible=handsOK;quiet();caveHemi.color.set(S.glow?0x0e4a44:0x2a2218);caveHemi.intensity=S.glow?1.2:.05;$('#bLamp').classList.add('act');flags={};faint=0;dark=0;colS=-10;shake=0;cine=null;tStage=0;nextFall=10+Math.random()*8;
     $('#stg').textContent=`المرحلة ${si+1} · ${S.name}`;$('#menu').classList.remove('on');$('#res').classList.remove('on');$('#hud').style.display='block';$('#hint').style.opacity=1;
@@ -557,10 +569,12 @@ function update(dt){
   const sh=shake+(P.fear>.85?.012:0);
   cam.position.copy(P.pos).add(new V((Math.random()-.5)*sh,bob+(Math.random()-.5)*sh,(Math.random()-.5)*sh));
   cam.rotation.set(P.pitch+Math.sin(now*4)*.006*Math.min(1,speed),P.yaw,Math.sin(now*4)*.01*Math.min(1,speed));
+  // eye adaptation: tight passages get darker exposure so close rock is not blown out
+  {const tgt=clamp(.42+.36*L.Rr[i],.5,1.05);R.toneMappingExposure+=(tgt-R.toneMappingExposure)*Math.min(1,dt*2.5)}
   // lamp & battery
   if(P.lamp&&P.bat>0)P.bat=Math.max(0,P.bat-S.drain*dt);
   const lit=P.lamp&&P.bat>0,flick=P.bat<18?(Math.random()<.12?.15:1):1;
-  lamp.intensity=lit?42*flick*(P.bat<8?.5:1):0;spill.intensity=lit?.7*flick:0;
+  lamp.intensity=lit?30*flick*(P.bat<8?.5:1):0;spill.intensity=lit?.7*flick:0;
   if(P.bat<25&&!flags.low){flags.low=1;say('البطارية بتخلص… لازم ألاقي بطاريات.')}
   if(P.bat<=0){dark+=dt;if(dark>14)return finish(false,'البطارية خلصت وتهت في الضلمة. دوّر على البطاريات الخضرا جنب الحبل.')}else dark=0;
   for(const b of L.bats){if(b.got)continue;b.m.rotation.y+=dt*1.5;if(b.m.position.distanceTo(P.pos)<.9){b.got=true;b.m.visible=false;P.bat=Math.min(100,P.bat+38);sfx.pick();if(!flags.bp){flags.bp=1;say('بطارية! الحمد لله.')}}}
