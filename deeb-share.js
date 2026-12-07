@@ -9,7 +9,10 @@
   var S = document.currentScript || {};
   var D = S.dataset || {};
   var GAME = D.game || document.title;
+  /* روابط مشاركة خفيفة للصفحات الكبيرة عشان معاينة الواتساب تظهر */
+  var SHORT = { 'https://aldeebdata.com/fady-ya-osta/v2/': 'https://aldeebdata.com/fady2/' };
   var URL0 = D.url || (location.origin + location.pathname);
+  URL0 = SHORT[URL0] || URL0;
   var MSG0 = D.msg || ('جرّب لعبة «' + GAME + '» من DEEB GAMES، مصرية وببلاش 👇');
   var E = encodeURIComponent;
   var MOB = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -70,7 +73,9 @@
   }
   function open(o) {
     o = o || {};
-    cur = { msg: o.msg || MSG0, url: o.url || URL0 };
+    var m = o.msg || MSG0;
+    for (var k in SHORT) m = m.split(k).join(SHORT[k]);
+    cur = { msg: m, url: SHORT[o.url] || o.url || URL0 };
     fill(); box.classList.add('on');
     try { if (document.exitPointerLock && document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
     setTimeout(function () { try { aWa.focus(); } catch (e) {} }, 30);
