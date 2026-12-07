@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>أعلن في لمّة — DEEB GAMES</title>
+<meta name="description" content="اعرض محلك أو نشاطك جوه لعبة «لمّة» المصرية للعيلة: شريط برعاية، الجولة برعاية، فاصل إعلاني، والراعي الرسمي.">
+<meta property="og:title" content="أعلن في لعبة «لمّة» — DEEB GAMES">
+<meta property="og:description" content="خلّي اسم محلك قدام العيلة كلها وهي بتلعب. باقات رعاية لكل الأنشطة.">
+<meta property="og:image" content="https://aldeebdata.com/lamma/og.jpg">
+<meta property="og:url" content="https://aldeebdata.com/lamma/advertise.html">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#1d0f45;--vio:#4b2fe0;--pink:#ff5fc8;--gold:#ffc83d;--ink:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.65 Cairo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lalezar,Cairo,sans-serif;font-weight:400;margin:0;line-height:1.1}
+a{color:var(--gold)}
+.band{padding:clamp(28px,5vw,64px) max(5vw,16px)}
+.wrap{max-width:1140px;margin:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 26px;border-radius:16px;font-weight:900;text-decoration:none;color:#2a0f4f;background:var(--gold);box-shadow:0 6px 0 #b9831b}
+.btn.g{background:rgba(255,255,255,.14);color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+.hero{background:linear-gradient(130deg,#4b2fe0,#8e4ff0 55%,#ff5fc8)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,72px);text-shadow:0 5px 0 #3a1296}
+.hero p{font-size:19px;max-width:560px}
+.shot{background:#160b2e;border-radius:26px;border:6px solid #fff;box-shadow:0 18px 40px rgba(0,0,0,.35);overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.card{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14);border-radius:22px;padding:18px}
+.card h3{font-size:26px;color:var(--gold);margin:10px 0 4px}
+.mock{height:92px;border-radius:14px;background:#4a4f5c;position:relative;overflow:hidden}
+.mock .bar{position:absolute;inset-inline:0;bottom:0;height:22px;background:#0c061c;border-top:3px solid var(--gold);font-size:11px;padding-inline:8px;line-height:19px;white-space:nowrap}
+.mock .cardad{position:absolute;inset:16px 14px;border-radius:10px;border:2px solid var(--gold);background:linear-gradient(120deg,#0b3d91,#160b2e);font-size:12px;padding:6px 10px}
+.mock .board{position:absolute;top:12px;inset-inline:20%;height:46px;border-radius:8px;background:#ffc83d;color:#2a0f4f;font-family:Lalezar;display:grid;place-items:center}
+.mock .intro{position:absolute;inset:14px;border-radius:10px;background:rgba(24,12,52,.85);font-size:12px;display:grid;place-items:center;text-align:center}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:820px){.why{grid-template-columns:1fr}}
+.why div{border-inline-start:5px solid var(--pink);padding:6px 16px}
+.why b{font-family:Lalezar;font-weight:400;font-size:24px;display:block}
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+@media(max-width:860px){.pk{grid-template-columns:1fr}}
+.pk .card{display:flex;flex-direction:column;gap:6px}
+.pk .card.top{background:linear-gradient(160deg,#fff4cc,#ffd56b);color:#2a0f4f;border-color:#fff}
+.pk .card.top h3{color:#7a1fd1}
+.pk ul{margin:6px 0 12px;padding-inline-start:20px}
+.pk .price{font-weight:900;margin-top:auto}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:820px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.steps div{counter-increment:s;background:rgba(255,255,255,.07);border-radius:18px;padding:16px}
+.steps div::before{content:counter(s,arabic-indic);font-family:Lalezar;font-size:40px;color:var(--gold);display:block;line-height:1}
+.cta{background:linear-gradient(130deg,#ff5fc8,#4b2fe0);text-align:center}
+.cta h2{font-size:clamp(34px,5vw,54px)}
+.dev{background:#120a2c;font-size:15px}
+.dev .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+.dev b{font-family:Lalezar;font-weight:400;font-size:24px;color:var(--gold)}
+.dev a{color:#fff}
+h2{font-size:clamp(32px,4.4vw,48px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section class="band hero"><div class="wrap">
+  <div>
+    <div style="font-family:Lalezar;font-size:22px;color:var(--gold)">DEEB GAMES</div>
+    <h1>خلّي اسم محلك قدام العيلة كلها وهي بتلعب</h1>
+    <p>«لمّة» صندوق ألعاب مصري فيه ١٢ لعبة، بيلعبه الأب والأم والعيال مع بعض لحد ٤ على نفس الكمبيوتر. إعلانك بيظهر وسط الضحك والمنافسة، مش في إعلان بيتقفل في ثانية.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:18px">
+      <a class="btn wa" href="#" target="_blank" rel="noopener">احجز مكان إعلانك على واتساب</a>
+      <a class="btn g" href="./" target="_blank" rel="noopener">جرّب اللعبة</a>
+    </div>
+  </div>
+  <div class="shot"><img src="og.jpg" alt="شاشة لعبة لمّة" width="1200" height="630"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>أماكن الإعلان جوه اللعبة</h2>
+  <div class="grid">
+    <div class="card"><div class="mock"><div class="bar">برعاية محلك — عرض النهارده  ◆  برعاية محلك</div></div><h3>شريط «برعاية»</h3>شريط متحرك تحت الشاشة طول ما الناس بتلعب، في كل الألعاب.</div>
+    <div class="card"><div class="mock"><div class="intro">الجولة دي برعاية<br><b style="font-family:Lalezar;font-size:20px;color:#ffc83d">اسم محلك</b></div></div><h3>الجولة برعاية</h3>اسمك وشعارك على شاشة شرح اللعبة قبل كل جولة.</div>
+    <div class="card"><div class="mock"><div class="cardad"><b>فاصل إعلاني</b><br>اسمك · عرضك · رابط صفحتك</div></div><h3>الفاصل الإعلاني</h3>كارت كبير في شاشة النتيجة، وبيفتح صفحتك أو موقعك أو الواتساب بتاعك.</div>
+    <div class="card"><div class="mock" style="background:#6fbf4a"><div class="board">اسم محلك</div></div><h3>لوحة جوه الساحة</h3>يافطة باسمك جوه ملعب الكورة أو الفرح أو الشارع، جزء من المكان نفسه.</div>
+  </div>
+</div></section>
+
+<section class="band" style="background:#2a1660"><div class="wrap">
+  <h2>ليه «لمّة»؟</h2>
+  <div class="why">
+    <div><b>جمهور عيلة</b>الإعلان بيشوفه الكبار والصغار مع بعض، في البيت وعلى الشاشة الكبيرة.</div>
+    <div><b>روح مصرية</b>الألعاب من حياتنا: الكنافة، عربية البطاطا، الفرح، بُمب العيد، قطر الصعيد. اسمك بيبقى جزء من الحكاية.</div>
+    <div><b>بيتنشر لوحده</b>اللعبة فيها زرار يبعتها للصحاب على واتساب، وكل لمّة جديدة يعني ناس جديدة تشوف إعلانك.</div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>باقات الرعاية</h2>
+  <div class="pk">
+    <div class="card"><h3>الأساسية</h3><ul><li>اسمك في شريط «برعاية»</li><li>سطر عرض أو شعار قصير</li></ul><div class="price">السعر حسب المدة — كلّمنا</div></div>
+    <div class="card"><h3>المميزة</h3><ul><li>كل اللي في الأساسية</li><li>«الجولة دي برعاية» بشعارك</li><li>الفاصل الإعلاني بزرار لصفحتك أو الواتساب</li></ul><div class="price">السعر حسب المدة — كلّمنا</div></div>
+    <div class="card top"><h3>الراعي الرسمي</h3><ul><li>كل اللي في المميزة</li><li>لوحة باسمك جوه ساحات الألعاب</li><li>أولوية الظهور قبل باقي الرعاة</li><li>عرض اليوم بيتغيّر كل ما تحب</li></ul><div class="price">عدد محدود — كلّمنا</div></div>
+  </div>
+</div></section>
+
+<section class="band" style="background:#2a1660"><div class="wrap">
+  <h2>إزاي نبدأ؟</h2>
+  <div class="steps">
+    <div>كلّمنا على واتساب وقولّنا نشاطك ومنطقتك.</div>
+    <div>اختار الباقة والمدة اللي تناسبك.</div>
+    <div>ابعتلنا الشعار والعرض ولينك صفحتك.</div>
+    <div>إعلانك يظهر في اللعبة، وتقدر تغيّر العرض بعدين.</div>
+  </div>
+  <p style="margin-top:18px">ولو مش عندك صفحة أو موقع، ALDEEB Data Analysis بتعملك صفحة فيسبوك وموقع ومتجر وحملات إعلانية كمان.</p>
+</div></section>
+
+<section class="band cta"><div class="wrap">
+  <h2>مكانك في اللمّة مستنيك</h2>
+  <p>الأماكن محدودة في كل منطقة.</p>
+  <a class="btn wa" href="#" target="_blank" rel="noopener">كلّمنا على واتساب</a>
+</div></section>
+
+<footer class="band dev"><div class="wrap">
+  <div><b>ALDEEB Data Analysis</b> · DEEB GAMES<br>Developed and provided by: Mohammad Aldeeb</div>
+  <div>
+    <a href="https://aldeebdata.com" target="_blank" rel="noopener">aldeebdata.com</a> ·
+    <a href="mailto:info@aldeebdata.com">info@aldeebdata.com</a> ·
+    <a class="wa" href="#" target="_blank" rel="noopener">واتساب: 01066660553</a>
+  </div>
+</div></footer>
+<script>
+{const u='https://wa.me/201066660553?text='+encodeURIComponent('السلام عليكم، عايز أعلن في لعبة «لمّة» من DEEB GAMES');document.querySelectorAll('a.wa').forEach(a=>a.href=u)}
+</script>
+</body>
+</html>
