@@ -71,7 +71,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="logo">لَمّة</div>
   <div class="sub">صندوق ألعاب العيلة المصري</div>
   <div class="press">دوس أي زرار في الكيبورد أو اضغط هنا</div>
-  <div class="row" style="margin-top:6px"><a class="btn ghost share" target="_blank" rel="noopener">ابعتها لصحابك على واتساب</a><a class="btn ghost" href="advertise.html" target="_blank" rel="noopener">أعلن في اللعبة</a></div>
+  <div class="row" style="margin-top:6px"><button class="btn ghost sharebtn">ابعتها لصحابك</button><a class="btn ghost" href="advertise.html" target="_blank" rel="noopener">أعلن في اللعبة</a></div>
   <div class="tick"><span id="tick"></span></div>
   <div class="brand"><b>DEEB GAMES</b> — تطوير: محمد الديب · <a href="https://aldeebdata.com" target="_blank" rel="noopener">aldeebdata.com</a></div>
 </section>
@@ -166,7 +166,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
     <div id="heads"></div>
     <div class="row" id="b-btns"></div>
     <div id="b-ad"></div>
-    <div class="row" style="margin-top:10px"><a class="btn ghost share" target="_blank" rel="noopener">عجبتك؟ ابعتها لصحابك</a></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sharebtn">عجبتك؟ ابعتها لصحابك</button></div>
     <div class="hint" style="margin-top:10px">زرار الأكشن = أول اختيار · Q أو Backspace أو Select = القايمة</div>
   </div>
 </section>
@@ -180,6 +180,30 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   </div>
 </section>
 
+<style>
+#sh{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(10,4,25,.7);padding:16px}
+#sh.on{display:flex}
+#sh .panel{max-width:560px}
+#sh .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+#sh .grid a,#sh .grid button{justify-content:center;gap:10px;font-size:18px;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.3)}
+#sh .wa{background:#1fa855}#sh .ms{background:linear-gradient(135deg,#0a7cff,#a033ff,#ff5280)}#sh .fb{background:#1877f2}#sh .tg{background:#2aa3de}#sh .cp{background:rgba(255,255,255,.16)}#sh .nat{background:var(--gold);color:#2a0f4f!important}
+#sh .lnk{direction:ltr;margin-top:12px;font-size:15px;background:rgba(0,0,0,.3);border-radius:12px;padding:8px;user-select:all}
+@media(max-width:480px){#sh .grid{grid-template-columns:1fr}}
+</style>
+<div id="sh"><div class="panel">
+  <h2 style="font-size:40px">ابعت «لمّة» لصحابك</h2>
+  <div class="hint">اختار هتبعتها منين</div>
+  <div class="grid">
+    <a class="btn wa" id="sh-wa" target="_blank" rel="noopener">واتساب</a>
+    <a class="btn ms" id="sh-ms" target="_blank" rel="noopener">ماسنجر</a>
+    <a class="btn fb" id="sh-fb" target="_blank" rel="noopener">فيسبوك</a>
+    <a class="btn tg" id="sh-tg" target="_blank" rel="noopener">تليجرام</a>
+    <button class="btn cp" id="sh-cp">انسخ اللينك</button>
+    <button class="btn nat" id="sh-nat">تطبيقات تانية</button>
+  </div>
+  <div class="lnk" id="sh-lnk"></div>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" id="sh-x">رجوع</button></div>
+</div></div>
 <script>
 {
 /* ======================= أساسيات ======================= */
@@ -886,8 +910,24 @@ let adI=Math.floor(Math.random()*ADS.length);
 const esc=t=>String(t).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function adHTML(a,lead=''){return `<div class="ad" style="--a1:${a.a1};--a2:${a.a2}"><span class="tag">إعلان</span><div class="mk">${esc(a.m)}</div><div><div class="hint">${esc(lead)}</div><div class="nm">${esc(a.n)}</div><div class="sl">${esc(a.s)}</div><div class="dt">${esc(a.d)}${a.u?` · <a href="${a.u}" target="_blank" rel="noopener">${esc(a.ul)}</a>`:''}</div></div></div><a class="addme" href="${WA}" target="_blank" rel="noopener">عايز إعلانك يظهر هنا؟ كلّمنا واتساب</a>`}
 const nextAd=()=>ADS[adI=(adI+1)%ADS.length];
-const SHARE='https://wa.me/?text='+encodeURIComponent('تعالى نلعب «لمّة» — ١٢ لعبة مصرية للعيلة لحد ٤ على نفس الكمبيوتر، ببلاش 👇\nhttps://aldeebdata.com/lamma/');
-document.querySelectorAll('.share').forEach(a=>{a.href=SHARE;a.addEventListener('click',e=>e.stopPropagation())});
+const GURL='https://aldeebdata.com/lamma/',GMSG='تعالى نلعب «لمّة» — ١٢ لعبة مصرية للعيلة لحد ٤ على نفس الكمبيوتر، ببلاش 👇';
+{const E=encodeURIComponent,mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent),sh=document.getElementById('sh');
+ document.getElementById('sh-wa').href='https://wa.me/?text='+E(GMSG+'\n'+GURL);
+ document.getElementById('sh-ms').href=mob?'fb-messenger://share/?link='+E(GURL):'https://www.facebook.com/sharer/sharer.php?u='+E(GURL);
+ document.getElementById('sh-fb').href='https://www.facebook.com/sharer/sharer.php?u='+E(GURL);
+ document.getElementById('sh-tg').href='https://t.me/share/url?url='+E(GURL)+'&text='+E(GMSG);
+ document.getElementById('sh-lnk').textContent=GURL;
+ const nat=document.getElementById('sh-nat');if(!navigator.share)nat.style.display='none';
+ nat.onclick=e=>{e.stopPropagation();navigator.share({title:'لمّة — DEEB GAMES',text:GMSG,url:GURL}).catch(()=>{})};
+ document.getElementById('sh-cp').onclick=e=>{e.stopPropagation();const b=e.currentTarget,ok=()=>{b.textContent='اتنسخ ✓';setTimeout(()=>b.textContent='انسخ اللينك',1600)};
+  const fb=()=>{const t=document.createElement('textarea');t.value=GMSG+'\n'+GURL;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(_){}t.remove()};
+  try{navigator.clipboard.writeText(GMSG+'\n'+GURL).then(ok,fb)}catch(_){fb()}};
+ const close=()=>sh.classList.remove('on');document.getElementById('sh-x').onclick=e=>{e.stopPropagation();close()};
+ sh.addEventListener('click',e=>{e.stopPropagation();if(e.target===sh)close()});
+ sh.querySelectorAll('a').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
+ addEventListener('keydown',e=>{if(e.code==='Escape'&&sh.classList.contains('on')){close();e.stopImmediatePropagation()}},true);
+ document.querySelectorAll('.sharebtn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();sh.classList.add('on')}));}
+document.querySelectorAll('#s-title a').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
 document.querySelectorAll('#s-title a').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
 document.getElementById('tick').textContent=ADS.map(a=>a.n+' — '+a.s).join('   ✦   ');
 function drawTicker(c){const y=860,txtAll=ADS.map(a=>'برعاية '+a.n+' — '+a.s).join('      ◆      ');c.fillStyle='rgba(12,6,28,.92)';c.fillRect(0,y,W,40);c.fillStyle='#ffc83d';c.fillRect(0,y,W,3);
