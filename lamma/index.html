@@ -58,7 +58,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 <canvas id="c"></canvas>
 
 <style>
-#s-title{justify-content:flex-start;padding-top:5vh}#s-title .logo{font-family:Lalezar,Cairo;font-size:min(17vw,22vh,230px);line-height:.9;color:#fff;text-shadow:0 8px 0 #7a1fd1,0 14px 30px rgba(0,0,0,.45);letter-spacing:2px}
+#s-title{justify-content:flex-start;padding-top:4vh}#s-title .lg{width:min(42vh,60vw);height:auto;filter:drop-shadow(0 14px 30px rgba(0,0,0,.4))}#s-title .logo{font-family:Lalezar,Cairo;font-size:min(17vw,22vh,230px);line-height:.9;color:#fff;text-shadow:0 8px 0 #7a1fd1,0 14px 30px rgba(0,0,0,.45);letter-spacing:2px}
 #s-title .sub{font-family:Lalezar,Cairo;font-size:min(3.2vw,5vh,40px);color:var(--gold);text-shadow:0 3px 0 #5a1a9a}
 #s-title .press{font-weight:900;font-size:20px;padding:10px 26px;border-radius:40px;background:rgba(0,0,0,.35);animation:pulse 1.2s infinite alternate}
 @keyframes pulse{from{opacity:.55;transform:scale(.97)}to{opacity:1;transform:scale(1.03)}}
@@ -68,7 +68,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .brand a{color:#fff}
 </style>
 <section class="scr on" id="s-title">
-  <div class="logo">لَمّة</div>
+  <img class="lg" src="logo.png" alt="لَمّة — DEEB GAMES" width="512" height="512">
   <div class="sub">صندوق ألعاب العيلة المصري</div>
   <div class="press">دوس أي زرار أو اضغط هنا وابدأ على طول</div>
   <div class="hint" style="max-width:640px">لو هتلعبوا ٣ أو ٤ على نفس الكمبيوتر، يفضّل كيبورد خارجي (USB) عشان كل الزراير تشتغل مع بعض</div>
@@ -1115,7 +1115,7 @@ function render(){
  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();
  const inGame=G&&['intro','count','play','result','pause'].includes(state);
  if(inGame){G.def.draw(G,ctx);drawFx(ctx);drawTicker(ctx);if(state!=='intro')hud(G,ctx);if((state==='count'||(state==='play'&&G.t<7)))ctlOverlay(ctx,state==='play'?Math.min(1,(7-G.t)/1.5):1)}
- else{bgParty(ctx,TT);if(state==='title'){[0,1,2,3].forEach(i=>{const e={slot:i,bot:false,x:440+i*240,y:780+Math.sin(TT*5+i)*8,vx:Math.sin(TT*4+i)*200,vy:0,fx:Math.sin(TT+i)*.6,fy:.5,walk:TT*8+i,stun:0,name:KID[i]};drawChar(ctx,e,{s:1.5})})}}
+ else{bgParty(ctx,TT);}
  if(state==='count'){const n=Math.ceil(countT);ctx.fillStyle='rgba(20,8,45,.35)';ctx.fillRect(0,0,W,H);const k=1+(countT-Math.floor(countT))*.4;ctx.save();ctx.translate(800,450);ctx.scale(k,k);txt(ctx,n>0?AN(n):'يلا!',0,0,n>0?220:200,n>0?'#fff':'#ffc83d');ctx.restore()}
  if(state==='result'){ctx.fillStyle='rgba(20,8,45,.45)';ctx.fillRect(0,0,W,H);const t=G.draw?'تعادل!':G.teamWin?'كسبوا '+G.teamWin:(G.winners.length>1?'تعادل بين ':'الكسبان: ')+G.winners.map(e=>e.name).join(' و ');txt(ctx,t,800,440,96,'#ffc83d')}
  ctx.restore();
