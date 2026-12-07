@@ -71,6 +71,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   <div class="logo">لَمّة</div>
   <div class="sub">صندوق ألعاب العيلة المصري</div>
   <div class="press">دوس أي زرار أو اضغط هنا وابدأ على طول</div>
+  <div class="hint" style="max-width:640px">لو هتلعبوا ٣ أو ٤ على نفس الكمبيوتر، يفضّل كيبورد خارجي (USB) عشان كل الزراير تشتغل مع بعض</div>
   <div class="row" style="margin-top:6px"><button class="btn ghost sharebtn">ابعتها لصحابك</button><a class="btn ghost" href="advertise.html" target="_blank" rel="noopener">أعلن في اللعبة</a></div>
   <div class="tick"><span id="tick"></span></div>
   <div class="brand"><b>DEEB GAMES</b> — تطوير: محمد الديب · <a href="https://aldeebdata.com" target="_blank" rel="noopener">aldeebdata.com</a></div>
@@ -974,7 +975,7 @@ function ctlLine(def,d,html){const k=keysOf(d),a=ACT[def.id]||'أكشن',kk=t=>h
  if(def.id==='shadd')return 'دوس '+kk(k.ac)+' أو أي سهم ورا بعض بسرعة = اشدّ';
  if(def.id==='train')return mv+' = لِف القطر'+sep+kk(k.ac)+' = '+a;
  return 'اتحرك '+mv+sep+kk(k.ac)+' = '+a}
-function ctlHTML(def){const hs=slots.filter(s=>s.dev);if(!hs.length)return'';return hs.map(s=>{const k=keysOf(s.dev),a=ACT[def.id]||'أكشن';const kk=t=>'<span class="k">'+t+'</span>';
+function ctlHTML(def){const hs=slots.filter(s=>s.dev);if(!hs.length)return'';const nk=hs.filter(s=>KB[s.dev]).length;return (nk>=3?'<div style="--c:#ffc83d;font-size:14px">نصيحة: لو ٣ لاعيبة أو أكتر على كيبورد واحد، استخدموا كيبورد خارجي (USB). كيبورد اللابتوب ساعات مش بيحس بزراير كتير مدوسة مع بعض، فزرار ممكن يعلّق أو ما يشتغلش.</div>':'')+hs.map(s=>{const k=keysOf(s.dev),a=ACT[def.id]||'أكشن';const kk=t=>'<span class="k">'+t+'</span>';
  return `<div style="--c:${COLORS[s.i].c}"><b style="color:${COLORS[s.i].l}">${KID[s.i]}</b> ${solo()?'الكيبورد':devName(s.dev)} — ${ctlLine(def,s.dev,true)}</div>`}).join('')}
 function ctlOverlay(c,al){const hs=slots.filter(s=>s.dev);if(!hs.length)return;c.save();c.globalAlpha=Math.max(0,al);const a=ACT[G.def.id]||'أكشن';
  hs.forEach((s,i)=>{const t=KID[s.i]+': '+ctlLine(G.def,s.dev,false),y=800-(hs.length-1-i)*46;
@@ -1027,7 +1028,8 @@ function renderLobby(force){
   </div>`}).join('');
  $('#botbtn').textContent=botFill?'الكمبيوتر يكمّل الأماكن الفاضية: شغّال':'الكمبيوتر يكمّل الأماكن الفاضية: مقفول';lvTxt();
  const ctl=PL.some(p=>p.on&&p.dev==='kb'&&p.keys.a.some(a=>a.startsWith('Control')));
- $('#warn').textContent=ctl?'ملحوظة: Ctrl مع W ممكن يقفل الصفحة في المتصفح. عشان كده اللعبة بتفتح شاشة كاملة وتقفل اختصارات المتصفح وانتوا بتلعبوا، ولتالا كمان زرار F كأكشن بديل.':'';
+ const nkb=PL.filter(p=>p.on&&p.dev==='kb').length;
+ $('#warn').textContent=(nkb>=2?'نصيحة: لو ٣ لاعيبة أو أكتر على كيبورد واحد، استخدموا كيبورد خارجي (USB). كيبورد اللابتوب ساعات مش بيحس بزراير كتير مدوسة مع بعض، فزرار ممكن يعلّق أو ما يشتغلش. ':'')+(ctl?'ملحوظة: Ctrl مع W ممكن يقفل الصفحة في المتصفح. عشان كده اللعبة بتفتح شاشة كاملة وتقفل اختصارات المتصفح وانتوا بتلعبوا، ولتالا كمان زرار F كأكشن بديل.':'');
 }
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#slots'))return;const i=+t.dataset.i;if(isNaN(i))return;
  if(t.classList.contains('on')){PL[i].on=!PL[i].on;saveP();renderLobby(true)}
