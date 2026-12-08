@@ -691,9 +691,9 @@ function loadDemo(){const C=(name,icon)=>{const c={id:uid(),name,icon};db.cats.p
  db.users.push({id:uid(),name:'كاشير 1',role:'cashier',pin:hashPin('1111')});
  // history 21 days
  const admin=db.users[0],cas=db.users[1];const names=['أحمد','محمد','سارة','منى','خالد','عمرو','هبة','يوسف','نور','مصطفى','إسلام','رحاب'];
- for(let d=20;d>=0;d--){const base=dayStart(Date.now())-d*864e5;const sh={id:uid(),userId:cas.id,open:d?base+12*36e5:Math.min(base+12*36e5,Date.now()-36e5),openCash:500};db.shifts.push(sh);
+ for(let d=20;d>=0;d--){const base=dayStart(Date.now())-d*864e5;const sh={id:uid(),userId:cas.id,open:d?base+12*36e5:Date.now()-5*36e5,openCash:500};db.shifts.push(sh);
   const n=18+Math.floor(Math.random()*22)+(new Date(base).getDay()===5?15:0);
-  for(let k=0;k<n;k++){const hr=[13,14,14,15,16,19,20,20,21,21,22,22,23][Math.floor(Math.random()*13)];const ts=base+hr*36e5+Math.floor(Math.random()*36e5);if(!d&&ts>Date.now())continue;
+  for(let k=0;k<n;k++){const hr=[13,14,14,15,16,19,20,20,21,21,22,22,23][Math.floor(Math.random()*13)];let ts=base+hr*36e5+Math.floor(Math.random()*36e5);if(!d){if(k>=14)continue;ts=sh.open+Math.floor(Math.random()*(Date.now()-sh.open-6e4));}
    const type=['take','take','deliv','deliv','hall'][Math.floor(Math.random()*5)];const nl=1+Math.floor(Math.random()*3);const lines=[];
    for(let j=0;j<nl;j++){const it=db.items[Math.floor(Math.random()*db.items.length)];const v=it.variants[Math.floor(Math.random()*it.variants.length)];lines.push({key:uid(),itemId:it.id,variantId:v.id,name:it.name,vname:it.variants.length>1?v.name:'',price:v.price,addons:[],note:'',qty:1+(Math.random()<.25?1:0)})}
    const area=type==='deliv'?db.areas[Math.floor(Math.random()*db.areas.length)]:null;const ph=type==='deliv'?'010'+String(10000000+Math.floor(Math.random()*400)).slice(0,8):'';
