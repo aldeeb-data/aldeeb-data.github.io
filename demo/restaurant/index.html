@@ -969,7 +969,7 @@ function sendKitchen(o,opt={}){const{add,rem}=kitchenDelta(o);if(!add.length&&!r
 function ticketHTML(t,o){const w=o||db.orders.find(x=>x.id===t.orderId)||{};
  return `<h2>${t.void?'⛔ إلغاء أصناف — ':''}${esc(stName(t.station))} — طلب ${t.no}</h2><div class="c big">${TYPES[t.type]||''}${t.table?' — ترابيزة '+esc(t.table):''}${t.guests?' — '+t.guests+' أفراد':''}</div>
  <div class="c">${tstr(t.at)}${t.src&&t.src!=='pos'?' — '+SRC[t.src]:''}${w.waiterId?' — '+esc(db.users.find(u=>u.id===w.waiterId)?.name||''):''}</div>${t.due?`<div class="c big">التسليم: ${esc(t.due)}</div>`:''}<div class="hr"></div>
- <table class="k">${t.lines.map(l=>`<tr><td>${t.void?'−':''}${l.q} ×</td><td>${esc(l.n)}${l.v?' — '+esc(l.v):''}${(l.a||[]).map(a=>'<br>+ '+esc(a)).join('')}${l.note?'<br>📝 '+esc(l.note):''}</td></tr>`).join('')}</table>${t.note?`<div class="hr"></div><div class="big">📝 ${esc(t.note)}</div>`:''}<div class="hr"></div>`}
+ <table class="k">${t.lines.map(l=>`<tr><td>${t.void?'−':''}${l.q} ×</td><td>${esc(l.n)}${l.v?' — '+esc(l.v):''}${(l.a||[]).map(a=>'<br>+ '+esc(a)).join('')}${l.note?'<br>📝 '+esc(l.note):''}</td></tr>`).join('')}</table>${t.note?`<div class="hr"></div><div class="big">📝 ${esc(t.note)}</div>`:''}${(()=>{if(t.void||!w.lines)return'';const oth=w.lines.filter(l=>stationOf(l.itemId)!==t.station);if(!oth.length)return'';const g={};oth.forEach(l=>{const sn=stName(stationOf(l.itemId));(g[sn]=g[sn]||[]).push(l.qty+' × '+esc(l.name)+(l.vname?' — '+esc(l.vname):''))});return '<div class="hr"></div><div style="font-size:13px"><b>مع الطلب أيضًا — راجِع قبل التسليم:</b>'+Object.entries(g).map(([k,v])=>'<div>• '+esc(k)+': '+v.join('، ')+'</div>').join('')+'</div>'})()}<div class="hr"></div>`}
 function printTickets(ts,o){printHTML(ts.map((t,i)=>ticketHTML(t,o)+(i<ts.length-1?'<div style="page-break-after:always"></div>':'')).join(''))}
 printKitchen=function(o){const ts=db.kds.filter(t=>t.orderId===o.id&&!t.void);if(ts.length)printTickets(ts,o);else printTickets([{station:db.settings.stations[0]?.id,no:o.no,type:o.type,table:o.table,at:Date.now(),lines:o.lines.map(l=>({n:l.name,v:l.vname,a:l.addons.map(a=>a.name),note:l.note,q:l.qty}))}],o)};
 
@@ -1471,5 +1471,87 @@ setInterval(()=>{if(db&&me){queueSnap();if(page==='kds'&&!document.querySelector
 
 start();
 </script>
-</body>
+<script>window.DEEB_TIPS={
+'q:drawer':'النقدية التي يجب أن تكون في الدرج الآن: عهدة الفتح + المبيعات النقدية − المصروفات المسحوبة منه',
+'q:sorders':'عدد طلبات الوردية الحالية وتفاصيلها',
+'q:shift':'مبيعات الوردية الحالية موزّعة على طرق الدفع',
+'q:day':'إجمالي مبيعات اليوم في جميع الورديات',
+'q:exp':'تسجيل مصروف سريع يُخصم من الدرج مباشرة',
+'q:top':'الأصناف الأكثر مبيعًا اليوم',
+'q:shiftpg':'فتح الوردية بعهدة البداية، أو قفلها وجرد الدرج',
+'cmd:print':'طباعة بون العميل للطلب الحالي',
+'cmd:kitchen':'إرسال الأصناف الجديدة إلى المطبخ وطباعة بون التحضير',
+'cmd:void':'إلغاء الصنف المحدد من الطلب (يُسجَّل سبب الإلغاء)',
+'cmd:disc':'خصم على الطلب بقيمة أو بنسبة في حدود الصلاحية',
+'cmd:notes':'إضافة ملاحظة للصنف المحدد، مثل: بدون بصل أو حار',
+'cmd:tags':'تصنيف الطلب: VIP، عيد ميلاد، طلب شركة…',
+'cmd:cust':'اختيار العميل أو إضافته؛ لنقاط الولاء وعنوان الدليفري',
+'cmd:tables':'خريطة الترابيزات والطلبات المفتوحة عليها',
+'cmd:more':'باقي الإجراءات: الضيوف، رسوم إضافية، كوبونات، والمزيد',
+'t:hall':'طلب صالة على ترابيزة',
+'t:take':'طلب تيك أواي يستلمه العميل من الكاشير',
+'t:deliv':'طلب دليفري: عنوان العميل والمنطقة والطيار',
+'t:car':'استلام العميل للطلب من السيارة',
+'تعليق وإرسال للمطبخ':'حفظ الطلب مفتوحًا (غير مدفوع) وإرسال أصنافه إلى المطبخ',
+'المعلّقة':'الطلبات المفتوحة غير المدفوعة؛ افتح أيًّا منها لاستكماله',
+'طلب جديد':'مسح الشاشة وبدء طلب جديد',
+'شاشة العميل':'فتح شاشة العرض التي يرى فيها العميل طلبه والإجمالي',
+'دفع وطباعة':'إتمام الدفع بأي طريقة (نقدي، فيزا، إنستاباي، محفظة) وطباعة البون',
+'وضع اللمس':'التبديل إلى أزرار كبيرة مناسبة لشاشة اللمس',
+'وضع الكمبيوتر':'التبديل إلى أحجام أصغر مع اختصارات لوحة المفاتيح',
+'خروج':'تسجيل الخروج والعودة إلى شاشة اختيار المستخدم',
+'نقطة البيع':'شاشة البيع الرئيسية',
+'الطلبات':'كل الطلبات: البحث والتفاصيل وإعادة الطباعة والإلغاء',
+'شاشة المطبخ':'الطلبات قيد التحضير في كل محطة',
+'الوردية والخزينة':'الورديات وجرد الدرج وحركة الخزينة',
+'المصروفات':'تسجيل المصروفات ومراجعتها حسب البند',
+'المخزن والمشتريات':'الخامات والأرصدة والمشتريات وحركة المخزون',
+'المنيو والوصفات':'الأصناف والأسعار ووصفة كل صنف بالجرام وتكلفته',
+'العملاء والطيارين':'بيانات العملاء ونقاطهم والطيارين ومناطق التوصيل',
+'التقارير والتحليل':'تقارير المبيعات والأرباح والأصناف والورديات',
+'الحسابات':'القيود وميزان المراجعة وأرصدة الحسابات',
+'العروض والولاء':'الكوبونات والعروض وبرنامج نقاط الولاء',
+'الأجهزة والتشغيل':'الطابعات ومحطات المطبخ والترابيزات والأجهزة الفرعية',
+'الإعدادات':'بيانات المطعم والمستخدمين والصلاحيات والنسخ الاحتياطي',
+'اطلب نسختك':'تواصل معنا على واتساب لطلب نسختك من البرنامج',
+'↺ إعادة البيانات':'إرجاع البيانات التجريبية كما كانت في البداية',
+'إعادة البيانات':'إرجاع البيانات التجريبية كما كانت في البداية'
+};
+</script><script>/* DEEB ERP — تلميحات الأزرار عند مرور مؤشر الفأرة (وحدة عامة لكل الإصدارات) */
+(function(){
+if(window.__deebTips)return;window.__deebTips=1;
+if(window.matchMedia&&matchMedia('(hover: none)').matches)return;
+var TIPS=window.DEEB_TIPS||{};
+var css=document.createElement('style');
+css.textContent='#deebTip{position:fixed;z-index:2147483000;max-width:280px;background:#111;color:#f3e7c4;border:1px solid #C9A043;border-radius:8px;padding:6px 10px;font:600 12.5px/1.6 Cairo,Tahoma,sans-serif;direction:rtl;text-align:right;pointer-events:none;opacity:0;transition:opacity .12s;box-shadow:0 6px 18px rgba(0,0,0,.35)}#deebTip.on{opacity:1}#deebTip kbd{background:#C9A043;color:#111;border-radius:4px;padding:0 5px;margin-inline-start:6px;font:700 11px Tahoma,sans-serif}';
+document.head.appendChild(css);
+var tip=document.createElement('div');tip.id='deebTip';
+function norm(t){return String(t||'').replace(/[\u{1F000}-\u{1FFFF}☀-➿️‍]/gu,'').replace(/\s+/g,' ').trim()}
+function keyOf(el){var s=el.querySelector&&el.querySelector('small,kbd,.k');var k=s?norm(s.textContent):'';return /^(F\d+|Alt\+\S+|Ctrl\+\S+|Esc)$/i.test(k)?k:''}
+function label(el){var c=el.cloneNode(true);c.querySelectorAll('small,kbd,.k').forEach(function(x){x.remove()});return norm(c.textContent)}
+function find(el){
+ if(el.dataset&&el.dataset.tip)return{t:el.dataset.tip,k:keyOf(el)};
+ var ds=el.dataset||{};for(var a in ds){var kk=a+':'+ds[a];if(TIPS[kk])return{t:TIPS[kk],k:keyOf(el)}}
+ var t=el.getAttribute('title');if(t){el.dataset.tip=t;el.removeAttribute('title');return{t:t,k:''}}
+ var lb=label(el),k=keyOf(el);if(!lb&&!k)return null;
+ var best='';for(var key in TIPS){if(lb===key||(lb.indexOf(key)===0&&key.length>best.length))best=key}
+ if(best)return{t:TIPS[best],k:k};
+ if(lb.length>40)return null;
+ return{t:lb,k:k};
+}
+var cur=null;
+function show(el,e){var r=find(el);if(!r){hide();return}
+ tip.innerHTML='';tip.appendChild(document.createTextNode(r.t));if(r.k){var kb=document.createElement('kbd');kb.textContent=r.k;tip.appendChild(kb)}
+ if(!tip.parentNode)document.body.appendChild(tip);
+ var b=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+ var x=Math.min(Math.max(6,b.left+b.width/2-w/2),innerWidth-w-6),y=b.bottom+8;if(y+h>innerHeight-4)y=b.top-h-8;
+ tip.style.left=x+'px';tip.style.top=Math.max(4,y)+'px';tip.classList.add('on');cur=el}
+function hide(){tip.classList.remove('on');cur=null}
+var SEL='button,a[href],.btn,[role=button],[data-tip],[onclick],.ubtn';
+document.addEventListener('mouseover',function(e){var el=e.target.closest&&e.target.closest(SEL);if(!el){if(cur)hide();return}if(el!==cur)show(el,e)},true);
+document.addEventListener('mousedown',hide,true);
+window.addEventListener('scroll',hide,true);
+window.addEventListener('blur',hide);
+})();
+</script></body>
 </html>
