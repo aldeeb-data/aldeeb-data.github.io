@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#0e4d64">
+<title>نسخة تجريبية – تطبيق المندوب | DISTRIBUTOR ERP</title>
+<link rel="icon" href="madar.svg">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{--pri:#0e4d64;--pri2:#0a2f40;--acc:#f5a623;--ok:#1e9e5a;--bad:#d64545;--bg:#eef2f5;--mut:#6b7a89}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:#1b2733;font-size:15px;max-width:560px;margin:auto;min-height:100vh;padding-bottom:74px}
+button{font-family:inherit;border:0;border-radius:10px;padding:10px 12px;background:var(--pri);color:#fff;font-size:14px;cursor:pointer}
+button.sec{background:#e1e8ee;color:#1b2733}button.acc{background:var(--acc);color:#222}button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.wa{background:#25d366}
+input,select{font-family:inherit;font-size:15px;padding:10px;border:1px solid #c8d2db;border-radius:10px;width:100%;background:#fff}
+header{background:linear-gradient(135deg,var(--pri2),var(--pri));color:#fff;padding:10px 12px;position:sticky;top:0;z-index:500}
+header .r1{display:flex;align-items:center;gap:8px}header img{width:38px;height:38px}header b{font-size:15px}header small{display:block;font-size:11px;opacity:.85}
+.st{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.st span{font-size:11px;background:#ffffff22;padding:3px 8px;border-radius:12px}.st .on{background:#1e9e5a}.st .off{background:#d64545}
+main{padding:10px}
+.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--pri)}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kp div{background:#fff;border-radius:12px;padding:9px;border-right:4px solid var(--pri)}.kp small{color:var(--mut);font-size:12px}.kp b{display:block;font-size:17px}
+.cu{border:1px solid #e5ebf0;border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}.cu.done{border-color:#9bd8b5;background:#f3fbf6}.cu.no{border-color:#f0b4b4;background:#fdf5f5}
+.cu .t{display:flex;justify-content:space-between;gap:6px}.cu .m{font-size:12px;color:var(--mut);margin:3px 0 7px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}.btns button{padding:7px 10px;font-size:13px;flex:1}
+nav.bot{position:fixed;bottom:0;left:0;right:0;max-width:560px;margin:auto;background:#fff;display:flex;border-top:1px solid #dde4ea;z-index:600}
+nav.bot a{flex:1;text-align:center;padding:8px 0 10px;font-size:11.5px;color:#55687a;text-decoration:none;cursor:pointer}nav.bot a i{display:block;font-style:normal;font-size:21px}nav.bot a.on{color:var(--pri);font-weight:bold}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed #e3e8ec;font-size:14px}
+.badge{font-size:11.5px;padding:2px 8px;border-radius:10px;background:#e9eef2}.badge.g{background:#e3f6ea;color:#16794a}.badge.r{background:#fde8e8;color:#b02a2a}.badge.y{background:#fff3da;color:#8a5a00}
+.units{display:flex;gap:6px}.units button{flex:1;background:#e1e8ee;color:#1b2733}.units button.on{background:var(--pri);color:#fff}
+.qty{display:flex;gap:6px;align-items:center}.qty button{width:46px;font-size:20px;padding:6px}.qty input{text-align:center;font-size:18px;font-weight:bold}
+.lines .l{display:flex;justify-content:space-between;gap:6px;padding:7px 0;border-bottom:1px solid #eef1f4;font-size:13.5px}
+.tot{font-size:20px;font-weight:800;color:var(--pri)}
+label{font-size:12.5px;color:var(--mut);display:block;margin:8px 0 3px}
+.dev{display:flex;gap:8px;align-items:center;font-size:10.5px;color:#555;padding:8px;justify-content:center}.dev img{width:56px;height:34px;object-fit:cover;border-radius:4px}
+#toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(150px);background:#1e9e5a;color:#fff;padding:10px 18px;border-radius:10px;transition:.3s;z-index:3000;font-weight:600;max-width:90vw;text-align:center}#toast.show{transform:translateX(-50%)}#toast.bad{background:var(--bad)}
+#login{padding:24px 14px;text-align:center}#login button{display:block;width:100%;margin:8px 0;text-align:right;background:#fff;color:#1b2733;border:1px solid #dde4ea}
+.map{height:430px;border-radius:12px}
+.repdot{width:30px;height:30px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;border:3px solid #fff;box-shadow:0 0 0 2px #0005}
+.sugg{max-height:240px;overflow:auto;border:1px solid #e3e8ec;border-radius:10px;margin-top:4px}.sugg div{padding:9px;border-bottom:1px solid #f0f3f5;font-size:14px;cursor:pointer}.sugg div:active{background:#fff4e0}
+</style>
+<style>body.demo-on header{top:var(--demoH,38px)}#toast{z-index:3000}</style>
+</head>
+<body>
+<header id="hdr" hidden><div class="r1"><img src="madar.svg" alt="MADAR"><div style="flex:1"><b id="hname"></b><small id="hsub"></small></div><button class="sec" style="padding:6px 10px" onclick="go('more')">☰</button></div><div class="st" id="hst"></div></header>
+<main id="main"></main>
+<nav class="bot" id="nav" hidden></nav>
+<script>window.DEEB_DEMO={slug:'distributor',title:'نظام شركات التوزيع DISTRIBUTOR ERP',short:'نظام شركات التوزيع – البيانات محفوظة على جهازك فقط',reset:function(){return typeof resetDemo==='function'?resetDemo():null},clearKeys:['madar_user','madar_rep','DEEB_DEMO_DIST_MAIN_v1','DEEB_DEMO_DIST_LIVE_v1','DEEB_DEMO_DIST_REV_v1','DEEB_DEMO_DIST_QUEUE_v1']};try{localStorage.setItem('madar_gps','sim')}catch(e){}</script>
+<script src="leaflet.js"></script>
+<script src="seed.js"></script>
+<script src="core.js"></script>
+<script src="deeb_std.js"></script>
+<script src="demo.js"></script>
+<script>
+'use strict';
+let REP = null, P = 'today', F = null, MAP = null, GPSW = null, LASTGPS = null, CUR_C = null;
+const PRN = () => localStorage.getItem('madar_prn') || '58';
+const dev = () => `<div class="dev">${DEEB_DEMO.devHTML(1)}</div>`;
+function hdr() {
+  if (!REP) return; const v = byId('vans', REP.van) || {};
+  $('#hname').textContent = REP.name; $('#hsub').textContent = REPK[repKind(REP)] + (REP.route ? ' – ' + nameOf('routes', REP.route) : '') + (v.plate ? ' – سيارة ' + v.plate : '');
+  const net = MODE === 'local' ? '<span>وضع العرض المحلي</span>' : ONLINE ? '<span class="on">● متصل بالسيرفر</span>' : '<span class="off">● غير متصل – يعمل دون إنترنت</span>';
+  $('#hst').innerHTML = net + (QUEUE.length ? `<span class="off">بانتظار المزامنة: ${QUEUE.length}</span>` : '') + `<span>${GPSW ? '📡 GPS فعلي' : '📍 GPS عند الزيارات'}</span><span>💰 العهدة ${money(repCustody(REP.id))}</span>`;
+}
+function go(p) { P = p; $$('nav.bot a').forEach(a => a.classList.toggle('on', a.dataset.p === p)); if (MAP) { MAP.remove(); MAP = null; } $('#main').innerHTML = (V[p] || V.today)(); (A[p] || (() => { }))(); hdr(); window.scrollTo(0, 0); }
+const V = {}, A = {};
+onData((cols, remote) => { hdr(); if (remote && (P === 'today' || P === 'van') && !(document.activeElement && document.activeElement.tagName === 'INPUT')) go(P); });
+
+/* ===== الدخول ===== */
+function loginView() { $('#main').innerHTML = `<div id="login"><img src="madar.svg" style="width:90px"><h2 style="color:var(--pri);margin:6px 0">تطبيق المندوب</h2><div style="color:var(--mut)">مدار للتوزيع الغذائي – DISTRIBUTOR ERP SYSTEM</div><p style="color:var(--mut)">اختر حساب المندوب للدخول – النسخة التجريبية لا تحتاج رقمًا سريًّا</p>${DB.reps.map(r => `<button onclick="loginRep('${r.id}')">${{ van: '🚚', presell: '📝', delivery: '📦', collector: '💰' }[repKind(r)]} <b>${esc(r.name)}</b> <span style="color:var(--mut);font-size:12px">– ${esc(REPK[repKind(r)])}${r.route ? ' – ' + esc(nameOf('routes', r.route)) : ''}</span></button>`).join('')}<a href="admin.html" style="color:var(--pri);display:block;margin-top:12px">لوحة الإدارة ←</a>${dev()}</div>`; }
+const NAVS = { van: [['today', '🗓️', 'اليوم'], ['inv', '🧾', 'فاتورة', "newInv('S')"], ['pay', '💵', 'تحصيل'], ['van', '🚚', 'السيارة'], ['map', '🗺️', 'خريطتي']],
+  presell: [['today', '🗓️', 'اليوم'], ['inv', '📝', 'أمر بيع', "newInv('O')"], ['myorders', '📋', 'أوامري'], ['pay', '💵', 'تحصيل'], ['map', '🗺️', 'خريطتي']],
+  delivery: [['deliv', '📦', 'التسليمات'], ['van', '🚚', 'السيارة'], ['pay', '💵', 'تحصيل'], ['map', '🗺️', 'خريطتي']],
+  collector: [['coll', '💰', 'المديونيات'], ['pay', '💵', 'سند تحصيل'], ['map', '🗺️', 'خريطتي']] };
+function loginRep(id) { const u = DB.users.find(x => x.rep === id); if (!u) return toast('لا يوجد مستخدم مرتبط بهذا المندوب.', 1); DEEB.gate(u.id, () => loginRep0(id), () => { localStorage.removeItem('madar_rep'); loginView(); }); }
+function loginRep0(id) { REP = byId('reps', id); localStorage.setItem('madar_rep', id); $('#hdr').hidden = false; const nv = NAVS[repKind(REP)]; $('#nav').innerHTML = nv.map(n => `<a data-p="${n[0]}" onclick="${n[3] || "go('" + n[0] + "')"}"><i>${n[1]}</i>${n[2]}</a>`).join(''); $('#nav').hidden = false; startGPS(); go(nv[0][0]); }
+function myCustomers() { const k = repKind(REP); if (k === 'collector') return DB.customers.filter(c => (byId('routes', c.route) || {}).collector === REP.id); if (k === 'delivery') { const ids = new Set(DB.orders.filter(o => o.deliveryRep === REP.id).map(o => o.customer)); return DB.customers.filter(c => ids.has(c.id)); } return DB.customers.filter(c => c.route === REP.route); }
+function logoutRep() { localStorage.removeItem('madar_rep'); if (GPSW) navigator.geolocation.clearWatch(GPSW); location.reload(); }
+
+/* ===== GPS ===== */
+function startGPS() {
+  if (!(navigator.geolocation && window.isSecureContext) || localStorage.getItem('madar_gps') === 'sim') return;
+  GPSW = navigator.geolocation.watchPosition(p => { const c = [p.coords.latitude, p.coords.longitude]; if (!LASTGPS || haversine(LASTGPS, c) > 0.03 || Date.now() - LASTGPS[2] > 60e3) { LASTGPS = [c[0], c[1], Date.now()]; addTrackPt(REP.id, c[0], c[1]); } }, () => { GPSW = null; hdr(); }, { enableHighAccuracy: true, maximumAge: 15000 });
+}
+function here(c) { // الموقع الحالي: الفعلي إن وجد، وإلا موقع العميل (وضع العرض)
+  if (LASTGPS && Date.now() - LASTGPS[2] < 5 * 60e3) return { lat: LASTGPS[0], lng: LASTGPS[1] };
+  if (c && !GPSW) { const p = repPos(REP.id); if (p && p.date === TODAY()) addTrackPt(REP.id, (p.lat + c.lat) / 2 + (Math.random() - .5) * .001, (p.lng + c.lng) / 2 + (Math.random() - .5) * .001, Date.now() - 1000); addTrackPt(REP.id, c.lat, c.lng); return { lat: c.lat, lng: c.lng }; }
+  return {};
+}
+
+/* ===== اليوم ===== */
+V.today = () => {
+  const s = DB.invoices.filter(i => i.rep === REP.id && i.date === TODAY()); const T = TODAY(); const dow = new Date().getDay();
+  const vs = DB.visits.filter(v => v.rep === REP.id && v.date === T);
+  let plan = DB.customers.filter(c => c.route === REP.route && visitDue(c, T)); const PS = repKind(REP) === 'presell';
+  const p = repPos(REP.id); if (p) plan.sort((a, b) => haversine([p.lat, p.lng], [a.lat, a.lng]) - haversine([p.lat, p.lng], [b.lat, b.lng]));
+  const st = c => { const v = vs.filter(x => x.customer === c.id); return v.some(x => x.result === 'sale' || x.result === 'order') ? 'done' : v.some(x => x.result === 'nosale') ? 'no' : v.length ? 'done' : ''; };
+  plan.sort((a, b) => (st(a) ? 1 : 0) - (st(b) ? 1 : 0));
+  const q = (F && !F.lines && typeof F.q === 'string') ? F.q : '';
+  const others = q ? DB.customers.filter(c => c.route === REP.route && !plan.includes(c) && c.name.includes(q)) : [];
+  const list = plan.filter(c => !q || c.name.includes(q)).concat(others);
+  return `<div class="kp"><div><small>${PS ? 'قيمة أوامر اليوم' : 'مبيعات اليوم'}</small><b>${money(PS ? DB.orders.filter(o => o.rep === REP.id && o.date === T).reduce((a, o) => a + o.total, 0) : s.filter(i => i.kind === 'S').reduce((a, i) => a + i.total, 0))}</b></div><div style="border-color:var(--acc)"><small>التحصيل</small><b>${money(DB.payments.filter(x => x.rep === REP.id && x.date === T).reduce((a, x) => a + x.amount, 0))}</b></div><div style="border-color:var(--ok)"><small>الزيارات</small><b>${new Set(vs.map(v => v.customer)).size} / ${plan.length}</b></div><div style="border-color:var(--bad)"><small>المرتجعات</small><b>${money(s.filter(i => i.kind === 'R').reduce((a, i) => a + i.total, 0))}</b></div></div>
+  <div class="card"><h3>🗓️ خطة زيارات ${DAYS_AR[dow]} – مرتبة حسب الأقرب</h3><div style="font-size:12px;color:var(--mut);margin:-4px 0 8px">زيارة أسبوعية أو كل أسبوعين حسب تقسيم مشرف المبيعات</div><input placeholder="🔍 بحث عن عميل في خط السير" value="${esc(q)}" oninput="F={q:this.value};clearTimeout(window._sq);window._sq=setTimeout(()=>{go('today');const i=document.querySelector('main input');i.focus();i.setSelectionRange(99,99)},350)"></div>
+  ${list.map(c => { const s2 = st(c); const b = custBal(c.id); const v = vs.find(x => x.customer === c.id && x.result === 'nosale'); return `<div class="cu ${s2}"><div class="t"><b>${esc(c.name)}</b><span class="badge ${s2 === 'done' ? 'g' : s2 === 'no' ? 'r' : ''}" title="${FREQ[custFreq(c)]}">${s2 === 'done' ? 'تمت الزيارة' : s2 === 'no' ? 'لم يشترِ' : 'لم يُزر'}</span></div>
+  <div class="m">${c.type} – ${FREQ[custFreq(c)]} – ${LISTS[c.list]} – الرصيد <b style="color:${b > c.limit ? 'var(--bad)' : '#333'}">${money(b)}</b> / الحد ${money(c.limit)}${p ? ' – ' + haversine([p.lat, p.lng], [c.lat, c.lng]).toFixed(1) + ' كم' : ''}${v ? '<br>السبب: ' + esc(v.reason) : ''}</div>
+  <div class="btns"><button class="ok" onclick="newInv('${PS ? 'O' : 'S'}','${c.id}')">${PS ? '📝 أمر بيع' : '🧾 بيع'}</button><button class="acc" onclick="go('pay');setPayC('${c.id}')">💵 تحصيل</button><button class="bad" onclick="noSale('${c.id}')">🚫 لم يشترِ</button>${PS ? '' : `<button class="sec" onclick="newInv('R','${c.id}')">↩ مرتجع</button>`}<button class="sec" onclick="stmt('${c.id}')">📄</button><a href="tel:${c.phone}"><button class="sec">📞</button></a><a target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}"><button class="sec">🧭</button></a></div></div>`; }).join('')}${dev()}`;
+};
+function noSale(cid) {
+  const R = ['المحل مغلق', 'لديه مخزون كافٍ', 'السعر مرتفع مقارنة بالمنافس', 'صاحب المحل غير موجود', 'ينتظر عرضًا أفضل', 'مشكلة في السيولة'];
+  $('#main').innerHTML = `<div class="card"><h3>🚫 تسجيل زيارة دون شراء</h3><b>${esc(nameOf('customers', cid))}</b><label>سبب عدم الشراء</label>${R.map(r => `<button class="sec" style="display:block;width:100%;margin:6px 0;text-align:right" onclick="saveNoSale('${cid}','${r}')">${r}</button>`).join('')}<button class="sec" onclick="go('today')" style="width:100%">رجوع</button></div>`;
+}
+function saveNoSale(cid, r) { const c = byId('customers', cid); const h = here(c); put('visits', { id: uid('v'), date: TODAY(), ts: Date.now(), rep: REP.id, customer: cid, result: 'nosale', reason: r, lat: h.lat, lng: h.lng }); toast('تم تسجيل الزيارة.'); go('today'); }
+function stmt(cid) { const c = byId('customers', cid); const tx = custTx(cid).slice(-15); const a = aging(cid);
+  $('#main').innerHTML = `<div class="card"><h3>📄 كشف حساب مختصر</h3><b>${esc(c.name)}</b><div style="font-size:13px;color:var(--mut)">آخر 15 حركة</div>${tx.map(x => `<div class="row"><span>${x.date}<br><small>${esc(x.desc)}</small></span><span>${x.debit ? '+' + money(x.debit) : '-' + money(x.credit)}<br><small>رصيد ${money(x.bal)}</small></span></div>`).join('')}
+  <div class="row"><b>الرصيد المستحق</b><b class="tot">${money(custBal(cid))}</b></div><div style="font-size:12.5px;margin-top:6px">أعمار الدين: حتى 30 يومًا ${money(a.a0)} – 31–60 ${money(a.a30)} – أكثر من 60 ${money(a.a60 + a.a90)}</div>
+  <div class="btns" style="margin-top:10px"><button onclick="openPrint('كشف حساب – ${esc(c.name)}',statementHTML('${cid}'))">🖨 طباعة</button><button class="sec" onclick="go('today')">رجوع</button></div></div>`; }
+
+/* ===== الفاتورة ===== */
+function newInv(kind, cid) { F = { kind, customer: cid || CUR_C || '', lines: [], pay: '', paid: 0, item: null, unit: 'carton', q: 1, s: '' }; P = 'inv'; if (MAP) { MAP.remove(); MAP = null; } $$('nav.bot a').forEach(a => a.classList.toggle('on', a.dataset.p === 'inv')); drawInv(); }
+function drawInv() {
+  const c = byId('customers', F.customer); const R = F.kind === 'R'; const O = F.kind === 'O'; const sm = stockMap(O ? (REP.wh || 'W1') : REP.van);
+  const sub = r2(F.lines.reduce((a, l) => a + l.total, 0)); const idp = R ? 0 : invDiscPct(sub); const tot = r2(sub * (1 - idp / 100));
+  const it = F.item && byId('items', F.item);
+  const sugg = F.s ? DB.items.filter(i => i.name.includes(F.s) || i.code === F.s || i.barcode === F.s).slice(0, 12) : [];
+  $('#main').innerHTML = `<div class="card" style="border-top:4px solid ${R ? 'var(--bad)' : 'var(--ok)'}"><h3>${R ? '↩ مرتجع مبيعات' : O ? '📝 أمر بيع جديد (يُسلَّم بواسطة مندوب التسليم)' : '🧾 فاتورة بيع جديدة'}</h3>
+  <label>العميل</label><select onchange="F.customer=this.value;F.lines=F.lines.map(l=>calcLine(byId('items',l.item),byId('customers',F.customer),l.unit,l.q));drawInv()">${'<option value="">— اختر العميل —</option>' + myCustomers().map(x => `<option value="${x.id}" ${x.id === F.customer ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+  ${c ? `<div style="font-size:12.5px;color:var(--mut);margin-top:4px">قائمة ${LISTS[c.list]} – الرصيد ${money(custBal(c.id))} / الحد ${money(c.limit)}</div>` : ''}</div>
+  <div class="card"><label>الصنف (اسم أو كود أو باركود)</label><input id="isr" value="${esc(F.s)}" placeholder="🔍 ابحث عن صنف" oninput="F.s=this.value;clearTimeout(window._is);window._is=setTimeout(()=>{drawInv();const i=$('#isr');i.focus();i.setSelectionRange(99,99)},300)">
+  ${sugg.length ? `<div class="sugg">${sugg.map(i => `<div onclick="F.item='${i.id}';F.s='';F.unit='carton';F.q=1;drawInv()">${esc(i.name)} <span style="float:left;color:${(sm[i.id] || 0) > 0 ? 'var(--ok)' : 'var(--bad)'};font-size:12px">${pcsTxt(i, sm[i.id] || 0)}</span></div>`).join('')}</div>` : ''}
+  ${it ? `<div style="margin-top:8px"><b>${esc(it.name)}</b><div style="font-size:12px;color:var(--mut)">${O ? 'المتاح بالمخزن' : 'رصيد السيارة'}: ${pcsTxt(it, sm[it.id] || 0)} – سعر القطعة ${money(c ? piecePrice(it, c) : it.pR)}</div>
+  <label>الوحدة</label><div class="units">${unitsOf(it).map(u => `<button class="${F.unit === u ? 'on' : ''}" onclick="F.unit='${u}';drawInv()">${UNITS[u]}${u === 'carton' ? ' (' + it.cpc + ')' : ''}</button>`).join('')}</div>
+  <label>الكمية</label><div class="qty"><button class="sec" onclick="F.q=Math.max(1,F.q-1);drawInv()">−</button><input id="iq" type="number" value="${F.q}" oninput="F.q=+this.value"><button class="sec" onclick="F.q=F.q+1;drawInv()">+</button></div>
+  <button class="acc" style="width:100%;margin-top:8px" onclick="addL()">➕ إضافة للفاتورة</button></div>` : ''}</div>
+  <div class="card lines"><h3>الأصناف (${F.lines.length})</h3>${F.lines.map((l, i) => `<div class="l"><span>${esc(nameOf('items', l.item))}<br><small style="color:var(--mut)">${num(l.q)} ${UNITS[l.unit]} × ${money(l.price)}${l.bonus ? ' – 🎁 بونص ' + num(l.bonus) + ' قطعة' : ''}${l.disc ? ' – خصم ' + l.disc + '%' : ''}</small></span><span><b>${money(l.total)}</b> <button class="bad" style="padding:3px 8px" onclick="F.lines.splice(${i},1);drawInv()">✕</button></span></div>`).join('') || '<div style="color:var(--mut)">لم تتم إضافة أصناف بعد</div>'}
+  ${idp ? `<div class="row"><span>خصم الفاتورة</span><span>${idp}%</span></div>` : ''}<div class="row"><b>الصافي</b><span class="tot">${money(tot)} ${CUR}</span></div>
+  ${O ? `<label>ملاحظات للتسليم</label><input id="onote" placeholder="مثال: التسليم صباحًا">` : R ? `<label>سبب المرتجع</label><select id="rr"><option>تالف من العميل</option><option>قرب انتهاء الصلاحية</option><option>خطأ في الطلب</option><option>منتهي الصلاحية</option></select>` : `<label>طريقة السداد</label><div class="units">${[['cash', 'نقدي'], ['credit', 'آجل'], ['partial', 'جزئي']].map(([k, l]) => `<button class="${F.pay === k ? 'on' : ''}" onclick="F.pay='${k}';drawInv()">${l}</button>`).join('')}</div>${F.pay === 'partial' ? `<label>المبلغ المدفوع</label><input type="number" value="${F.paid || ''}" oninput="F.paid=+this.value">` : ''}`}
+  <button class="${R ? 'bad' : 'ok'}" style="width:100%;margin-top:12px;font-size:16px;padding:13px" onclick="saveInv()">💾 حفظ ${R ? 'المرتجع' : O ? 'أمر البيع' : 'الفاتورة'}</button></div>`;
+}
+function addL() { const it = byId('items', F.item); const c = byId('customers', F.customer); if (!c) return toast('اختر العميل أولًا.', 1); const q = +($('#iq') || {}).value || F.q; if (!(q > 0)) return toast('أدخل كمية صحيحة.', 1);
+  const l = calcLine(it, c, F.unit, q); if (F.kind === 'R') { l.bonus = 0; l.disc = 0; l.total = r2(l.price * q); }
+  else if (F.kind !== 'O') { const used = F.lines.filter(x => x.item === it.id).reduce((a, x) => a + x.pcs + x.bonus, 0); if (used + l.pcs + l.bonus > stockAt(REP.van, it.id)) return toast('الكمية غير متاحة في السيارة. المتاح ' + pcsTxt(it, stockAt(REP.van, it.id) - used), 1); }
+  F.lines.push(l); F.item = null; drawInv(); }
+function saveInv() {
+  try { const c = byId('customers', F.customer); const h = here(c);
+    if (F.kind === 'O') { const o = saveOrder({ rep: REP.id, customer: F.customer, lines: F.lines, note: ($('#onote') || {}).value, lat: h.lat, lng: h.lng }); CUR_C = null; DEEB.notify('📝 أمر بيع ' + o.no + '\nالمندوب: ' + REP.name + '\nالعميل: ' + nameOf('customers', o.customer) + '\nالقيمة: ' + money(o.total) + ' ' + CUR); return doneOrder(o); }
+    const inv = saveInvoice({ kind: F.kind, rep: REP.id, customer: F.customer, lines: F.lines.map(l => F.kind === 'R' ? Object.assign(l, { reason: $('#rr').value }) : l), pay: F.pay, paid: F.paid, src: 'rep', lat: h.lat, lng: h.lng }); CUR_C = null; repNotifyInv(inv); done(inv); }
+  catch (e) { toast(e.message, 1); }
+}
+function done(inv) {
+  const c = byId('customers', inv.customer); const rem = r2(inv.total - inv.paid);
+  $('#main').innerHTML = `<div class="card" style="text-align:center"><div style="font-size:46px">✅</div><h3 style="justify-content:center">تم حفظ ${inv.kind === 'S' ? 'الفاتورة' : 'المرتجع'} ${inv.no}</h3><div>${esc(c.name)}</div><div class="tot">${money(inv.total)} ${CUR}</div><div style="color:var(--mut);font-size:13px">المدفوع ${money(inv.paid)} – المتبقي ${money(rem)} – رصيد العميل ${money(custBal(c.id))}</div>
+  <div style="font-size:12px;color:var(--mut);margin-top:4px">${MODE === 'server' ? (ONLINE ? 'تم الإرسال للسيرفر لحظيًا' : 'محفوظ على الجهاز وسيُرسل تلقائيًا عند عودة الإنترنت') : 'ظهرت الفاتورة في لوحة الإدارة لحظيًا'}</div></div>
+  <div class="card"><div class="btns"><button onclick="printInvoice(byId('invoices','${inv.id}'),PRN())">🧾 طباعة إيصال ${PRN()} مم</button><button class="sec" onclick="printInvoice(byId('invoices','${inv.id}'),'A5')">🖨 A5</button><button class="wa" onclick="waInvoice(byId('invoices','${inv.id}'))">واتساب</button></div>
+  <div class="btns" style="margin-top:8px">${inv.kind === 'S' && rem > 0 ? `<button class="acc" onclick="go('pay');setPayC('${c.id}',${rem})">💵 تحصيل المتبقي</button>` : ''}<button class="ok" onclick="newInv('S','${c.id}')">فاتورة أخرى للعميل</button><button class="sec" onclick="go('today')">العودة للخطة</button></div></div>`;
+}
+
+function doneOrder(o) {
+  const c = byId('customers', o.customer);
+  $('#main').innerHTML = `<div class="card" style="text-align:center"><div style="font-size:46px">📝</div><h3>تم تسجيل أمر البيع ${o.no}</h3><div>${esc(c.name)}</div><div class="tot">${money(o.total)} ${CUR}</div><div style="color:var(--mut);font-size:13px">الحالة: ${ORDST[o.status]} – التسليم المتوقع ${o.deliverDate}</div><div style="font-size:12px;color:var(--mut);margin-top:4px">${MODE === 'server' ? (ONLINE ? 'وصل الأمر إلى الإدارة لحظيًا للاعتماد والإسناد لمندوب التسليم' : 'محفوظ على الجهاز وسيُرسل عند عودة الإنترنت') : 'ظهر الأمر في لوحة الإدارة لحظيًا'}</div></div>
+  <div class="card"><div class="btns"><button class="wa" onclick="waOrder('${o.id}')">إرسال للعميل واتساب</button><button class="ok" onclick="newInv('O','${c.id}')">أمر آخر للعميل</button><button class="sec" onclick="go('today')">العودة للخطة</button></div></div>`;
+}
+function waOrder(id) { const o = byId('orders', id); const c = byId('customers', o.customer); let ph = String(c.phone).replace(/\D/g, ''); if (ph.startsWith('0')) ph = '2' + ph; window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(`*${S().company.name}*\nأمر بيع رقم ${o.no}\n` + o.lines.map(l => `- ${nameOf('items', l.item)}: ${num(l.q)} ${UNITS[l.unit]}`).join('\n') + `\nالقيمة: ${money(o.total)} ${CUR}\nموعد التسليم المتوقع: ${o.deliverDate}\nشكرًا لكم.`), '_blank'); }
+V.myorders = () => { const os = DB.orders.filter(o => o.rep === REP.id).sort((a, b) => b.ts - a.ts).slice(0, 40);
+  return `<div class="card"><h3>📋 أوامري الأخيرة</h3>${os.map(o => `<div class="row"><span>${esc(nameOf('customers', o.customer))}<br><small>${o.no} – ${o.date}</small></span><span style="text-align:left"><b>${money(o.total)}</b><br><span class="badge ${o.status === 'delivered' ? 'g' : o.status === 'cancelled' ? 'r' : 'y'}">${ORDST[o.status]}</span></span></div>`).join('') || '<div style="color:var(--mut)">لا توجد أوامر بعد</div>'}</div>`; };
+V.deliv = () => { const T = TODAY(); const p = repPos(REP.id);
+  let os = DB.orders.filter(o => o.deliveryRep === REP.id && o.status === 'assigned' && o.deliverDate <= T);
+  if (p) os.sort((a, b) => { const ca = byId('customers', a.customer), cb = byId('customers', b.customer); return haversine([p.lat, p.lng], [ca.lat, ca.lng]) - haversine([p.lat, p.lng], [cb.lat, cb.lng]); });
+  const done = DB.orders.filter(o => o.deliveryRep === REP.id && o.status === 'delivered' && dstr(o.deliveredAt) === T);
+  return `<div class="kp"><div><small>بانتظار التسليم</small><b>${os.length}</b></div><div style="border-color:var(--ok)"><small>سُلمت اليوم</small><b>${done.length}</b></div><div style="border-color:var(--acc)"><small>قيمة المتبقي</small><b>${money(os.reduce((a, o) => a + o.total, 0))}</b></div><div style="border-color:var(--bad)"><small>النقدية بعهدتي</small><b>${money(repCustody(REP.id))}</b></div></div>
+  ${os.map(o => { const c = byId('customers', o.customer); return `<div class="cu"><div class="t"><b>${esc(c.name)}</b><span class="badge y">${o.no}</span></div><div class="m">${o.lines.length} صنف – ${money(o.total)} ${CUR} – مندوب الأوردر: ${esc(nameOf('reps', o.rep))}${o.note ? '<br>ملاحظة: ' + esc(o.note) : ''}</div>
+  <div class="btns"><button class="ok" onclick="delivScreen('${o.id}')">📦 تسليم</button><a href="tel:${c.phone}"><button class="sec">📞</button></a><a target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}"><button class="sec">🧭</button></a></div></div>`; }).join('') || '<div class="card" style="color:var(--mut)">لا توجد أوامر مُسندة للتسليم الآن.</div>'}${dev()}`; };
+let DLV = null;
+function delivScreen(id) { const o = byId('orders', id); const c = byId('customers', o.customer); DLV = DLV && DLV.id === id ? DLV : { id, pay: '', paid: 0 }; const sm = stockMap(REP.van);
+  $('#main').innerHTML = `<div class="card" style="border-top:4px solid var(--ok)"><h3>📦 تسليم أمر البيع ${o.no}</h3><b>${esc(c.name)}</b><div style="font-size:12.5px;color:var(--mut)">الرصيد الحالي ${money(custBal(c.id))} / الحد ${money(c.limit)}</div></div>
+  <div class="card lines">${o.lines.map(l => { const it = byId('items', l.item); const ok = (sm[l.item] || 0) >= l.pcs + (l.bonus || 0); return `<div class="l"><span>${esc(it.name)}<br><small style="color:${ok ? 'var(--mut)' : 'var(--bad)'}">${num(l.q)} ${UNITS[l.unit]}${l.bonus ? ' + بونص ' + num(l.bonus) + ' ق' : ''}${ok ? '' : ' – غير متاح بالسيارة'}</small></span><b>${money(l.total)}</b></div>`; }).join('')}<div class="row"><b>الصافي</b><span class="tot">${money(o.total)} ${CUR}</span></div>
+  <label>السداد عند التسليم</label><div class="units">${[['cash', 'نقدي'], ['credit', 'آجل'], ['partial', 'جزئي']].map(([k, l]) => `<button class="${DLV.pay === k ? 'on' : ''}" onclick="DLV.pay='${k}';delivScreen('${id}')">${l}</button>`).join('')}</div>${DLV.pay === 'partial' ? `<label>المبلغ المدفوع</label><input type="number" value="${DLV.paid || ''}" oninput="DLV.paid=+this.value">` : ''}
+  <button class="ok" style="width:100%;margin-top:12px;padding:13px" onclick="doDeliver('${id}')">✅ تأكيد التسليم وإصدار الفاتورة</button><button class="sec" style="width:100%;margin-top:6px" onclick="go('deliv')">رجوع</button></div>`; }
+function doDeliver(id) { try { const o = byId('orders', id); const h = here(byId('customers', o.customer)); const inv = deliverOrder(id, { rep: REP.id, pay: DLV.pay, paid: DLV.paid, lat: h.lat, lng: h.lng }); DLV = null; repNotifyInv(inv); done(inv); } catch (e) { toast(e.message, 1); } }
+V.coll = () => { const cs = myCustomers().map(c => ({ c, b: custBal(c.id), a: aging(c.id) })).filter(x => x.b > 0).sort((x, y) => (y.a.a60 + y.a.a90) - (x.a.a60 + x.a.a90) || y.b - x.b); const T = TODAY();
+  return `<div class="kp"><div><small>إجمالي المديونيات</small><b>${kfmt(cs.reduce((a, x) => a + x.b, 0))}</b></div><div style="border-color:var(--bad)"><small>أكثر من 60 يومًا</small><b>${kfmt(cs.reduce((a, x) => a + x.a.a60 + x.a.a90, 0))}</b></div><div style="border-color:var(--ok)"><small>تحصيل اليوم</small><b>${money(DB.payments.filter(p => p.rep === REP.id && p.date === T).reduce((a, p) => a + p.amount, 0))}</b></div><div style="border-color:var(--acc)"><small>النقدية بعهدتي</small><b>${money(repCustody(REP.id))}</b></div></div>
+  <div class="card"><h3>💰 العملاء المدينون – الأقدم دينًا أولًا</h3><div style="font-size:12px;color:var(--mut)">مندوب تحصيل مخصص لخطوط: ${DB.routes.filter(r => r.collector === REP.id).map(r => esc(r.name)).join('، ')}</div></div>
+  ${cs.map(x => `<div class="cu"><div class="t"><b>${esc(x.c.name)}</b><b style="color:var(--bad)">${money(x.b)}</b></div><div class="m">${esc(nameOf('routes', x.c.route))} – حتى 30 يومًا ${money(x.a.a0)} – أكثر من 60 يومًا ${money(x.a.a60 + x.a.a90)}</div>
+  <div class="btns"><button class="acc" onclick="setPayC('${x.c.id}',${Math.round(x.b)})">💵 تحصيل</button><button class="sec" onclick="stmt('${x.c.id}')">📄</button><a href="tel:${x.c.phone}"><button class="sec">📞</button></a><a target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=${x.c.lat},${x.c.lng}"><button class="sec">🧭</button></a></div></div>`).join('') || '<div class="card">لا توجد مديونيات.</div>'}${dev()}`; };
+
+/* ===== التحصيل ===== */
+let PAYC = { c: '', a: '' };
+function setPayC(c, a) { PAYC = { c, a: a || '' }; go('pay'); }
+V.pay = () => { const c = byId('customers', PAYC.c);
+  return `<div class="card" style="border-top:4px solid var(--acc)"><h3>💵 سند تحصيل</h3><label>العميل</label><select id="pc" onchange="PAYC.c=this.value;go('pay')"><option value="">— اختر العميل —</option>${myCustomers().map(x => `<option value="${x.id}" ${x.id === PAYC.c ? 'selected' : ''}>${esc(x.name)} (${money(custBal(x.id))})</option>`).join('')}</select>
+  ${c ? `<div style="font-size:13px;margin-top:5px">الرصيد المستحق: <b>${money(custBal(c.id))}</b></div>` : ''}
+  <label>المبلغ</label><input id="pa" type="number" value="${PAYC.a}"><label>طريقة التحصيل</label><select id="pm" onchange="$('#chq').style.display=this.value==='cheque'?'block':'none'"><option value="cash">نقدي</option><option value="cheque">شيك</option><option value="transfer">تحويل بنكي / إنستاباي</option></select>
+  <div id="chq" style="display:none"><label>رقم الشيك</label><input id="pn"><label>البنك</label><input id="pb"><label>تاريخ الاستحقاق</label><input id="pd" type="date" value="${TODAY()}"></div>
+  <button class="ok" style="width:100%;margin-top:12px;padding:13px" onclick="savePay()">💾 حفظ السند</button></div>
+  <div class="card"><h3>تحصيلات اليوم</h3>${DB.payments.filter(p => p.rep === REP.id && p.date === TODAY()).sort((a, b) => b.ts - a.ts).map(p => `<div class="row"><span>${esc(nameOf('customers', p.customer))}<br><small>${tm(p.ts)} – ${PAYM[p.method]}</small></span><b>${money(p.amount)}</b></div>`).join('') || '<div style="color:var(--mut)">لا توجد تحصيلات بعد</div>'}</div>`; };
+function savePay() { try { const c = byId('customers', $('#pc').value); if (!c) throw new Error('اختر العميل.'); const h = here(c); const m = $('#pm').value; if (m === 'cheque' && !$('#pn').value) throw new Error('أدخل رقم الشيك.'); const p = savePayment({ customer: c.id, rep: REP.id, amount: +$('#pa').value, method: m, chqNo: $('#pn').value, bank: $('#pb').value, due: $('#pd').value, lat: h.lat, lng: h.lng });
+  PAYC = { c: '', a: '' }; DEEB.notify('💵 سند تحصيل ' + p.no + '\nالمندوب: ' + REP.name + '\nالعميل: ' + c.name + '\nالمبلغ: ' + money(p.amount) + ' ' + CUR + ' – ' + PAYM[p.method]); $('#main').innerHTML = `<div class="card" style="text-align:center"><div style="font-size:46px">✅</div><h3>تم حفظ السند ${p.no}</h3><div class="tot">${money(p.amount)} ${CUR}</div><div>${esc(c.name)} – الرصيد بعد التحصيل ${money(custBal(c.id))}</div><div class="btns" style="margin-top:10px"><button onclick="rcpt('${p.id}')">🧾 طباعة الإيصال</button><button class="wa" onclick="waPay('${p.id}')">واتساب</button><button class="sec" onclick="go('today')">رجوع</button></div></div>`; } catch (e) { toast(e.message, 1); } }
+function rcpt(id) { const p = byId('payments', id); const w = PRN(); openPrint('إيصال تحصيل', `<div style="width:${w - 6}mm;margin:auto;font-size:11px;text-align:center"><img src="madar.svg" style="width:36px"><div><b>${esc(S().company.name)}</b></div><div style="border-top:1px dashed #000;margin:4px 0"></div><b>إيصال تحصيل ${p.no}</b><div>${p.date} ${tm(p.ts)}</div><div>استلمنا من: ${esc(nameOf('customers', p.customer))}</div><div style="font-size:15px"><b>${money(p.amount)} ${CUR}</b></div><div>${PAYM[p.method]}${p.chq ? ' رقم ' + p.chq.no : ''}</div><div>الرصيد المتبقي: ${money(custBal(p.customer))}</div><div>المندوب: ${esc(REP.name)}</div><div style="border-top:1px dashed #000;margin:4px 0"></div><div style="font-size:9px">Developed and provided by : Mohammad Aldeeb<br>aldeebdata.com – 01066660553</div></div>`, { raw: true, css: `@page{size:${w}mm auto;margin:2mm}body{padding:0}` }); }
+function waPay(id) { const p = byId('payments', id); const c = byId('customers', p.customer); let ph = String(c.phone).replace(/\D/g, ''); if (ph.startsWith('0')) ph = '2' + ph; window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(`*${S().company.name}*\nتم استلام مبلغ ${money(p.amount)} ${CUR} (${PAYM[p.method]})\nسند رقم ${p.no} بتاريخ ${p.date}\nالرصيد المتبقي: ${money(custBal(c.id))} ${CUR}\nشكرًا لكم.`), '_blank'); }
+
+/* ===== السيارة ===== */
+V.van = () => { if (!REP.van) return '<div class="card">لا توجد سيارة مخصصة لهذا المندوب.</div>'; const sm = stockMap(REP.van); const its = DB.items.filter(i => (sm[i.id] || 0) > 0); const val = its.reduce((a, i) => a + sm[i.id] * i.pR, 0); const T = TODAY();
+  const ld = DB.moves.filter(m => m.date === T && m.to === REP.van && m.type === 'load').reduce((a, m) => a + m.qty * byId('items', m.item).pR, 0);
+  const st = DB.settlements.find(s => s.rep === REP.id && s.date === T);
+  return `<div class="kp"><div><small>قيمة البضاعة بالسيارة</small><b>${kfmt(val)}</b></div><div style="border-color:var(--acc)"><small>المحمل اليوم</small><b>${kfmt(ld)}</b></div><div style="border-color:var(--ok)"><small>النقدية بعهدتي</small><b>${money(repCustody(REP.id))}</b></div><div style="border-color:${st ? 'var(--ok)' : 'var(--bad)'}"><small>تسوية اليوم</small><b>${st ? 'تمت ✅' : 'لم تتم'}</b></div></div>
+  <div class="card"><h3>📦 رصيد السيارة اللحظي (${its.length} صنف)</h3>${its.map(i => { const b = stockBatches(REP.van, i.id).filter(x => x.qty > 0)[0]; const d = b ? dayDiff(b.exp, T) : 999; return `<div class="row"><span>${esc(i.name)}${d <= 30 ? ` <span class="badge ${d <= 10 ? 'r' : 'y'}">ينتهي خلال ${d} يوم</span>` : ''}</span><b>${pcsTxt(i, sm[i.id])}</b></div>`; }).join('') || '<div style="color:var(--mut)">السيارة فارغة</div>'}</div>
+  <div class="card"><h3>🧮 إقفال اليوم</h3><div style="font-size:13.5px;line-height:1.9">المبيعات: <b>${money(DB.invoices.filter(i => i.rep === REP.id && i.date === T && i.kind === 'S').reduce((a, i) => a + i.total, 0))}</b><br>المرتجعات: <b>${money(DB.invoices.filter(i => i.rep === REP.id && i.date === T && i.kind === 'R').reduce((a, i) => a + i.total, 0))}</b><br>النقدية المطلوب توريدها: <b>${money(repCustody(REP.id))}</b></div><div style="font-size:12px;color:var(--mut)">يعتمد أمين المخزن وأمين الخزينة التسوية من لوحة الإدارة بعد مطابقة البضاعة والنقدية.</div>
+  <div class="btns" style="margin-top:8px"><button class="bad" onclick="dmg()">تسجيل تالف</button><button class="acc" onclick="go('exp')">⛽ تسجيل مصروف</button></div></div>`; };
+function dmg() { const sm = stockMap(REP.van); $('#main').innerHTML = `<div class="card"><h3>تسجيل تالف بالسيارة</h3><label>الصنف</label><select id="di">${DB.items.filter(i => (sm[i.id] || 0) > 0).map(i => `<option value="${i.id}">${esc(i.name)} (${pcsTxt(i, sm[i.id])})</option>`).join('')}</select><label>الكمية (قطعة)</label><input id="dq" type="number"><button class="bad" style="width:100%;margin-top:10px" onclick="saveDmg()">حفظ</button><button class="sec" style="width:100%;margin-top:6px" onclick="go('van')">رجوع</button></div>`; }
+function saveDmg() { const it = $('#di').value, q = +$('#dq').value; const al = q > 0 && fefo(REP.van, it, q); if (!al) return toast('كمية غير صحيحة أو غير متاحة.', 1); putMany(al.map(([b, x]) => ['moves', { id: uid('m'), date: TODAY(), ts: Date.now(), type: 'damage', item: it, batch: b, qty: x, from: REP.van, to: 'DMG', ref: 'تالف – ' + REP.name }])); toast('تم تسجيل التالف.'); go('van'); }
+V.exp = () => `<div class="card"><h3>⛽ مصروف من العهدة</h3><label>البند</label><select id="ec"><option>بنزين</option><option>مصروفات خط السير</option><option>صيانة سيارات</option><option>نثريات</option></select><label>المبلغ</label><input id="ea" type="number"><label>البيان</label><input id="en"><button class="ok" style="width:100%;margin-top:10px" onclick="saveExp()">حفظ</button></div>`;
+function saveExp() { const a = +$('#ea').value; if (!(a > 0)) return toast('أدخل المبلغ.', 1); put('expenses', { id: uid('e'), date: TODAY(), cat: $('#ec').value, van: REP.van, rep: REP.id, amount: a, from: 'rep', note: $('#en').value }); DEEB.notify('💸 مصروف من عهدة المندوب ' + REP.name + '\nالبند: ' + $('#ec').value + '\nالمبلغ: ' + money(a) + ' ' + CUR); toast('تم تسجيل المصروف.'); go('van'); }
+
+/* ===== خريطتي ===== */
+V.map = () => `<div class="card"><h3>🗺️ خط السير ومسار اليوم</h3><div id="rmap" class="map"></div><div style="font-size:12px;color:var(--mut);margin-top:6px">أخضر: تمت الزيارة – أحمر: لم يشترِ – برتقالي: ${{ delivery: 'بانتظار التسليم', collector: 'عليه مديونية' }[repKind(REP)] || 'مخطط اليوم'} – رمادي: باقي العملاء</div></div>`;
+A.map = () => { MAP = L.map('rmap', { zoomAnimation: false, fadeAnimation: false }).setView([31.22, 29.95], 13); L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles © Esri' }).addTo(MAP);
+  const T = TODAY(), dow = new Date().getDay(); const vs = DB.visits.filter(v => v.rep === REP.id && v.date === T); const pts = [];
+  const dl = new Set(DB.orders.filter(o => o.deliveryRep === REP.id && o.status === 'assigned').map(o => o.customer));
+  myCustomers().forEach(c => { const v = vs.find(x => x.customer === c.id); const pl = repKind(REP) === 'delivery' ? dl.has(c.id) : repKind(REP) === 'collector' ? custBal(c.id) > 0 : visitDue(c, T); L.circleMarker([c.lat, c.lng], { radius: 7, color: v ? (v.result === 'nosale' ? '#d64545' : '#1e9e5a') : pl ? '#f5a623' : '#9aa7b2', fillOpacity: .8 }).bindPopup(`<b>${esc(c.name)}</b><br>الرصيد ${money(custBal(c.id))}<br><a href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}" target="_blank">الاتجاهات</a>`).addTo(MAP); pts.push([c.lat, c.lng]); });
+  const t = DB.track.find(x => x.id === REP.id + '_' + T); if (t && t.pts.length > 1) L.polyline(t.pts.map(p => [p[0], p[1]]), { color: '#0e4d64', weight: 4 }).addTo(MAP);
+  const p = repPos(REP.id); if (p) L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: '<div class="repdot">أنا</div>', iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(MAP);
+  if (pts.length) MAP.fitBounds(pts, { padding: [20, 20] }); };
+
+/* ===== المزيد ===== */
+V.more = () => `<div class="card"><h3>☰ الإعدادات</h3><label>مقاس الطابعة الحرارية المحمولة (Bluetooth)</label><div class="units">${['58', '80'].map(w => `<button class="${PRN() === w ? 'on' : ''}" onclick="localStorage.setItem('madar_prn','${w}');go('more')">${w} مم</button>`).join('')}</div>
+  <div style="font-size:12.5px;color:var(--mut);margin-top:6px">الطباعة تتم عبر خدمة الطباعة في أندرويد مع تطبيق تشغيل الطابعة الحرارية (مثل RawBT) بعد إقران الطابعة بالبلوتوث، مع دعم كامل للنص العربي.</div>
+  <label>تحديد الموقع</label><div class="units"><button class="${localStorage.getItem('madar_gps') !== 'sim' ? 'on' : ''}" onclick="localStorage.removeItem('madar_gps');location.reload()">GPS الفعلي</button><button class="${localStorage.getItem('madar_gps') === 'sim' ? 'on' : ''}" onclick="localStorage.setItem('madar_gps','sim');location.reload()">عند الزيارات فقط</button></div>
+  <div style="font-size:12.5px;color:var(--mut);margin-top:6px">${window.isSecureContext && navigator.geolocation ? 'الجهاز يدعم التتبع اللحظي.' : 'التتبع الفعلي يتطلب فتح التطبيق من رابط آمن (HTTPS). يتم الآن تسجيل الموقع عند كل زيارة.'}</div>
+  <div class="btns" style="margin-top:12px"><button class="acc" onclick="go('exp')">⛽ مصروف</button><button class="sec" onclick="flush();toast('جارٍ المزامنة...')">🔄 مزامنة الآن</button><button class="bad" onclick="logoutRep()">خروج</button></div></div>
+  <div class="card"><h3>📲 تثبيت التطبيق</h3><div style="font-size:13px">من قائمة المتصفح اختر «إضافة إلى الشاشة الرئيسية» ليعمل التطبيق كبرنامج مستقل ويستمر في العمل دون إنترنت.</div></div>${dev()}`;
+
+/* ===== وضع العرض التلقائي ===== */
+function repTour() {
+  loginRep('P1'); let cust = null;
+  const pickC = () => { const T = TODAY(); const vis = new Set(DB.visits.filter(v => v.rep === REP.id && v.date === T).map(v => v.customer)); return (DB.customers.find(c => c.route === REP.route && visitDue(c, T) && !vis.has(c.id) && c.type !== 'كشك') || DB.customers.find(c => c.route === REP.route)).id; };
+  const steps = [
+    () => { go('today'); },
+    () => { cust = pickC(); newInv('S', cust); const sm = stockMap(REP.van); DB.items.filter(i => (sm[i.id] || 0) >= i.cpc * 3).slice(0, 4).forEach((it, k) => { F.item = it.id; F.unit = k % 2 ? 'carton' : (it.dz ? 'dozen' : 'carton'); F.q = 2; addL(); }); F.item = DB.items.find(i => (sm[i.id] || 0) > i.cpc * 2 && !F.lines.some(l => l.item === i.id)).id; F.unit = 'carton'; F.q = 1; drawInv(); },
+    () => { F.item = null; F.pay = 'cash'; drawInv(); window.scrollTo(0, 9999); },
+    () => { saveInv(); },
+    () => { PAYC = { c: cust, a: '1500' }; go('pay'); },
+    () => { stmt(cust); },
+    () => { go('van'); },
+    () => { go('map'); },
+    () => { go('more'); }];
+  let i = 0; const nx = () => { try { steps[i % steps.length](); } catch (e) { console.error(e); } i++; setTimeout(nx, 9000); };
+  setTimeout(nx, 4000);
+}
+
+/* ===== التشغيل ===== */
+
+function repNotifyInv(inv) { DEEB.notify((inv.kind === 'S' ? '🧾 فاتورة بيع ' : '↩️ مرتجع مبيعات ') + inv.no + '\nالمندوب: ' + REP.name + '\nالعميل: ' + nameOf('customers', inv.customer) + '\nالصافي: ' + money(inv.total) + ' ' + CUR + (inv.kind === 'S' ? '\nطريقة السداد: ' + PAYT[inv.pay] + ' – المدفوع: ' + money(inv.paid) : '')); }
+DEEB.init({
+  app: 'DISTRIBUTOR_REP', title: 'تطبيق المندوب', company: () => S().company.name + ' – تطبيق المندوب',
+  users: () => DB.users.map(u => ({ id: u.id, name: u.name, role: u.role })),
+  isManager: u => ['admin', 'accountant', 'supervisor'].includes(u.role),
+  getUserPin: id => (byId('users', id) || {}).pin || null,
+  setUserPin: (id, rec) => { const d = Object.assign({}, byId('users', id)); if (rec) d.pin = rec; else delete d.pin; put('users', d); },
+  currentUserId: () => REP ? (DB.users.find(u => u.rep === REP.id) || {}).id : null, logout: () => logoutRep(),
+  cfgGet: () => (DB.settings && DB.settings[0] && S().deeb) || {}, cfgSet: o => put('settings', Object.assign({}, S(), { deeb: o })),
+  snapshot: () => DB, toast, barVisible: () => false, keys: () => []
+});
+initStore().then(() => { if (location.hash === '#tour') return repTour(); const r = localStorage.getItem('madar_rep'); if (r && byId('reps', r)) loginRep(r); else loginView(); }).catch(e => { $('#main').innerHTML = '<div class="card">تعذر التشغيل: ' + esc(e.message) + '</div>'; });
+</script>
+</body>
+</html>

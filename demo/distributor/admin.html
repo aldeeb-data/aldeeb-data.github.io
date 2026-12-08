@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نسخة تجريبية – DISTRIBUTOR ERP | لوحة الإدارة</title>
+<link rel="icon" href="madar.svg">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+:root{--pri:#0e4d64;--pri2:#0a2f40;--acc:#f5a623;--gold:#c9a227;--bg:#eef2f5;--card:#fff;--txt:#1b2733;--mut:#6b7a89;--ok:#1e9e5a;--bad:#d64545;--warn:#e69a1c}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:8px;padding:7px 12px;background:var(--pri);color:#fff;font-size:13px}
+button.sec{background:#e3e9ee;color:var(--txt)}button.acc{background:var(--acc);color:#222}button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.sm{padding:4px 8px;font-size:12px}
+input,select,textarea{font-family:inherit;font-size:13px;padding:7px 9px;border:1px solid #c8d2db;border-radius:8px;background:#fff;width:100%}
+#app{display:flex;height:100vh}
+aside{width:236px;background:linear-gradient(180deg,var(--pri2),var(--pri));color:#fff;display:flex;flex-direction:column;flex-shrink:0}
+aside .brand{display:flex;gap:9px;align-items:center;padding:14px 12px;border-bottom:1px solid #ffffff22}
+aside .brand img{width:46px;height:46px}aside .brand b{font-size:15px;display:block}aside .brand small{font-size:10px;opacity:.8;letter-spacing:.5px}
+nav{flex:1;overflow:auto;padding:6px}
+nav a{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:8px;color:#dfeaf0;text-decoration:none;font-size:13.5px;margin:1px 0;cursor:pointer}
+nav a:hover{background:#ffffff14}nav a.on{background:var(--acc);color:#1b1b1b;font-weight:bold}
+aside .sysname{font-size:10.5px;text-align:center;padding:8px;opacity:.75;border-top:1px solid #ffffff22}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{background:#fff;display:flex;align-items:center;gap:12px;padding:8px 16px;border-bottom:1px solid #dde4ea}
+header h1{font-size:18px;margin:0;color:var(--pri);flex:1}
+.pill{padding:4px 10px;border-radius:20px;font-size:12px;background:#e8f6ee;color:var(--ok);white-space:nowrap}.pill.off{background:#fdeaea;color:var(--bad)}.pill.loc{background:#fff4e0;color:#8a5a00}
+.devbox{display:flex;align-items:center;gap:7px;border-right:1px solid #e3e3e3;padding-right:10px}.devbox img{width:64px;height:40px;object-fit:cover;border-radius:5px}.devbox div{font-size:10px;line-height:1.4;color:#444}
+#page{flex:1;overflow:auto;padding:14px 16px}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g32{grid-template-columns:2fr 1fr}
+.card{background:var(--card);border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px #0000000f;min-width:0}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--pri);display:flex;align-items:center;gap:8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:12px;padding:10px 12px;border-right:5px solid var(--pri);box-shadow:0 1px 3px #0000000f}
+.kpi small{color:var(--mut);font-size:12px}.kpi b{display:block;font-size:20px;margin-top:3px}.kpi i{font-style:normal;font-size:11.5px;color:var(--mut)}
+.kpi.o{border-color:var(--acc)}.kpi.g{border-color:var(--ok)}.kpi.r{border-color:var(--bad)}.kpi.y{border-color:var(--gold)}
+.tbar{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.tbar b{font-size:15px;color:var(--pri);margin-left:auto}.tbar input{width:190px}
+.tw{overflow:auto;max-height:62vh}
+table.t{width:100%;border-collapse:collapse;font-size:12.8px}
+table.t th{background:#f0f4f7;color:#2c3e50;position:sticky;top:0;padding:7px 6px;text-align:right;font-weight:600;border-bottom:2px solid #d9e1e7;white-space:nowrap}
+table.t td{padding:6px;border-bottom:1px solid #edf1f4;vertical-align:middle}table.t tr:hover td{background:#fafcfd}
+table.t tfoot td{font-weight:bold;background:#f7f9fb}
+.acts{display:flex;gap:4px;flex-wrap:wrap}.acts button{padding:3px 7px;font-size:11.5px}
+.badge{padding:2px 8px;border-radius:12px;font-size:11.5px;background:#e9eef2;white-space:nowrap}.badge.g{background:#e3f6ea;color:#16794a}.badge.r{background:#fde8e8;color:#b02a2a}.badge.y{background:#fff3da;color:#8a5a00}.badge.b{background:#e3effa;color:#1d5f99}
+.bars .row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12.5px}.bars .lbl{width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bars .bar{flex:1;background:#eef2f5;border-radius:6px;height:16px;position:relative;overflow:hidden}.bars .bar span{position:absolute;inset:0 0 0 auto;background:linear-gradient(90deg,var(--acc),var(--pri));border-radius:6px}.bars .v{width:92px;text-align:left;font-weight:600}
+.map{height:420px;border-radius:10px;z-index:1}
+.feed{max-height:420px;overflow:auto}.feed div{padding:6px 4px;border-bottom:1px dashed #e3e8ec;font-size:12.5px}.feed small{color:var(--mut)}
+#modal{position:fixed;inset:0;background:#0a2f4088;display:none;align-items:flex-start;justify-content:center;z-index:2000;overflow:auto;padding:30px 10px}
+#modal.show{display:flex}#modal .box{background:#fff;border-radius:14px;width:min(760px,96vw);padding:16px 18px;box-shadow:0 10px 40px #0004}#modal .box.wide{width:min(1100px,97vw)}
+#modal .box h2{margin:0 0 12px;color:var(--pri);font-size:17px;display:flex;justify-content:space-between}
+.frm{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.frm label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+.mbtns{display:flex;gap:8px;justify-content:flex-start;margin-top:14px;flex-wrap:wrap}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#1e9e5a;color:#fff;padding:10px 22px;border-radius:10px;transition:.3s;z-index:3000;font-weight:600}#toast.show{transform:translateX(-50%)}#toast.bad{background:var(--bad)}
+.devfoot{display:flex;gap:8px;align-items:center;justify-content:center;padding:6px;font-size:10.5px;color:#555;border-top:1px solid #e1e1e1;background:#fff}.devfoot img{width:56px;height:34px;object-fit:cover;border-radius:4px}
+.cobox{display:flex;gap:10px;align-items:center}
+#login{position:fixed;inset:0;background:radial-gradient(circle at 30% 20%,#14627e,#071f2b);display:flex;align-items:center;justify-content:center;z-index:5000}
+#login .lb{background:#fff;border-radius:18px;padding:26px;width:min(440px,94vw);text-align:center}
+#login .lb img.l{width:90px;height:90px}#login h2{margin:6px 0 2px;color:var(--pri)}#login .users button{display:flex;justify-content:space-between;width:100%;margin:6px 0;padding:10px 14px;background:#f0f4f7;color:#1b2733;font-size:14px}
+#login .users button:hover{background:var(--acc)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button{background:#dfe7ed;color:#1b2733}.tabs button.on{background:var(--pri);color:#fff}
+.vcard{border:1px solid #e3e9ee;border-radius:12px;padding:10px}.vcard .hd{display:flex;justify-content:space-between;align-items:center}
+.prog{height:10px;background:#eef2f5;border-radius:6px;overflow:hidden}.prog span{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#7ad3a0)}
+.lineL td{padding:3px}.muted{color:var(--mut);font-size:12px}
+.pkg{border:2px solid #e3e9ee;border-radius:16px;padding:16px}.pkg.pro{border-color:var(--gold);background:linear-gradient(180deg,#fffaf0,#fff)}.pkg h2{margin:0;color:var(--pri)}.pkg .price{font-size:30px;font-weight:800;color:var(--pri2)}.pkg ul{padding-right:18px;line-height:1.9}
+.repdot{width:30px;height:30px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:12px;border:3px solid #fff;box-shadow:0 0 0 2px #0005}
+.leaflet-tooltip{font-family:Tahoma;font-size:12px}
+@media(max-width:1100px){.g3,.g4{grid-template-columns:1fr 1fr}.g32{grid-template-columns:1fr}.devbox div{display:none}}
+@media(max-width:760px){aside{width:64px}aside .brand div,nav a span,aside .sysname{display:none}.g2,.g3,.g4{grid-template-columns:1fr}}
+</style>
+<style>
+body.demo-on #app{height:calc(100vh - var(--demoH,38px))}
+body.demo-on #login{top:var(--demoH,38px)}
+#modal .box{margin:auto}
+#modal{padding:14px 8px}
+.devbox a{display:block}
+@media(max-width:760px){
+ header{flex-wrap:wrap;gap:6px;padding:6px 8px}header h1{font-size:15px;flex:1 1 100%}header .pill,header .badge,#clock{font-size:11px}
+ #page{padding:8px}.tw{max-height:none}.tbar input{width:100%}
+ #modal{align-items:center}#modal .box{padding:12px;max-height:calc(100vh - 28px);overflow:auto}
+ .kpis{grid-template-columns:1fr 1fr}.map{height:320px}
+ .devfoot{flex-wrap:wrap;justify-content:center}
+}
+</style>
+</head>
+<body>
+<div id="login"><div class="lb">
+  <img class="l" src="madar.svg" alt="MADAR">
+  <h2>مدار للتوزيع الغذائي</h2>
+  <div class="muted">DISTRIBUTOR ERP SYSTEM – نظام إدارة شركات التوزيع</div>
+  <p class="muted" style="margin:14px 0 4px">اختر المستخدم للدخول – النسخة التجريبية لا تحتاج رقمًا سريًّا</p>
+  <div class="users" id="users"></div>
+  <a href="rep.html" style="display:block;margin-top:10px;color:var(--pri)">الدخول إلى تطبيق المندوب ←</a>
+  <div style="margin-top:16px" id="dv1"></div>
+</div></div>
+<div id="app" hidden>
+  <aside>
+    <div class="brand"><img src="madar.svg" alt="MADAR"><div><b>مدار للتوزيع</b><small>MADAR FOOD DISTRIBUTION</small></div></div>
+    <nav id="nav"></nav>
+    <div class="sysname">DISTRIBUTOR ERP SYSTEM<br>ضمن أنظمة DEEB ERP</div>
+  </aside>
+  <main>
+    <header>
+      <h1 id="ptitle">لوحة التحكم</h1>
+      <span class="pill" id="net">متصل</span>
+      <span class="pill loc" id="simPill" hidden>المحاكاة تعمل</span>
+      <span class="muted" id="clock"></span>
+      <span class="badge b" id="whoami"></span>
+      <button class="sec sm" onclick="logout()">خروج</button>
+      <div class="devbox"><a href="https://aldeebdata.com" target="_blank" rel="noopener" title="ALDEEB Data Analysis – aldeebdata.com"><img src="aldeeb.jpg" alt="ALDEEB Data Analysis"></a><div><b>Developed and provided by : Mohammad Aldeeb</b><br><a href="https://aldeebdata.com" target="_blank" rel="noopener">aldeebdata.com</a> – <a href="mailto:info@aldeebdata.com">info@aldeebdata.com</a><br>موبايل <a href="tel:+201066660553">01066660553</a></div></div>
+    </header>
+    <section id="page"></section>
+    <div class="devfoot" id="dv2" style="justify-content:center"></div>
+  </main>
+</div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script>window.DEEB_DEMO={slug:'distributor',title:'نظام شركات التوزيع DISTRIBUTOR ERP',short:'نظام شركات التوزيع – البيانات محفوظة على جهازك فقط',reset:function(){return typeof resetDemo==='function'?resetDemo():null},clearKeys:['madar_user','madar_rep','DEEB_DEMO_DIST_MAIN_v1','DEEB_DEMO_DIST_LIVE_v1','DEEB_DEMO_DIST_REV_v1','DEEB_DEMO_DIST_QUEUE_v1']};try{localStorage.setItem('madar_gps','sim')}catch(e){}</script>
+<script>if(/[?&]as=admin/.test(location.search))try{sessionStorage.setItem('madar_user','U1')}catch(e){}</script>
+<script src="leaflet.js"></script>
+<script src="seed.js"></script>
+<script src="core.js"></script>
+<script src="deeb_std.js"></script>
+<script src="demo.js"></script>
+<script>document.getElementById('dv1').innerHTML=DEEB_DEMO.devHTML();document.getElementById('dv2').innerHTML=DEEB_DEMO.devHTML(1);</script>
+<script src="admin.js"></script>
+</body>
+</html>
