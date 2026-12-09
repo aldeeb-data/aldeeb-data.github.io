@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نسخة تجريبية – MARKET PLUS ERP | لوحة الإدارة</title>
+<link rel="icon" href="zad.svg">
+<style>
+:root{--pri:#0f7a3e;--pri2:#0a4f29;--acc:#f39200;--gold:#c9a227;--bg:#eef3ef;--card:#fff;--txt:#17251c;--mut:#66776c;--ok:#1e9e5a;--bad:#d64545;--warn:#e69a1c}
+[hidden]{display:none!important}*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:8px;padding:7px 12px;background:var(--pri);color:#fff;font-size:13px}
+button.sec{background:#dfe8e2;color:var(--txt)}button.acc{background:var(--acc);color:#1d1300}button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.sm{padding:4px 8px;font-size:12px}
+input,select,textarea{font-family:inherit;font-size:13px;padding:7px 9px;border:1px solid #c5d3c9;border-radius:8px;background:#fff;width:100%}
+#app{display:flex;height:100vh}
+aside{width:238px;background:linear-gradient(180deg,var(--pri2),var(--pri));color:#fff;display:flex;flex-direction:column;flex-shrink:0}
+aside .brand{display:flex;gap:9px;align-items:center;padding:12px;border-bottom:1px solid #ffffff22}
+aside .brand img{width:48px;height:48px}aside .brand b{font-size:16px;display:block}aside .brand small{font-size:10px;opacity:.8;letter-spacing:.5px}
+nav{flex:1;overflow:auto;padding:6px}
+nav a{display:flex;gap:8px;align-items:center;padding:7px 10px;border-radius:8px;color:#e3f1e7;text-decoration:none;font-size:13.5px;margin:1px 0;cursor:pointer}
+nav a:hover{background:#ffffff14}nav a.on{background:var(--acc);color:#1b1b1b;font-weight:bold}
+nav .sep{font-size:11px;opacity:.6;padding:8px 10px 2px}
+aside .sysname{font-size:10.5px;text-align:center;padding:8px;opacity:.8;border-top:1px solid #ffffff22}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+header{background:#fff;display:flex;align-items:center;gap:10px;padding:7px 14px;border-bottom:1px solid #dde6df}
+header h1{font-size:17px;min-width:120px;margin:0;color:var(--pri);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header select{width:auto;font-weight:600}
+.pill{padding:4px 10px;border-radius:20px;font-size:12px;background:#e3f6ea;color:var(--ok);white-space:nowrap}.pill.off{background:#fdeaea;color:var(--bad)}.pill.loc{background:#fff2dc;color:#8a5a00}
+.devbox{display:flex;align-items:center;gap:7px;border-right:1px solid #e3e3e3;padding-right:10px}.devbox img{width:64px;height:40px;object-fit:cover;border-radius:5px}.devbox div{font-size:10px;line-height:1.4;color:#444}
+#page{flex:1;overflow:auto;padding:12px 14px}
+.grid{display:grid;gap:12px;margin-bottom:12px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g32{grid-template-columns:2fr 1fr}.g23{grid-template-columns:1fr 2fr}
+.card{background:var(--card);border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px #0000000f;min-width:0}
+.card h3{margin:0 0 10px;font-size:15px;color:var(--pri);display:flex;align-items:center;gap:8px}.card h3 .sp{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:12px;padding:10px 12px;border-right:5px solid var(--pri);box-shadow:0 1px 3px #0000000f}
+.kpi small{color:var(--mut);font-size:12px}.kpi b{display:block;font-size:21px;margin-top:3px}.kpi i{font-style:normal;font-size:11.5px;color:var(--mut)}
+.kpi.o{border-color:var(--acc)}.kpi.g{border-color:var(--ok)}.kpi.r{border-color:var(--bad)}.kpi.y{border-color:var(--gold)}.kpi.b{border-color:#2a7fc1}
+.up{color:var(--ok)}.dn{color:var(--bad)}
+.tbar{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}.tbar b{font-size:15px;color:var(--pri);margin-left:auto}.tbar input{width:180px}.tbar select{width:auto}
+.tw{overflow:auto;max-height:64vh}
+table.t{width:100%;border-collapse:collapse;font-size:12.8px}
+table.t th{background:#eff5f0;color:#24392b;position:sticky;top:0;padding:7px 6px;text-align:right;font-weight:600;border-bottom:2px solid #d5e2d9;white-space:nowrap}
+table.t td{padding:6px;border-bottom:1px solid #edf2ee;vertical-align:middle}table.t tr:hover td{background:#fafdfb}
+table.t tfoot td{font-weight:bold;background:#f4f8f5}
+.badge{padding:2px 8px;border-radius:12px;font-size:11.5px;background:#e9efea;white-space:nowrap}.badge.g{background:#e3f6ea;color:#16794a}.badge.r{background:#fde8e8;color:#b02a2a}.badge.y{background:#fff3da;color:#8a5a00}.badge.b{background:#e3effa;color:#1d5f99}
+.bars .row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12.5px}.bars .lbl{width:165px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bars .bar{flex:1;background:#eef3ef;border-radius:6px;height:16px;position:relative;overflow:hidden}.bars .bar span{position:absolute;inset:0 0 0 auto;background:linear-gradient(90deg,var(--acc),var(--pri));border-radius:6px}.bars .v{width:92px;text-align:left;font-weight:600}
+.feed{max-height:380px;overflow:auto}.feed div{padding:6px 4px;border-bottom:1px dashed #e3e8e4;font-size:12.5px;display:flex;justify-content:space-between;gap:6px}.feed small{color:var(--mut)}
+.feed div.new{animation:fl 1.6s}@keyframes fl{from{background:#fff1d6}to{background:transparent}}
+#modal{position:fixed;inset:0;background:#06301888;display:none;align-items:flex-start;justify-content:center;z-index:2000;overflow:auto;padding:30px 10px}
+#modal.show{display:flex}#modal .box{background:#fff;border-radius:14px;width:min(780px,96vw);padding:16px 18px;box-shadow:0 10px 40px #0004}#modal .box.wide{width:min(1150px,97vw)}
+#modal .box h2{margin:0 0 12px;color:var(--pri);font-size:17px;display:flex;justify-content:space-between}
+.frm{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.frm label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+.mbtns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(90px);background:#1e9e5a;color:#fff;padding:10px 22px;border-radius:10px;transition:.3s;z-index:3000;font-weight:600}#toast.show{transform:translateX(-50%)}#toast.bad{background:var(--bad)}
+.devfoot{display:flex;gap:8px;align-items:center;justify-content:center;padding:5px;font-size:10.5px;color:#555;border-top:1px solid #e1e1e1;background:#fff}.devfoot img{width:56px;height:34px;object-fit:cover;border-radius:4px}
+.cobox{display:flex;gap:10px;align-items:center}
+#login{position:fixed;inset:0;background:radial-gradient(circle at 30% 20%,#17a557,#063019);display:flex;align-items:center;justify-content:center;z-index:5000}
+#login .lb{background:#fff;border-radius:18px;padding:22px;width:min(560px,95vw);text-align:center;max-height:96vh;overflow:auto}
+#login .lb img.l{width:90px;height:90px}#login h2{margin:6px 0 2px;color:var(--pri)}
+#login .users{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:right}#login .users button{display:flex;flex-direction:column;width:100%;padding:8px 12px;background:#f0f5f1;color:#1b2733;font-size:13.5px}#login .users button small{color:var(--mut);font-size:11.5px}
+#login .users button:hover{background:var(--acc)}
+.tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.tabs button{background:#dbe6de;color:#1b2733}.tabs button.on{background:var(--pri);color:#fff}
+.muted{color:var(--mut);font-size:12px}
+.pkg{border:2px solid #e1ebe4;border-radius:16px;padding:16px;background:#fff}.pkg.pro{border-color:var(--gold);background:linear-gradient(180deg,#fffaf0,#fff)}.pkg h2{margin:0;color:var(--pri)}.pkg .price{font-size:32px;font-weight:800;color:var(--pri2)}.pkg .old{text-decoration:line-through;color:var(--mut)}.pkg ul{padding-right:18px;line-height:1.9;font-size:13.5px}
+.brc{border:1px solid #e1ebe4;border-radius:12px;padding:10px;background:#fff}.brc .hd{display:flex;justify-content:space-between;align-items:center}.brc b.v{font-size:22px;color:var(--pri)}
+.prog{height:8px;background:#eef3ef;border-radius:6px;overflow:hidden;margin-top:6px}.prog span{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--pri))}
+.heat td{text-align:center;font-size:11.5px;padding:4px}
+#tourBar{position:fixed;bottom:44px;right:260px;background:#0a4f29ee;color:#fff;padding:10px 18px;border-radius:12px;z-index:2500;font-size:15px;max-width:640px;box-shadow:0 6px 20px #0005}
+@media(max-width:1450px){#clock{display:none}.devbox div{font-size:9px}}
+@media(max-width:1150px){.g3,.g4{grid-template-columns:1fr 1fr}.g32,.g23{grid-template-columns:1fr}.devbox div{display:none}}
+@media(max-width:760px){aside{width:62px}aside .brand div,nav a span,nav .sep,aside .sysname{display:none}.g2,.g3,.g4{grid-template-columns:1fr}}
+</style>
+<style>
+body.demo-on #app{height:calc(100vh - var(--demoH,38px))}
+body.demo-on #login{top:var(--demoH,38px)}
+#modal .box{margin:auto}
+.devbox a{display:block}
+@media(max-width:760px){
+ header{flex-wrap:wrap;gap:6px;padding:6px 8px}header h1{font-size:15px;flex:1 1 100%}
+ #page{padding:8px}.tw{max-height:none}.tbar input{width:100%}
+ #modal{align-items:center;padding:14px 8px}#modal .box{padding:12px;max-height:calc(100vh - 28px);overflow:auto}
+ .kpis{grid-template-columns:1fr 1fr}.devfoot{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div id="login"><div class="lb">
+  <img class="l" src="zad.svg" alt="ZAD MARKET">
+  <h2>زاد ماركت – ZAD MARKET</h2>
+  <div class="muted">MARKET PLUS ERP SYSTEM – نظام إدارة سلاسل السوبرماركت متعددة الفروع – ضمن أنظمة DEEB ERP</div>
+  <p class="muted" style="margin:12px 0 6px">اختر المستخدم للدخول – النسخة التجريبية لا تحتاج رقمًا سريًّا – كل مستخدم يرى فرعه فقط ما عدا الإدارة العامة</p>
+  <div class="users" id="users"></div>
+  <div style="display:flex;gap:8px;justify-content:center;margin-top:10px"><a href="pos.html"><button class="acc">🧾 شاشة الكاشير</button></a><a href="admin.html#tour"><button class="sec">▶ العرض التلقائي</button></a></div>
+  <div style="margin-top:14px" id="dv1"></div>
+</div></div>
+<div id="app" hidden>
+  <aside>
+    <div class="brand"><img src="zad.svg" alt="ZAD"><div><b>زاد ماركت</b><small>ZAD MARKET – MARKET PLUS ERP</small></div></div>
+    <nav id="nav"></nav>
+    <div class="sysname">MARKET PLUS ERP SYSTEM<br>ضمن أنظمة DEEB ERP</div>
+  </aside>
+  <main>
+    <header>
+      <h1 id="ptitle">لوحة التحكم</h1>
+      <select id="brSel" onchange="PSTATE.br=this.value;render()"></select>
+      <span class="pill" id="net">متصل</span>
+      <span class="pill loc" id="simPill" hidden>المحاكاة اللحظية تعمل</span>
+      <span class="muted" id="clock"></span>
+      <span class="badge b" id="whoami"></span>
+      <button class="sec sm" onclick="logout()">خروج</button>
+      <div class="devbox"><a href="https://aldeebdata.com" target="_blank" rel="noopener" title="ALDEEB Data Analysis – aldeebdata.com"><img src="aldeeb.jpg" alt="ALDEEB Data Analysis"></a><div><b>Developed and provided by : Mohammad Aldeeb</b><br><a href="https://aldeebdata.com" target="_blank" rel="noopener">aldeebdata.com</a> – <a href="mailto:info@aldeebdata.com">info@aldeebdata.com</a><br>موبايل <a href="tel:+201066660553">01066660553</a></div></div>
+    </header>
+    <section id="page"></section>
+    <div class="devfoot" id="dv2"></div>
+  </main>
+</div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<div id="tourBar" hidden></div>
+<script>window.DEEB_DEMO={slug:'market-plus',title:'نظام السوبرماركت ونقاط البيع MARKET PLUS ERP',short:'نظام السوبرماركت ونقاط البيع – البيانات محفوظة على جهازك فقط',reset:function(){return typeof resetDemo==='function'?resetDemo():null},clearKeys:['zad_user','ZAD_POS','DEEB_DEMO_MP_v1','DEEB_DEMO_MP_v1_seed','DEEB_DEMO_MP_v1_ops','DEEB_DEMO_MP_v1_rev','DEEB_DEMO_MP_v1_queue']};</script>
+<script>if(/[?&]as=admin/.test(location.search))try{sessionStorage.setItem('zad_user','U01')}catch(e){}</script>
+<script src="qrcode.js"></script>
+<script src="seed.js"></script>
+<script src="core.js"></script>
+<script src="deeb_std.js"></script>
+<script src="demo.js"></script>
+<script>document.getElementById('dv1').innerHTML=DEEB_DEMO.devHTML();document.getElementById('dv2').innerHTML=DEEB_DEMO.devHTML(1);</script>
+<script src="admin.js"></script>
+</body>
+</html>
