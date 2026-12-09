@@ -9,7 +9,7 @@
   function ds(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1, 2) + '-' + pad(d.getDate(), 2); }
   var base = new Date(); if (base.getHours() < 2) base.setDate(base.getDate() - 1);
   function day(n) { var d = new Date(base.getFullYear(), base.getMonth(), base.getDate()); d.setDate(d.getDate() - n); return ds(d); }
-  var D = { suppliers: [], customers: [], workshops: [], models: [], sales: [], receipts: [], expenses: [], payments: [] };
+  var D = { suppliers: [], customers: [], workshops: [], models: [], sales: [], receipts: [], expenses: [], payments: [], adjust: [] };
 
   var SUP = [['مصنع الأمل للأقمشة', 'أقمشة'], ['النساجون العرب', 'أقمشة'], ['الفجر للتريكو', 'أقمشة'], ['مؤسسة النور للإكسسوارات', 'إكسسوارات'], ['البدر للزراير والسوست', 'إكسسوارات'], ['الشروق للتغليف', 'تغليف'], ['مطبعة الوفاء', 'خدمات'], ['الريادة للخيوط', 'متعدد']];
   SUP.forEach(function (x, i) { D.suppliers.push({ id: 'dS' + pad(i + 1, 3), name: x[0], type: x[1], phone: '0100000' + pad(1100 + i, 4), address: pick(['العامرية', 'برج العرب', 'المنشية', 'كرموز', 'محرم بك']), manager: pick(['أ/ سامي', 'أ/ عادل', 'م/ وائل', 'أ/ ناصر', 'أ/ هشام']), opening: 0, notes: '' }); });
@@ -60,6 +60,11 @@
     if (d % 30 === 3) { D.expenses.push({ id: 'dEk' + d, no: 'E26-K' + d, date: day(d), cat: 'كهرباء', amount: ri(28, 45) * 100, payMethod: 'نقدي', notes: 'فاتورة الكهرباء' }, { id: 'dEr' + d, no: 'E26-R' + d, date: day(d), cat: 'إيجار', amount: 12000, payMethod: 'تحويل بنكي', notes: 'إيجار الورشة' }); }
     if (false) D.payments.push({ id: 'dP' + d, no: 'P26-' + pad(121 - d, 4), date: day(d), supplier: pick(D.suppliers).id, amount: ri(8, 40) * 500, payMethod: pick(['نقدي', 'تحويل بنكي']), notes: 'دفعة للمورد' });
   }
+  /* رصيد افتتاحي للمنتج التام يغطي المبيعات ويترك رصيدًا متاحًا للبيع */
+  var sold = {};
+  D.sales.forEach(function (x) { var g = x.kind === 'مرتجع بيع' ? -1 : 1; x.items.forEach(function (r) { var k = r.model + '|' + r.size + '|' + r.color; sold[k] = (sold[k] || 0) + g * r.qty; }); });
+  var an = 0;
+  D.models.forEach(function (m) { m.sizes.split(',').forEach(function (z) { m.colors.split(',').forEach(function (cl) { var k = m.id + '|' + z + '|' + cl; D.adjust.push({ id: 'dA' + pad(++an, 4), date: day(125), kind: 'منتج تام', model: m.id, size: z, color: cl, qty: Math.max(0, sold[k] || 0) + ri(24, 72), notes: 'رصيد أول المدة' }); }); }); });
   window.ELMORSHED_SEED = { source: 'بيانات تجريبية وهمية للعرض', builtAt: 'demo-' + day(0), lists: { prodCat: [], custType: [], supType: [], expCat: [] }, data: D,
     report: { customers: D.customers.length, suppliers: D.suppliers.length, models: D.models.length, sales_docs: D.sales.length, receipts: D.receipts.length } };
 })();
