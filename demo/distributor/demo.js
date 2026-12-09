@@ -9,12 +9,12 @@
   CFG.waLink = waLink;
 
   /* ===== الشريط الثابت أعلى الشاشة ===== */
-  var css = '#demo-bar{position:fixed;top:0;left:0;right:0;z-index:1900;background:linear-gradient(90deg,#7a1f1f,#b8452b);color:#fff;font:600 13px "Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;display:flex;align-items:center;gap:6px;padding:5px 10px;box-shadow:0 2px 6px #0004;flex-wrap:wrap}' +
+  var css = '#demo-bar{box-sizing:border-box;position:fixed;top:0;left:0;right:0;z-index:1900;background:linear-gradient(90deg,#7a1f1f,#b8452b);color:#fff;font:600 13px "Segoe UI",Tahoma,Arial,sans-serif;direction:rtl;display:flex;align-items:center;gap:6px;padding:5px 10px;box-shadow:0 2px 6px #0004;flex-wrap:wrap}' +
     '#demo-bar .dt{flex:1;min-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#demo-bar .dt small{font-weight:400;opacity:.9;margin-inline-start:6px}' +
     '#demo-bar a,#demo-bar button{font:600 12.5px "Segoe UI",Tahoma,Arial,sans-serif;border:0;border-radius:7px;padding:5px 10px;cursor:pointer;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;line-height:1.3}' +
     '#demo-bar .wa{background:#25d366;color:#fff}#demo-bar .st{background:#fff;color:#7a1f1f}#demo-bar .rs{background:#ffd34d;color:#3a2a00}' +
     'body.demo-on{padding-top:var(--demoH,38px)!important}' +
-    '@media(max-width:620px){#demo-bar{font-size:12px;padding:4px 6px;gap:4px}#demo-bar .dt small{display:none}#demo-bar a,#demo-bar button{font-size:11.5px;padding:5px 7px}#demo-bar .dt{min-width:100%;text-align:center}}' +
+    '@media(max-width:620px){#demo-bar{font-size:12px;padding:4px 6px;gap:4px}#demo-bar .dt small{display:none}#demo-bar a,#demo-bar button{font-size:11.5px;padding:5px 7px}#demo-bar .dt{flex:1 1 100%;min-width:0;text-align:center}}' +
     '@media print{#demo-bar{display:none!important}body.demo-on{padding-top:0!important}}' +
     (CFG.css || '');
   function addCss() { var s = document.createElement('style'); s.id = 'demo-css'; s.textContent = css; document.head.appendChild(s); }
