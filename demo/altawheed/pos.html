@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#7a1f45">
+<title>نسخة تجريبية – شاشة الكاشير | ALTAWHEED ERP</title>
+<link rel="icon" href="tawheed.svg">
+<style>
+:root{--pri:#7a1f45;--pri2:#4a1029;--acc:#f39200;--gold:#c9a227;--bg:#f5eff2;--txt:#251720;--mut:#776670;--ok:#1e9e5a;--bad:#d64545}
+[hidden]{display:none!important}*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--txt);font-size:14px;overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:9px;padding:8px 12px;background:var(--pri);color:#fff;font-size:14px}
+button.sec{background:#e9dde3;color:var(--txt)}button.acc{background:var(--acc);color:#1d1300}button.bad{background:var(--bad)}button.ok{background:var(--ok)}button:disabled{opacity:.5;cursor:default}
+input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px solid #d8c5ce;border-radius:9px;background:#fff;width:100%}
+.top{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,var(--pri2),var(--pri));color:#fff;padding:6px 12px;height:58px}
+.top img.lg{width:44px;height:44px}.top .bn b{font-size:16px;display:block}.top .bn small{opacity:.85;font-size:11.5px}
+.top .sp{flex:1}.top .chip{background:#ffffff22;border-radius:20px;padding:4px 10px;font-size:12.5px;white-space:nowrap}
+.pill{padding:4px 10px;border-radius:20px;font-size:12px;background:#f6e4ec;color:#7a1f45;font-weight:600}.pill.off{background:#fde8e8;color:#b02a2a}.pill.loc{background:#fff2dc;color:#8a5a00}
+.top button{background:#ffffff22;padding:6px 10px;font-size:12.5px}.top button:hover{background:#ffffff40}
+#main{display:grid;grid-template-columns:1fr 420px;gap:10px;padding:10px;height:calc(100vh - 58px - 34px)}
+.panel{background:#fff;border-radius:14px;box-shadow:0 1px 4px #0001;display:flex;flex-direction:column;min-height:0}
+.scan{display:flex;gap:8px;padding:10px;border-bottom:1px solid #ece5e9;position:relative}
+.scan input{font-size:18px;padding:10px 12px;border:2px solid var(--pri)}
+#sugg{position:absolute;top:58px;right:10px;left:10px;background:#fff;border:1px solid #d9cfd4;border-radius:10px;box-shadow:0 8px 24px #0002;z-index:50;max-height:330px;overflow:auto;display:none}
+#sugg div{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;border-bottom:1px solid #f3f0f2}#sugg div:hover,#sugg div.on{background:#f8eaf0}
+.cust{display:flex;gap:8px;align-items:center;padding:8px 10px;background:#faf6f8;border-bottom:1px solid #ece5e9;font-size:13px;min-height:46px}
+.cust .cn{flex:1}.cust .tier{padding:2px 8px;border-radius:10px;background:#fff1d6;color:#8a5a00;font-size:12px;font-weight:600}
+.cart{flex:1;overflow:auto}
+table.c{width:100%;border-collapse:collapse}table.c th{position:sticky;top:0;background:#f6f0f3;padding:7px 6px;font-size:12.5px;text-align:right;color:#3d2b33}
+table.c td{padding:6px;border-bottom:1px solid #f2eef0;font-size:14px}table.c tr.sel td{background:#fff6e5}
+table.c td.nm small{display:block;color:var(--acc);font-size:11.5px}table.c td.nm i{font-style:normal;color:var(--mut);font-size:11px}
+.qty{display:flex;align-items:center;gap:4px}.qty button{padding:2px 9px;font-size:15px;background:#eee6ea;color:#222}.qty span{min-width:46px;text-align:center;font-weight:700}
+.empty{text-align:center;color:var(--mut);padding:60px 10px;font-size:15px}.empty b{font-size:46px;display:block;opacity:.3}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;border-top:1px solid #ece5e9}.acts button{padding:9px 4px;font-size:12.5px}.acts button kbd{display:block;font-size:10px;color:#a8620a;font-weight:bold;font-family:Consolas,monospace}
+.side{gap:8px}
+.tot{padding:12px 14px;background:linear-gradient(160deg,#4a1029,#7a1f45);color:#fff;border-radius:14px}
+.tot .r{display:flex;justify-content:space-between;font-size:14px;margin:2px 0;opacity:.95}.tot .big{font-size:34px;font-weight:800;display:flex;justify-content:space-between;align-items:baseline;margin-top:6px}.tot .big small{font-size:14px}
+.pay{font-size:22px;padding:14px;background:var(--acc);color:#1d1300;font-weight:800;border-radius:12px}
+.keys{flex:1;display:flex;flex-direction:column;min-height:0;padding:8px}
+.dtabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}.dtabs button{padding:5px 8px;font-size:12px;background:#eee6ea;color:#222}.dtabs button.on{background:var(--pri);color:#fff}
+.tiles{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start}
+.tile{background:#f8f4f6;border:1px solid #e8dde2;border-radius:10px;padding:7px;cursor:pointer;font-size:12px;min-height:62px;display:flex;flex-direction:column;justify-content:space-between}
+.tile:hover{border-color:var(--acc);background:#fff8ec}.tile b{font-size:13px;color:var(--pri)}.tile .w{color:var(--acc);font-weight:700}
+.foot{height:34px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:#555;background:#fff;border-top:1px solid #e1e1e1}.foot img{height:26px;border-radius:4px}
+#modal{position:fixed;inset:0;background:#2a071688;display:none;align-items:center;justify-content:center;z-index:2000;padding:10px}
+#modal.show{display:flex}#modal .box{background:#fff;border-radius:16px;width:min(620px,96vw);max-height:94vh;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px #0005}#modal .box.wide{width:min(900px,97vw)}
+#modal h2{margin:0 0 12px;color:var(--pri);font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.frm{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}.frm label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+.mbtns{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.mbtns button{padding:10px 18px;font-size:15px}
+.pm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.pm label{display:block;background:#f7f3f5;border:2px solid #e8dde2;border-radius:12px;padding:8px}.pm label b{display:block;font-size:13px;margin-bottom:4px}.pm input{font-size:17px;font-weight:700}
+.quick{display:flex;gap:6px;flex-wrap:wrap}.quick button{background:#eee6ea;color:#222;font-weight:700}
+.sumbox{display:flex;justify-content:space-around;background:#faf6f8;border-radius:12px;padding:10px;text-align:center}.sumbox div small{display:block;color:var(--mut)}.sumbox div b{font-size:22px}
+.muted{color:var(--mut);font-size:12px}
+#toast{position:fixed;bottom:46px;left:50%;transform:translateX(-50%) translateY(120px);background:#1e9e5a;color:#fff;padding:11px 24px;border-radius:10px;transition:.3s;z-index:3000;font-weight:600;font-size:15px}#toast.show{transform:translateX(-50%)}#toast.bad{background:var(--bad)}
+#login{position:fixed;inset:0;background:radial-gradient(circle at 30% 20%,#a8325f,#2a0716);display:flex;align-items:center;justify-content:center;z-index:5000}
+#login .lb{background:#fff;border-radius:20px;padding:24px;width:min(480px,94vw);text-align:center}#login img.l{width:96px;height:96px}#login h2{margin:6px 0 0;color:var(--pri)}
+#login .list button{display:flex;justify-content:space-between;width:100%;margin:6px 0;padding:11px 14px;background:#f6f0f3;color:#1b2733;font-size:15px}#login .list button:hover{background:var(--acc)}
+.devfoot{display:flex;gap:8px;align-items:center;justify-content:center;font-size:11px;color:#444;margin-top:14px;border-top:2px solid var(--gold);padding-top:10px}.devfoot img{width:70px;height:44px;object-fit:cover;border-radius:5px}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{background:#f6f0f3;padding:6px;text-align:right}table.t td{padding:6px;border-bottom:1px solid #f2eef0}
+.denom{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.denom label{background:#f7f3f5;border-radius:10px;padding:6px;font-size:12px}
+@media(max-width:980px){#main{grid-template-columns:1fr}.side{display:none}}
+</style>
+<style>
+body.demo-on #login{top:var(--demoH,38px)}
+body.demo-on{height:auto}
+#modal .box{margin:auto}
+@media(max-width:980px){
+ .side{display:block!important}
+ #main{height:auto!important}#main>*{min-width:0}.acts{grid-template-columns:repeat(3,1fr)}.acts button{min-width:0;white-space:normal}.tiles{grid-template-columns:repeat(2,1fr)}.scan input{min-width:0}
+ .side .pay{position:sticky;bottom:0;z-index:50;box-shadow:0 -4px 12px #0003}
+ .top{flex-wrap:wrap}
+ #mbox .pm{grid-template-columns:1fr 1fr}#mbox .pm label{min-width:0}#mbox .pm input{min-width:0;width:100%}#mbox .sumbox div b{font-size:18px}
+ #modal{align-items:center;padding:14px 8px}#modal .box{max-height:calc(100vh - 28px);overflow:auto}
+ .foot{flex-wrap:wrap;justify-content:center}
+}
+</style>
+</head>
+<body>
+<div id="login"><div class="lb" id="lbox"></div></div>
+<div class="top">
+  <img class="lg" src="tawheed.svg" alt="ALTAWHEED">
+  <div class="bn"><b>التوحيد للملابس – شاشة الكاشير</b><small id="where"></small></div>
+  <span class="chip" id="who"></span><span class="chip" id="shiftChip"></span><span class="pill" id="net">متصل</span><span class="chip" id="clock"></span>
+  <span class="sp"></span>
+  <button onclick="DEEB.showKeys()">؟ الاختصارات <kbd>F1</kbd></button><button onclick="xReport()">تقرير X <kbd>F5</kbd></button><button onclick="closeShiftUI()">قفل الوردية <kbd>F10</kbd></button><button onclick="DEEB.lockNow()">قفل الشاشة</button><button onclick="logout()">خروج</button>
+</div>
+<div id="main">
+  <div class="panel">
+    <div class="scan"><input id="code" placeholder="امسح باركود القطعة أو اكتب اسم الموديل أو اللون أو المقاس (F2)" autocomplete="off"><button class="sec" onclick="custUI()" title="اختيار عميل جملة أو عميل ولاء (Alt+6)">🏬 عميل جملة</button><div id="sugg"></div></div>
+    <div class="cust" id="custBar"></div>
+    <div class="cart" id="cart"></div>
+    <div class="acts">
+      <button class="sec" onclick="drawerBalUI()">رصيد الدرج<kbd>F3</kbd></button>
+      <button class="sec" onclick="shiftInvoicesUI()">فواتير الوردية<kbd>F4</kbd></button>
+      <button class="sec" onclick="xReport()">مبيعات الوردية<kbd>F5</kbd></button>
+      <button class="sec" onclick="daySalesUI()">مبيعات اليوم<kbd>F6</kbd></button>
+      <button class="sec" onclick="quickExpenseUI()">مصروف سريع<kbd>F7</kbd></button>
+      <button class="sec" onclick="topItemsUI()">الأكثر مبيعًا<kbd>F8</kbd></button>
+      <button class="sec" onclick="DEEB.drawerManual()">فتح الدرج<kbd>Alt+0</kbd></button>
+      <button class="sec" onclick="collectUI()">تحصيل من عميل<kbd>Alt+1</kbd></button>
+      <button class="sec" onclick="heldList()">الفواتير المعلّقة<kbd>Alt+4</kbd></button>
+      <button class="sec" onclick="returnUI()">مرتجع<kbd>Alt+5</kbd></button>
+      <button class="sec" onclick="custUI()">العميل / الجملة<kbd>Alt+6</kbd></button>
+      <button class="sec" onclick="couponUI()">كوبون خصم<kbd>Alt+7</kbd></button>
+      <button class="sec" onclick="holdSale()">تعليق الفاتورة<kbd>Alt+8</kbd></button>
+      <button class="sec" onclick="lastReceipt()">إعادة طباعة آخر إيصال<kbd>Alt+9</kbd></button>
+      <button class="sec" onclick="discUI()">خصم يدوي<kbd>بموافقة المشرف</kbd></button>
+      <button class="bad" onclick="voidSale()">إلغاء الفاتورة<kbd>بموافقة المشرف</kbd></button>
+    </div>
+  </div>
+  <div class="panel side" style="padding:8px">
+    <div class="tot" id="tot"></div>
+    <button class="pay" onclick="payUI()">الدفع وإصدار الإيصال (F9)</button>
+    <div class="keys"><div class="dtabs" id="dtabs"></div><div class="tiles" id="tiles"></div></div>
+  </div>
+</div>
+<div class="foot" id="dvp"></div>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script>window.DEEB_DEMO={slug:'altawheed',title:'نظام تجارة الملابس (قطاعي وجملة وتوزيع) ALTAWHEED ERP',short:'نظام تجارة الملابس (قطاعي وجملة وتوزيع) – البيانات محفوظة على جهازك فقط',reset:function(){return typeof resetDemo==='function'?resetDemo():null},clearKeys:['taw_user','taw_rep','TAW_POS','DEEB_DEMO_TAW_v1','DEEB_DEMO_TAW_v1_seed','DEEB_DEMO_TAW_v1_ops','DEEB_DEMO_TAW_v1_rev','DEEB_DEMO_TAW_v1_queue']};</script>
+<script src="qrcode.js"></script>
+<script src="seed.js"></script>
+<script src="core.js"></script>
+<script src="deeb_std.js"></script>
+<script src="demo.js"></script>
+<script>document.getElementById('dvp').innerHTML=devHTMLf(1);</script>
+<script src="pos.js"></script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+<meta charset="utf-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#4a1029">
+<title>تطبيق مندوب الجملة | ALTAWHEED ERP</title>
+<link rel="icon" href="tawheed.svg">
+<style>
+:root{--pri:#7a1f45;--pri2:#4a1029;--acc:#f0a500;--ok:#1e9e5a;--bad:#d64545;--bg:#f5eff2;--mut:#776670}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0}
+body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:#251720;font-size:15px;max-width:600px;margin:auto;min-height:100vh;padding-bottom:78px}
+button{font-family:inherit;border:0;border-radius:10px;padding:10px 12px;background:var(--pri);color:#fff;font-size:14px;cursor:pointer}
+button.sec{background:#ece2e7;color:#251720}button.acc{background:var(--acc);color:#2a1a00}button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.wa{background:#25d366}button.sm{padding:6px 9px;font-size:12.5px}
+input,select{font-family:inherit;font-size:15px;padding:10px;border:1px solid #d8c5ce;border-radius:10px;width:100%;background:#fff}
+header{background:linear-gradient(135deg,var(--pri2),var(--pri));color:#fff;padding:10px 12px;position:sticky;top:0;z-index:500}
+header .r1{display:flex;align-items:center;gap:8px}header img{width:40px;height:40px}header b{font-size:15px}header small{display:block;font-size:11px;opacity:.85}
+.st{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.st span{font-size:11px;background:#ffffff22;padding:3px 8px;border-radius:12px}.st .on{background:#1e9e5a}.st .off{background:#d64545}
+main{padding:10px}
+.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
+.card h3{margin:0 0 8px;font-size:15px;color:var(--pri)}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kp div{background:#fff;border-radius:12px;padding:9px;border-right:4px solid var(--pri)}.kp small{color:var(--mut);font-size:12px}.kp b{display:block;font-size:17px}
+.cu{border:1px solid #ecdfe5;border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}.cu.done{border-color:#9bd8b5;background:#f3fbf6}.cu.no{border-color:#f0b4b4;background:#fdf5f5}
+.cu .t{display:flex;justify-content:space-between;gap:6px}.cu .m{font-size:12px;color:var(--mut);margin:3px 0 7px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}.btns button{flex:1;min-width:70px}
+.muted{color:var(--mut);font-size:12.5px}
+nav{position:fixed;bottom:0;left:0;right:0;max-width:600px;margin:auto;background:#fff;border-top:1px solid #e4d6dd;display:grid;grid-template-columns:repeat(4,1fr);z-index:600}
+nav button{background:none;color:#555;border-radius:0;padding:8px 2px;font-size:11.5px}nav button b{display:block;font-size:20px}nav button.on{color:var(--pri);font-weight:bold;background:#f8eaf0}
+table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{background:#f6f0f3;padding:6px;text-align:right}table.t td{padding:6px;border-bottom:1px solid #f2eef0}
+.grid input{width:58px;text-align:center;padding:7px 2px}.grid td,.grid th{text-align:center}
+#modal{position:fixed;inset:0;background:#2a071699;display:none;align-items:center;justify-content:center;z-index:2000;padding:8px}#modal.show{display:flex}
+#modal .box{background:#fff;border-radius:16px;width:100%;max-width:580px;max-height:calc(100vh - 20px);overflow:auto;padding:14px}#modal h2{margin:0 0 10px;font-size:17px;color:var(--pri);display:flex;justify-content:space-between;align-items:center}
+.lines .ln{display:flex;justify-content:space-between;gap:6px;border-bottom:1px dashed #e5d6dd;padding:6px 0;font-size:13.5px}
+.tot{background:linear-gradient(135deg,var(--pri2),var(--pri));color:#fff;border-radius:12px;padding:10px 12px;margin:8px 0}.tot b{font-size:22px}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(160px);background:#1e9e5a;color:#fff;padding:11px 20px;border-radius:10px;transition:.3s;z-index:3000;font-weight:600;max-width:92vw;text-align:center}#toast.show{transform:translateX(-50%)}#toast.bad{background:var(--bad)}
+#login{padding:18px 12px;text-align:center}#login img.l{width:96px}#login .list button{display:block;width:100%;margin:8px 0;padding:13px;background:#fff;color:#251720;border:1px solid #e4d6dd;text-align:right}
+.devfoot{display:flex;gap:8px;align-items:center;justify-content:center;font-size:11px;color:#444;margin-top:14px;border-top:2px solid #c9a227;padding-top:10px;flex-wrap:wrap}.devfoot img{width:70px;height:44px;object-fit:cover;border-radius:5px}.devfoot a{color:#0b5c8a}
+</style>
+</head>
+<body>
+<div id="login"></div>
+<div id="app" hidden>
+  <header><div class="r1"><img src="tawheed.svg" alt="ALTAWHEED"><div style="flex:1"><b id="hName"></b><small id="hArea"></small></div><button class="sec sm" onclick="logoutRep()">خروج</button></div>
+  <div class="st"><span id="sNet">متصل</span><span id="sGps">📍 الموقع: جارٍ التحديد</span><span id="sDay"></span></div></header>
+  <main id="view"></main>
+</div>
+<nav id="nav" hidden>
+  <button id="n_home" onclick="go('home')" title="ملخص اليوم"><b>🏠</b>اليوم</button>
+  <button id="n_cust" onclick="go('cust')" title="عملائي في خط السير"><b>🏬</b>عملائي</button>
+  <button id="n_inv" onclick="go('inv')" title="فواتيري اليوم"><b>🧾</b>فواتيري</button>
+  <button id="n_more" onclick="go('more')" title="مصروف – إقفال اليوم"><b>⋯</b>المزيد</button>
+</nav>
+<div id="modal"><div class="box" id="mbox"></div></div>
+<script>window.DEEB_DEMO={slug:'altawheed',title:'نظام تجارة الملابس (قطاعي وجملة وتوزيع) ALTAWHEED ERP',short:'تطبيق مندوب الجملة – البيانات محفوظة على جهازك فقط',reset:function(){return typeof resetDemo==='function'?resetDemo():null},clearKeys:['taw_rep','DEEB_DEMO_TAW_v1','DEEB_DEMO_TAW_v1_seed','DEEB_DEMO_TAW_v1_ops','DEEB_DEMO_TAW_v1_rev','DEEB_DEMO_TAW_v1_queue']};</script>
+<script src="seed.js"></script>
+<script src="core.js"></script>
+<script src="deeb_std.js"></script>
+<script src="demo.js"></script>
+<script>
+/* ALTAWHEED ERP SYSTEM – تطبيق مندوب الجملة (موبايل): فواتير بيع ومرتجع وتحصيل وزيارات، بسعر شريحة العميل، مع موقع المندوب
+   Developed and provided by : Mohammad Aldeeb – ALDEEB Data Analysis */
+'use strict';
+let ME = null, VIEW = 'home', GPS = null, CART = null;
+const isDemo = () => !!window.DEEB_DEMO;
+function modal(title, html) { $('#mbox').innerHTML = `<h2><span>${esc(title)}</span><button class="sec sm" onclick="closeM()">✕</button></h2>${html}`; $('#modal').classList.add('show'); }
+function closeM() { $('#modal').classList.remove('show'); $('#mbox').innerHTML = ''; }
+const myReg = () => DB.registers.find(r => r.kind === 'rep' && r.rep === ME.id);
+const myShift = () => DB.shifts.find(s => s.cashier === ME.id && s.status === 'open');
+const myCusts = () => DB.customers.filter(c => c.kind === 'credit' && c.rep === ME.id);
+const optsR = (list, sel) => list.map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(l)}</option>`).join('');
+
+/* ===== الدخول ===== */
+function loginView() {
+  $('#login').hidden = false; $('#app').hidden = true; $('#nav').hidden = true;
+  const reps = DB.users.filter(u => u.role === 'rep');
+  $('#login').innerHTML = `<img class="l" src="tawheed.svg"><h2 style="color:var(--pri);margin:6px 0 2px">${esc(S().company.name)}</h2><div class="muted">ALTAWHEED ERP – تطبيق مندوب الجملة والتوزيع</div><p class="muted" style="margin-top:14px">اختر اسمك للدخول${isDemo() ? '' : ' (يُطلب الرقم السري)'}</p><div class="list">${reps.map(u => `<button onclick="DEEB.gate('${u.id}',()=>loginRep('${u.id}'))"><b>${esc(u.name)}</b><br><small class="muted">${esc(u.area || '')} – ${esc(u.car || '')}</small></button>`).join('')}</div><div class="devfoot">${devHTMLf(1)}</div>`;
+}
+function loginRep(id) { ME = byId('users', id); sessionStorage.setItem('taw_rep', id); $('#login').hidden = true; $('#app').hidden = false; $('#nav').hidden = false; startGPS(); go('home'); }
+function logoutRep() { sessionStorage.removeItem('taw_rep'); ME = null; loginView(); }
+function hdr() {
+  $('#hName').textContent = '🚚 ' + ME.name; $('#hArea').textContent = (ME.area || '') + ' – ' + (ME.car || '');
+  const n = $('#sNet'); if (MODE === 'local') { n.className = ''; n.textContent = 'وضع العرض المحلي'; } else if (ONLINE) { n.className = 'on'; n.textContent = 'متصل بالسيرفر' + (QUEUE.length ? ' – مزامنة ' + QUEUE.length : ''); } else { n.className = 'off'; n.textContent = 'غير متصل – يعمل أوفلاين (' + QUEUE.length + ')'; }
+  const sh = myShift(); $('#sDay').textContent = sh ? '🟢 خط السير مفتوح منذ ' + tm(sh.openTs) : '⚪ لم يبدأ خط السير';
+  ['home', 'cust', 'inv', 'more'].forEach(k => $('#n_' + k).classList.toggle('on', VIEW === k));
+}
+function go(v) { VIEW = v; render(); window.scrollTo(0, 0); }
+function render() { if (!ME) return; hdr(); $('#view').innerHTML = ({ home: vHome, cust: vCust, inv: vInv, more: vMore }[VIEW] || vHome)(); }
+
+/* ===== الموقع ===== */
+function startGPS() {
+  if (!navigator.geolocation) { $('#sGps').textContent = '📍 الموقع غير مدعوم'; return; }
+  try {
+    navigator.geolocation.watchPosition(p => { GPS = [p.coords.latitude, p.coords.longitude]; $('#sGps').textContent = '📍 الموقع مفعّل'; $('#sGps').className = 'on'; trackPt(); }, () => { $('#sGps').textContent = '📍 الموقع غير مفعّل – فعّله من الموبايل'; $('#sGps').className = 'off'; }, { enableHighAccuracy: true, maximumAge: 60000, timeout: 20000 });
+  } catch (e) { }
+}
+let _lastTk = 0;
+function trackPt(force, at) {
+  if (!myShift()) return; const now = Date.now(); if (!force && now - _lastTk < 120000) return; const pos = at || GPS; if (!pos) return; _lastTk = now;
+  put('track', { id: uid('TK'), rep: ME.id, ts: now, lat: pos[0], lng: pos[1], date: TODAY() });
+}
+const visitPos = c => GPS || (isDemo() && c ? [c.lat + (Math.random() - .5) * .0005, c.lng + (Math.random() - .5) * .0005] : null);
+
+/* ===== الشاشة الرئيسية ===== */
+function dayStats() {
+  const sh = myShift(); const d = TODAY();
+  const sales = DB.sales.filter(s => s.cashier === ME.id && s.date === d); const o = { n: 0, v: 0, r: 0, cash: 0, credit: 0, pcs: 0 };
+  sales.forEach(s => { if (s.kind === 'R') { o.r += s.total; return; } o.n++; o.v += s.total; o.cash += s.pays.cash || 0; o.credit += s.pays.credit || 0; o.pcs += s.lines.reduce((a, l) => a + l[1], 0); });
+  const coll = (DB.custPays || []).filter(p => p.user === ME.id && p.date === d).reduce((a, p) => a + p.amount, 0);
+  const vis = (DB.visits || []).filter(v => v.rep === ME.id && v.date === d);
+  return Object.assign(o, { coll, vis: vis.length, noSale: vis.filter(v => v.result === 'no').length, hand: sh ? shiftSummary(sh).expected : 0 });
+}
+function vHome() {
+  const sh = myShift(); const o = dayStats();
+  if (!sh) return `<div class="card" style="text-align:center"><h3>صباح الخير يا ${esc(ME.name.split(' ')[0])} 👋</h3><p class="muted">ابدأ خط السير لتسجيل الفواتير والتحصيل والزيارات. يتم تسجيل موقعك أثناء خط السير فقط.</p><button class="ok" style="width:100%;font-size:17px" onclick="startDay()" title="فتح يوم العمل على عهدة السيارة">▶ بدء خط السير</button></div>` + custSummary();
+  return `<div class="kp"><div><small>مبيعات اليوم</small><b>${money(o.v)}</b><small>${o.n} فاتورة – ${num(o.pcs)} قطعة</small></div><div style="border-color:var(--ok)"><small>النقدية معك الآن</small><b>${money(o.hand)}</b><small>تُسلّم لخزينة الجملة</small></div><div style="border-color:var(--acc)"><small>التحصيل اليوم</small><b>${money(o.coll)}</b></div><div style="border-color:#2a7fc1"><small>الزيارات</small><b>${o.vis}</b><small>منها ${o.noSale} بدون بيع</small></div></div>
+  <div class="card"><h3>إجراءات سريعة</h3><div class="btns"><button onclick="go('cust')" title="اختيار عميل لإصدار فاتورة">🧾 فاتورة جديدة</button><button class="acc" onclick="pickCust('pay')" title="تحصيل نقدي من مديونية عميل">💵 تحصيل</button><button class="sec" onclick="pickCust('ret')" title="مرتجع من فاتورة سابقة">↩️ مرتجع</button></div></div>` + custSummary();
+}
+function custSummary() { const cs = myCusts(); const debt = cs.reduce((a, c) => a + custBal(c.id), 0); return `<div class="card"><h3>عملائي (${cs.length})</h3><div class="muted">إجمالي مديونيات عملائي: <b>${money(debt)} ${CUR}</b> – منهم ${cs.filter(c => custBal(c.id) > c.limit * 0.8).length} عميل تجاوز 80% من حد الائتمان.</div></div>`; }
+function startDay() {
+  const reg = myReg(); if (!reg) return toast('لا توجد عهدة سيارة مسجلة لك. راجع مشرف المناديب.', 1);
+  try { openShift({ br: reg.br, reg: reg.id, cashier: ME.id, opening: 0 }); toast('بدأ خط السير. بالتوفيق!'); trackPt(true); render(); } catch (e) { toast(e.message, 1); }
+}
+function needDay() { if (!myShift()) { toast('ابدأ خط السير أولًا من الشاشة الرئيسية.', 1); go('home'); return false; } return true; }
+
+/* ===== العملاء ===== */
+function vCust() {
+  const d = TODAY(); const vis = {}; (DB.visits || []).forEach(v => { if (v.rep === ME.id && v.date === d) vis[v.cust] = v.result; });
+  const cs = myCusts().sort((a, b) => (vis[a.id] ? 1 : 0) - (vis[b.id] ? 1 : 0));
+  return `<input placeholder="بحث باسم العميل أو المنطقة" oninput="$$('.cu').forEach(e=>e.style.display=e.textContent.includes(this.value.trim())?'':'none')" style="margin-bottom:8px">` + cs.map(c => { const b = custBal(c.id); const v = vis[c.id]; return `<div class="cu ${v === 'sale' ? 'done' : v === 'no' ? 'no' : ''}"><div class="t"><b>${esc(c.name)}</b><span class="muted">${esc(TIERS[c.cls])}</span></div><div class="m">الرصيد: <b style="color:${b > c.limit * 0.8 ? 'var(--bad)' : 'inherit'}">${money(b)}</b> من حد ${money(c.limit)}${v ? ' – ' + (v === 'sale' ? '✅ تمت الزيارة بفاتورة' : '⚠️ زيارة بدون بيع') : ''}</div><div class="btns"><button class="sm" onclick="newInv('${c.id}')" title="فاتورة بيع بسعر شريحة العميل">🧾 فاتورة</button><button class="sm acc" onclick="payUI('${c.id}')" title="تحصيل نقدي">💵 تحصيل</button><button class="sm sec" onclick="retUI('${c.id}')" title="مرتجع من فاتورة سابقة">↩️ مرتجع</button><button class="sm sec" onclick="noSale('${c.id}')" title="تسجيل زيارة بدون بيع مع السبب">✖ لم يشترِ</button><button class="sm sec" onclick="stmt('${c.id}')" title="كشف حساب العميل">📄 كشف</button><a href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}" target="_blank" rel="noopener"><button class="sm sec" title="الاتجاهات على الخريطة">🗺️</button></a></div></div>`; }).join('');
+}
+function pickCust(k) { if (!needDay()) return; const cs = myCusts(); modal(k === 'pay' ? 'تحصيل – اختر العميل' : 'مرتجع – اختر العميل', `<select id="pc">${optsR(cs.map(c => [c.id, c.name + ' – ' + money(custBal(c.id))]))}</select><div class="btns" style="margin-top:10px"><button onclick="const c=$('#pc').value;closeM();${k === 'pay' ? 'payUI(c)' : 'retUI(c)'}">متابعة</button></div>`); }
+
+/* ===== فاتورة البيع ===== */
+function newInv(cid) {
+  if (!needDay()) return; CART = { cust: cid, lines: [] }; drawInv();
+}
+function drawInv() {
+  const c = byId('customers', CART.cust); const tot = r2(CART.lines.reduce((a, l) => a + l.qty * l.price, 0)); const pcs = CART.lines.reduce((a, l) => a + l.qty, 0);
+  modal('فاتورة بيع – ' + c.name, `<div class="muted">شريحة السعر: <b>${esc(TIERS[c.cls])}</b> – الرصيد الحالي ${money(custBal(c.id))} من حد ${money(c.limit)}</div>
+  <div style="display:flex;gap:6px;margin:8px 0"><input id="ms" placeholder="ابحث عن موديل (اسم أو كود)" oninput="modelHits()"><button class="sec" onclick="scanCode()" title="إدخال باركود القطعة">▦</button></div><div id="mh"></div>
+  <div class="lines">${CART.lines.map((l, i) => { const it = byId('items', l.item); return `<div class="ln"><span>${esc(it.base)} <small class="muted">${esc(it.color)} – ${esc(it.size)}</small></span><span>${num(l.qty)} × ${money(l.price)} <button class="sec sm" onclick="CART.lines.splice(${i},1);drawInv()">🗑</button></span></div>`; }).join('') || '<div class="muted" style="padding:10px 0">لم تُضف قطع بعد.</div>'}</div>
+  <div class="tot">الإجمالي <b>${money(tot)}</b> ${CUR} – ${num(pcs)} قطعة</div>
+  ${CART.lines.length ? `<label class="muted">المدفوع نقدًا الآن (الباقي آجل على حساب العميل)</label><div style="display:flex;gap:6px"><input id="cashP" type="number" min="0" step="1" value="0" onfocus="this.select()"><button class="sec" onclick="$('#cashP').value=${tot}" title="العميل دفع كامل الفاتورة">كامل</button></div>
+  <div class="btns" style="margin-top:10px"><button class="ok" onclick="saveInv()" style="font-size:16px">حفظ الفاتورة</button><button class="sec" onclick="closeM()">إلغاء</button></div>` : ''}`);
+  modelHits();
+}
+function modelHits() {
+  const q = ($('#ms') || {}).value || ''; const ms = (DB.models || []).filter(m => !q.trim() || m.name.includes(q.trim()) || m.id.includes(q.trim().toUpperCase())).slice(0, q.trim() ? 12 : 6);
+  const c = byId('customers', CART.cust);
+  $('#mh').innerHTML = ms.map(m => { const it = modelItems(m.id)[0]; const av = modelItems(m.id).reduce((a, i) => a + Math.max(0, stockAt('BWS', i.id)), 0); return `<div class="cu" style="padding:8px;cursor:pointer" onclick="gridUI('${m.id}')"><div class="t"><b>${esc(m.name)}</b><b>${money(priceOf(it, 'BW', c))}</b></div><div class="m" style="margin:2px 0 0">${esc(m.colors.join(' / '))} – متاح بالمخزن ${num(av)}</div></div>`; }).join('');
+}
+function gridUI(mid) {
+  const m = byId('models', mid); const its = modelItems(mid).filter(i => i.active); const sizes = [...new Set(its.map(i => i.size))], colors = [...new Set(its.map(i => i.color))];
+  const box = $('#mh'); const c = byId('customers', CART.cust);
+  box.innerHTML = `<div class="card" style="border:2px solid var(--pri)"><h3>${esc(m.name)} – ${money(priceOf(its[0], 'BW', c))} ${CUR}</h3><div style="overflow:auto"><table class="t grid"><tr><th>اللون</th>${sizes.map(z => `<th>${esc(z)}</th>`).join('')}<th></th></tr>${colors.map(cl => `<tr><td><b>${esc(cl)}</b></td>${sizes.map(z => { const it = its.find(i => i.color === cl && i.size === z); if (!it) return '<td></td>'; const q = stockAt('BWS', it.id); return `<td><input type="number" min="0" inputmode="numeric" class="gq" data-id="${esc(it.id)}" placeholder="0"><small style="display:block;font-size:10px;color:${q > 0 ? 'var(--mut)' : 'var(--bad)'}">${num(q)}</small></td>`; }).join('')}<td><button class="sec sm" title="سيري: قطعة من كل مقاس" onclick="$$('.gq').forEach(e=>{if(byId('items',e.dataset.id).color==='${esc(cl)}')e.value=(+e.value||0)+1})">سيري</button></td></tr>`).join('')}</table></div>
+  <div class="btns" style="margin-top:8px"><button onclick="addGrid()">إضافة للفاتورة</button><button class="sec" onclick="modelHits()">رجوع</button></div></div>`;
+}
+function addGrid() {
+  const c = byId('customers', CART.cust); let n = 0;
+  $$('.gq').forEach(e => { const q = Math.floor(+e.value || 0); if (q <= 0) return; const it = byId('items', e.dataset.id); const ex = CART.lines.find(l => l.item === it.id); if (ex) ex.qty += q; else CART.lines.push({ item: it.id, qty: q, price: priceOf(it, 'BW', c) }); n += q; });
+  if (!n) return toast('اكتب الكمية في خانة المقاس واللون.', 1); toast('تمت إضافة ' + n + ' قطعة'); drawInv();
+}
+function scanCode() { const v = prompt('اكتب أو الصق باركود القطعة'); if (!v) return; const r = parseCode(v); if (!r) return toast('الباركود غير معرف.', 1); const c = byId('customers', CART.cust); const ex = CART.lines.find(l => l.item === r.it.id); if (ex) ex.qty++; else CART.lines.push({ item: r.it.id, qty: 1, price: priceOf(r.it, 'BW', c) }); drawInv(); }
+function saveInv() {
+  const c = byId('customers', CART.cust); const tot = r2(CART.lines.reduce((a, l) => a + l.qty * l.price, 0)); const cash = r2(+$('#cashP').value || 0);
+  if (cash < 0 || cash > tot) return toast('المبلغ النقدي غير صحيح.', 1);
+  const pays = {}; if (cash) pays.cash = cash; if (tot - cash > 0) pays.credit = r2(tot - cash);
+  const pos = visitPos(c);
+  try {
+    const s = saveSale({ shift: myShift().id, lines: CART.lines.map(l => ({ item: l.item, qty: l.qty, price: l.price, disc: 0 })), pays, cust: c.id, src: 'rep', gps: pos });
+    put('visits', { id: uid('V'), rep: ME.id, cust: c.id, ts: Date.now(), date: TODAY(), result: 'sale', ref: s.id, gps: pos }); trackPt(true, pos);
+    DEEB.notify('🚚 فاتورة مندوب ' + s.no + '\n' + ME.name + '\nالعميل: ' + c.name + '\nالإجمالي: ' + money(s.total) + ' – نقدي ' + money(s.pays.cash || 0) + ' – آجل ' + money(s.pays.credit || 0));
+    CART = null; afterDoc(s);
+  } catch (e) { toast(e.message, 1); }
+}
+function afterDoc(s) {
+  const c = byId('customers', s.cust);
+  modal('تم الحفظ ✅ ' + s.no, `<div class="tot">${s.kind === 'R' ? 'مرتجع' : 'فاتورة'} <b>${money(s.total)}</b> ${CUR}</div><div class="muted">رصيد العميل الآن: <b>${money(custBal(c.id))}</b></div><div class="btns" style="margin-top:10px"><a href="${waLink(c.phone, waInvoiceText(s))}" target="_blank" rel="noopener" style="flex:1"><button class="wa" style="width:100%">إرسال للعميل واتساب</button></a><button onclick="printInvoice(byId('sales','${s.id}'))" title="طباعة الفاتورة A5 أو على الطابعة المحمولة">🖨 طباعة</button><button class="sec" onclick="closeM();render()">تم</button></div>`);
+  render();
+}
+
+/* ===== التحصيل ===== */
+function payUI(cid) {
+  if (!needDay()) return; const c = byId('customers', cid); const b = custBal(cid);
+  modal('تحصيل نقدي – ' + c.name, `<div class="muted">الرصيد المستحق: <b>${money(b)} ${CUR}</b></div><label class="muted" style="display:block;margin-top:8px">المبلغ المحصّل</label><input id="pa" type="number" min="0" inputmode="decimal"><label class="muted" style="display:block;margin-top:8px">ملاحظة</label><input id="pn" placeholder="مثال: دفعة من الحساب"><div class="btns" style="margin-top:10px"><button class="ok" onclick="savePay('${cid}')">حفظ التحصيل</button><button class="sec" onclick="closeM()">إلغاء</button></div>`);
+  setTimeout(() => { const e = $('#pa'); if (e) e.focus(); }, 60);
+}
+function savePay(cid) {
+  const a = r2(+$('#pa').value || 0); const c = byId('customers', cid); if (!(a > 0)) return toast('اكتب مبلغًا أكبر من صفر.', 1); if (a > custBal(cid) + 0.009) return toast('المبلغ أكبر من رصيد العميل.', 1);
+  const p = { id: uid('CPY'), no: nextNo('custPays', 'تحص-', 4), date: TODAY(), ts: Date.now(), cust: cid, amount: a, acct: 'DRAWER', shift: myShift().id, br: 'BW', user: ME.id, note: ($('#pn').value.trim() || 'تحصيل نقدي') + ' – بمعرفة المندوب', gps: visitPos(c) };
+  put('custPays', p); trackPt(true, p.gps); DEEB.notify('💵 تحصيل مندوب ' + p.no + '\n' + ME.name + ' – ' + c.name + '\nالمبلغ: ' + money(a) + ' – الرصيد بعد التحصيل: ' + money(custBal(cid)));
+  modal('تم التحصيل ✅ ' + p.no, `<div class="tot">المبلغ <b>${money(a)}</b> ${CUR}</div><div class="muted">رصيد العميل بعد التحصيل: <b>${money(custBal(cid))}</b></div><div class="btns" style="margin-top:10px"><a style="flex:1" target="_blank" rel="noopener" href="${waLink(c.phone, 'إيصال تحصيل ' + p.no + ' – ' + S().company.name + '\nاستلمنا منكم: ' + money(a) + ' ' + CUR + '\nرصيد حسابكم بعد التحصيل: ' + money(custBal(cid)) + ' ' + CUR + '\nالمندوب: ' + ME.name + '\n—\n' + DEV.line)}"><button class="wa" style="width:100%">إرسال الإيصال واتساب</button></a><button class="sec" onclick="closeM();render()">تم</button></div>`);
+}
+
+/* ===== المرتجع: من فاتورة سابقة للعميل، جزئي، ويدخل مخزن مرتجعات الجملة ===== */
+function retUI(cid) {
+  if (!needDay()) return; const c = byId('customers', cid); const days = (S().returns || {}).wholesaleDays || 30;
+  const list = DB.sales.filter(s => s.cust === cid && s.kind === 'S' && dayDiff(TODAY(), s.date) <= days).sort((a, b) => b.ts - a.ts).slice(0, 15);
+  if (!list.length) return toast('لا توجد فواتير لهذا العميل خلال آخر ' + days + ' يومًا.', 1);
+  modal('مرتجع – ' + c.name, `<label class="muted">اختر الفاتورة الأصلية</label><select id="rs" onchange="retLines()">${optsR(list.map(s => [s.id, s.no + ' – ' + s.date + ' – ' + money(s.total)]))}</select><div id="rl" style="margin-top:8px"></div>`);
+  retLines();
+}
+function retLines() {
+  const s = byId('sales', $('#rs').value);
+  $('#rl').innerHTML = `<table class="t"><tr><th>القطعة</th><th>المباع</th><th>مرتجع سابقًا</th><th>المرتجع الآن</th></tr>${s.lines.map((l, i) => { const it = byId('items', l[0]); const done = returnedQty(s.id, l[0]); return `<tr><td>${esc(it.base)}<br><small class="muted">${esc(it.color)} – ${esc(it.size)}</small></td><td>${num(l[1])}</td><td>${num(done)}</td><td><input type="number" min="0" max="${l[1] - done}" class="rq" data-i="${i}" value="0" style="width:64px"></td></tr>`; }).join('')}</table>
+  <label class="muted" style="display:block;margin-top:8px">سبب المرتجع</label><select id="rw">${optsR(['عيب صناعة', 'مقاس غير مطلوب', 'لون غير مطلوب', 'تلف أثناء النقل', 'أخرى'].map(x => [x, x]))}</select>
+  <label class="muted" style="display:block;margin-top:8px">رد القيمة</label><select id="rp">${optsR([['credit', 'تخفيض حساب العميل'], ['cash', 'رد نقدي من عهدتي']])}</select>
+  <div class="btns" style="margin-top:10px"><button class="bad" onclick="saveRet('${s.id}')">متابعة للاعتماد</button></div>`;
+}
+function saveRet(sid) {
+  const s = byId('sales', sid); const lines = [];
+  for (const e of $$('.rq')) { const q = Math.floor(+e.value || 0); if (q <= 0) continue; const l = s.lines[+e.dataset.i]; if (q > l[1] - returnedQty(s.id, l[0])) return toast('الكمية أكبر من المتاح للإرجاع.', 1); lines.push({ item: l[0], qty: q, price: l[2], disc: r2(l[3] / l[1] * q) }); }
+  if (!lines.length) return toast('حدد كمية المرتجع.', 1);
+  const tot = r2(lines.reduce((a, l) => a + l.qty * l.price - l.disc, 0)); const pk = $('#rp').value; const why = $('#rw').value;
+  if (pk === 'cash' && tot > shiftSummary(myShift()).expected) return toast('النقدية في عهدتك لا تكفي للرد النقدي.', 1);
+  DEEB.managerApprove('اعتماد مرتجع مندوب', 'مرتجع بقيمة ' + money(tot) + ' ' + CUR + ' من الفاتورة ' + s.no + '<br>يلزم الرقم السري لمشرف المناديب أو المدير.', (m) => {
+    try { const r = saveSale({ kind: 'R', shift: myShift().id, ref: s.id, lines, pays: { [pk]: tot }, cust: s.cust, src: 'rep', approvedBy: m.id, reason: why, gps: GPS }); DEEB.notify('↩️ مرتجع مندوب ' + r.no + ' – ' + ME.name + '\n' + nameOf('customers', s.cust) + ' – ' + money(tot) + ' – ' + why); afterDoc(r); toast('تم المرتجع – القطع دخلت مخزن مرتجعات الجملة'); } catch (e) { toast(e.message, 1); }
+  });
+}
+
+/* ===== زيارة بدون بيع وكشف الحساب ===== */
+function noSale(cid) {
+  if (!needDay()) return;
+  modal('زيارة بدون بيع – ' + nameOf('customers', cid), `<select id="nr">${optsR(['المحل مغلق', 'صاحب المحل غير موجود', 'لديه بضاعة كافية', 'السعر غير مناسب', 'طلب الزيارة لاحقًا', 'أخرى'].map(x => [x, x]))}</select><input id="nn" placeholder="ملاحظة (اختياري)" style="margin-top:8px"><div class="btns" style="margin-top:10px"><button onclick="saveNoSale('${cid}')">حفظ الزيارة</button></div>`);
+}
+function saveNoSale(cid) { const c = byId('customers', cid); const pos = visitPos(c); put('visits', { id: uid('V'), rep: ME.id, cust: cid, ts: Date.now(), date: TODAY(), result: 'no', reason: $('#nr').value + ($('#nn').value.trim() ? ' – ' + $('#nn').value.trim() : ''), gps: pos }); trackPt(true, pos); closeM(); toast('تم تسجيل الزيارة.'); render(); }
+function stmt(cid) {
+  const c = byId('customers', cid); const tx = custTx(cid).slice(-25);
+  modal('كشف حساب – ' + c.name, `<table class="t"><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr>${tx.map(x => `<tr><td>${esc(x.date)}</td><td>${esc(x.desc)}</td><td>${x.debit ? money(x.debit) : ''}</td><td>${x.credit ? money(x.credit) : ''}</td><td><b>${money(x.bal)}</b></td></tr>`).join('')}</table><div class="btns" style="margin-top:10px"><a style="flex:1" target="_blank" rel="noopener" href="${waLink(c.phone, 'كشف حساب – ' + S().company.name + '\nالعميل: ' + c.name + '\n' + tx.slice(-8).map(x => x.date + ' ' + x.desc + ' ' + (x.debit ? '+' + money(x.debit) : '-' + money(x.credit))).join('\n') + '\nالرصيد المستحق: ' + money(custBal(cid)) + ' ' + CUR + '\n—\n' + DEV.line)}"><button class="wa" style="width:100%">إرسال الكشف واتساب</button></a></div>`);
+}
+
+/* ===== فواتيري والمزيد ===== */
+function vInv() {
+  const d = TODAY(); const list = DB.sales.filter(s => s.cashier === ME.id && s.date === d).sort((a, b) => b.ts - a.ts); const pays = (DB.custPays || []).filter(p => p.user === ME.id && p.date === d);
+  return `<div class="card"><h3>فواتير اليوم (${list.length})</h3>${list.map(s => `<div class="cu"><div class="t"><b>${s.kind === 'R' ? '↩️' : '🧾'} ${esc(s.no)}</b><b class="${s.kind === 'R' ? '' : ''}">${s.kind === 'R' ? '-' : ''}${money(s.total)}</b></div><div class="m">${esc(nameOf('customers', s.cust))} – ${tm(s.ts)} – نقدي ${money(s.pays.cash || 0)} – آجل ${money(s.pays.credit || 0)}</div><div class="btns"><button class="sm sec" onclick="printInvoice(byId('sales','${s.id}'))">🖨 طباعة</button><a target="_blank" rel="noopener" href="${waLink((byId('customers', s.cust) || {}).phone, waInvoiceText(s))}"><button class="sm wa">واتساب</button></a></div></div>`).join('') || '<div class="muted">لا توجد فواتير اليوم بعد.</div>'}</div>
+  <div class="card"><h3>التحصيلات اليوم (${pays.length})</h3>${pays.map(p => `<div class="ln" style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #e5d6dd"><span>${esc(p.no)} – ${esc(nameOf('customers', p.cust))}</span><b>${money(p.amount)}</b></div>`).join('') || '<div class="muted">لا توجد تحصيلات اليوم.</div>'}</div>`;
+}
+function vMore() {
+  const sh = myShift(); const o = dayStats();
+  return `<div class="card"><h3>⛽ مصروف من العهدة</h3><select id="xc">${optsR(['وقود', 'كارتة / انتظار', 'إصلاح بسيط للسيارة', 'نقل وتحميل', 'أخرى'].map(x => [x, x]))}</select><input id="xa" type="number" min="0" placeholder="المبلغ" style="margin-top:8px"><input id="xn" placeholder="البيان" style="margin-top:8px"><div class="btns" style="margin-top:8px"><button onclick="saveExp()" ${sh ? '' : 'disabled'}>حفظ المصروف</button></div></div>
+  <div class="card"><h3>🔒 إقفال خط السير</h3><p class="muted">النقدية المتوقعة معك: <b>${money(o.hand)} ${CUR}</b> (مبيعات نقدية ${money(o.cash)} + تحصيل ${money(o.coll)} − مصروفات ورد نقدي). بعد الإقفال تُسلّم النقدية لأمين خزينة الجملة ويستلمها من لوحة الإدارة.</p><input id="cc" type="number" min="0" placeholder="النقدية الفعلية معك" ${sh ? '' : 'disabled'}><div class="btns" style="margin-top:8px"><button class="bad" onclick="endDay()" ${sh ? '' : 'disabled'}>إقفال خط السير</button></div></div>
+  <div class="card"><h3>ℹ️ عن التطبيق</h3><div class="muted">ALTAWHEED ERP – تطبيق مندوب الجملة. الأسعار تلقائيًا بسعر شريحة العميل، والبيع الآجل يتوقف عند تجاوز حد الائتمان، والمرتجع مربوط بالفاتورة الأصلية ويدخل مخزن المرتجعات.</div><div class="devfoot">${devHTMLf(1)}</div></div>`;
+}
+function saveExp() { const a = r2(+$('#xa').value || 0); if (!(a > 0)) return toast('اكتب المبلغ.', 1); if (a > shiftSummary(myShift()).expected) return toast('المبلغ أكبر من النقدية في عهدتك.', 1); const e = { id: uid('E'), no: nextNo('expenses', 'مص-', 4), date: TODAY(), ts: Date.now(), user: ME.id, br: 'BW', cat: $('#xc').value, amount: a, acct: 'DRAWER', shift: myShift().id, note: ($('#xn').value.trim() || $('#xc').value) + ' – عهدة المندوب ' + ME.name }; put('expenses', e); toast('تم تسجيل المصروف ' + e.no); DEEB.notify('⛽ مصروف مندوب ' + e.no + ' – ' + ME.name + '\n' + e.cat + ': ' + money(a)); render(); }
+function endDay() {
+  const sh = myShift(); const cnt = $('#cc').value === '' ? null : r2(+$('#cc').value); if (cnt == null) return toast('اكتب النقدية الفعلية معك.', 1);
+  if (!confirm('إقفال خط السير اليوم؟ لن تتمكن من تسجيل فواتير بعد الإقفال.')) return;
+  try { const d = closeShift(sh.id, cnt, null, 'إقفال خط سير المندوب'); DEEB.notify('🔒 إقفال خط سير ' + ME.name + '\nالمتوقع: ' + money(d.expected) + ' – الفعلي: ' + money(d.counted) + ' – الفرق: ' + money(d.diff)); toast('تم الإقفال. سلّم النقدية لأمين خزينة الجملة.'); go('home'); } catch (e) { toast(e.message, 1); }
+}
+
+/* ===== التشغيل ===== */
+initStore().then(() => {
+  DEEB.init({
+    app: 'ALTAWHEED_REP', title: 'ALTAWHEED ERP – تطبيق المندوب',
+    company: () => S().company.name + ' – تطبيق المندوب',
+    users: () => DB.users.map(u => ({ id: u.id, name: u.name, role: u.role, roleName: u.title || ROLES[u.role] })),
+    isManager: u => ['gm', 'manager', 'supervisor'].includes(u.role) && (!u.br || u.br === 'BW'),
+    getUserPin: id => (byId('users', id) || {}).pin || null,
+    setUserPin: (id, rec) => { const d = Object.assign({}, byId('users', id)); if (rec) d.pin = rec; else delete d.pin; put('users', d); },
+    currentUserId: () => ME ? ME.id : null, logout: logoutRep,
+    cfgGet: () => S().deeb || {}, cfgSet: o => put('settings', Object.assign({}, S(), { deeb: o })),
+    snapshot: () => DB, toast, modalOpen: () => $('#modal').classList.contains('show'), barVisible: () => false, keys: () => [], onKey: () => false
+  });
+  onData((cols, remote) => { if (!ME) return; if (cols.includes('_net')) return hdr(); if (remote && !$('#modal').classList.contains('show')) render(); });
+  const sv = sessionStorage.getItem('taw_rep'); const q = new URLSearchParams(location.search);
+  if (sv && byId('users', sv)) loginRep(sv);
+  else if (q.get('demo')) { const u = DB.users.find(x => x.role === 'rep'); loginRep(u.id); }
+  else loginView();
+}).catch(e => { document.body.innerHTML = '<h2 style="padding:30px">تعذر تشغيل التطبيق: ' + esc(e.message) + '</h2>'; });
+</script>
+</body>
+</html>
