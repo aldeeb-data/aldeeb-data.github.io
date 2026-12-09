@@ -360,7 +360,7 @@ initStore().then(() => {
   const sv = JSON.parse(sessionStorage.getItem('ZAD_POS') || 'null');
   const q = new URLSearchParams(location.search);
   if (sv && openShiftOf(sv.reg)) { P = Object.assign(P, sv); enter(); }
-  else if (q.get('demo')) { const sh = DB.shifts.find(s => s.status === 'open' && s.br === (q.get('br') || 'B1')); if (sh) { P = { br: sh.br, cashier: sh.cashier, reg: sh.reg }; enter(); } else loginStep('br'); }
+  else if (q.get('demo')) { const sh = DB.shifts.find(s => s.status === 'open' && s.br === (q.get('br') || 'B1')); if (sh) { P = { br: sh.br, cashier: sh.cashier, reg: sh.reg }; enter(); } else { const b = q.get('br') || 'B1'; const u = DB.users.find(x => x.br === b && x.role === 'cashier' && !DB.shifts.some(s => s.cashier === x.id && s.status === 'open')); const rg = DB.registers.find(r => r.br === b && !openShiftOf(r.id)); if (u && rg) { try { openShift({ br: b, reg: rg.id, cashier: u.id, opening: 500 }); P = { br: b, cashier: u.id, reg: rg.id }; enter(); } catch (e) { loginStep('br'); } } else loginStep('br'); } }
   else loginStep('br');
 }).catch(e => { document.body.innerHTML = '<h2 style="padding:30px">تعذر تشغيل شاشة الكاشير: ' + esc(e.message) + '</h2>'; });
 document.addEventListener('click', e => { if (!isM() && $('#login').hidden && !e.target.closest('input,select,button,a,.tile,tr')) focusCode(); });
