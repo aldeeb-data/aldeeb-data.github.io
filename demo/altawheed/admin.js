@@ -757,6 +757,17 @@ function admTop() {
 }
 function admHeld() { const l = DB.held.filter(h => inBr(h.br)).sort((a, b) => b.ts - a.ts); modal('الفواتير المعلّقة على الكاشير (Alt+4)', l.length ? tableHTML([{ t: 'الوقت', k: 't' }, { t: 'الفرع', k: 'b' }, { t: 'الكاشير', k: 'c' }, { t: 'الأصناف', k: 'n', n: 1 }, { t: 'الإجمالي', k: 'v', m: 1 }], l.map(h => ({ t: dtm(h.ts), b: nameOf('branches', h.br), c: nameOf('users', h.cashier), n: h.n, v: h.total }))) : '<div class="muted">لا توجد فواتير معلّقة.</div>', true); }
 function admSearch() { if (!can('items')) return toast('لا تملك صلاحية شاشة الأصناف.', 1); go('items'); setTimeout(() => { const i = $('#page .tbar input'); if (i) i.focus(); }, 80); }
+/* الماسح في لوحة الإدارة: مسح أي قطعة يفتح مصفوفة رصيدها بالمقاسات والألوان في كل المخازن، ومسح فاتورة يفتحها */
+DEEB_SCAN.init({
+  accept: el => el && (el.id === 'f_bcs' || (el.dataset && el.dataset.scan === 'raw')),
+  onScan: (code, cands, raw) => {
+    if (!USER) return false;
+    const s = cands.map(c => DB.sales.find(x => x.no === c.toUpperCase())).find(Boolean); if (s && can('sales')) { saleView(s.id); return true; }
+    let r = null; for (const c of cands) { r = parseCode(c); if (r) break; }
+    if (!r) { toast('الكود غير معرّف في الأصناف: ' + raw, 1); return false; }
+    if (r.it.model && byId('models', r.it.model)) modelMatrix(r.it.model); toast(r.it.name + ' – القطاعي ' + money(r.it.price) + ' – المحلات ' + money(r.it.sp) + ' – التجار ' + money(r.it.tp) + ' – الجملة ' + money(r.it.wp)); return true;
+  }
+});
 DEEB.init({
   app: 'ALTAWHEED', title: 'ALTAWHEED ERP – لوحة الإدارة',
   company: () => S().company.name + ' – لوحة الإدارة',

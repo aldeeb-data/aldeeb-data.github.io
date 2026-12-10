@@ -52,9 +52,11 @@ table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th{background
 </nav>
 <div id="modal"><div class="box" id="mbox"></div></div>
 <script>window.DEEB_DEMO={slug:'altawheed',title:'نظام تجارة الملابس (قطاعي وجملة وتوزيع) ALTAWHEED ERP',short:'تطبيق مندوب الجملة – البيانات محفوظة على جهازك فقط',reset:function(){return typeof resetDemo==='function'?resetDemo():null},clearKeys:['taw_rep','DEEB_DEMO_TAW_v1','DEEB_DEMO_TAW_v1_seed','DEEB_DEMO_TAW_v1_ops','DEEB_DEMO_TAW_v1_rev','DEEB_DEMO_TAW_v1_queue']};</script>
+<script src="qrcode.js"></script>
 <script src="seed.js"></script>
 <script src="core.js"></script>
 <script src="deeb_std.js"></script>
+<script src="deeb_scan.js"></script>
 <script src="demo.js"></script>
 <script>
 /* ALTAWHEED ERP SYSTEM – تطبيق مندوب الجملة (موبايل): فواتير بيع ومرتجع وتحصيل وزيارات، بسعر شريحة العميل، مع موقع المندوب
@@ -137,7 +139,7 @@ function newInv(cid) {
 function drawInv() {
   const c = byId('customers', CART.cust); const tot = r2(CART.lines.reduce((a, l) => a + l.qty * l.price, 0)); const pcs = CART.lines.reduce((a, l) => a + l.qty, 0);
   modal('فاتورة بيع – ' + c.name, `<div class="muted">شريحة السعر: <b>${esc(TIERS[c.cls])}</b> – الرصيد الحالي ${money(custBal(c.id))} من حد ${money(c.limit)}</div>
-  <div style="display:flex;gap:6px;margin:8px 0"><input id="ms" placeholder="ابحث عن موديل (اسم أو كود)" oninput="modelHits()"><button class="sec" onclick="scanCode()" title="إدخال باركود القطعة">▦</button></div><div id="mh"></div>
+  <div style="display:flex;gap:6px;margin:8px 0"><input id="ms" placeholder="ابحث عن موديل (اسم أو كود)" oninput="modelHits()"><button class="sec" onclick="scanCode()" title="المسح بكاميرا الموبايل – أو امسح بالإسكانر البلوتوث مباشرة">📷</button></div><div id="mh"></div>
   <div class="lines">${CART.lines.map((l, i) => { const it = byId('items', l.item); return `<div class="ln"><span>${esc(it.base)} <small class="muted">${esc(it.color)} – ${esc(it.size)}</small></span><span>${num(l.qty)} × ${money(l.price)} <button class="sec sm" onclick="CART.lines.splice(${i},1);drawInv()">🗑</button></span></div>`; }).join('') || '<div class="muted" style="padding:10px 0">لم تُضف قطع بعد.</div>'}</div>
   <div class="tot">الإجمالي <b>${money(tot)}</b> ${CUR} – ${num(pcs)} قطعة</div>
   ${CART.lines.length ? `<label class="muted">المدفوع نقدًا الآن (الباقي آجل على حساب العميل)</label><div style="display:flex;gap:6px"><input id="cashP" type="number" min="0" step="1" value="0" onfocus="this.select()"><button class="sec" onclick="$('#cashP').value=${tot}" title="العميل دفع كامل الفاتورة">كامل</button></div>
@@ -160,7 +162,14 @@ function addGrid() {
   $$('.gq').forEach(e => { const q = Math.floor(+e.value || 0); if (q <= 0) return; const it = byId('items', e.dataset.id); const ex = CART.lines.find(l => l.item === it.id); if (ex) ex.qty += q; else CART.lines.push({ item: it.id, qty: q, price: priceOf(it, 'BW', c) }); n += q; });
   if (!n) return toast('اكتب الكمية في خانة المقاس واللون.', 1); toast('تمت إضافة ' + n + ' قطعة'); drawInv();
 }
-function scanCode() { const v = prompt('اكتب أو الصق باركود القطعة'); if (!v) return; const r = parseCode(v); if (!r) return toast('الباركود غير معرف.', 1); const c = byId('customers', CART.cust); const ex = CART.lines.find(l => l.item === r.it.id); if (ex) ex.qty++; else CART.lines.push({ item: r.it.id, qty: 1, price: priceOf(r.it, 'BW', c) }); drawInv(); }
+function scanCode() { DEEB_SCAN.camera(); }
+function repScan(code, cands, raw) {
+  if (!ME) return false;
+  if (CART && $('#mh')) { let r = null; for (const c of cands) { r = parseCode(c); if (r) break; } if (!r) { toast('الكود غير معرّف في الأصناف: ' + raw, 1); return false; } const c = byId('customers', CART.cust); const ex = CART.lines.find(l => l.item === r.it.id); if (ex) ex.qty++; else CART.lines.push({ item: r.it.id, qty: 1, price: priceOf(r.it, 'BW', c) }); drawInv(); toast('تمت إضافة: ' + r.it.name); return true; }
+  if ($('#rs')) { const s = cands.map(c => DB.sales.find(x => x.no === c.toUpperCase())).find(Boolean); if (s && [...$('#rs').options].some(o => o.value === s.id)) { $('#rs').value = s.id; retLines(); return true; } toast('الفاتورة دي مش من فواتير العميل ده.', 1); return false; }
+  toast('افتح فاتورة لعميل أولًا ثم امسح القطع.', 1); return false;
+}
+function scanCodeOld(v) { if (!v) return; const r = parseCode(v); if (!r) return toast('الباركود غير معرف.', 1); const c = byId('customers', CART.cust); const ex = CART.lines.find(l => l.item === r.it.id); if (ex) ex.qty++; else CART.lines.push({ item: r.it.id, qty: 1, price: priceOf(r.it, 'BW', c) }); drawInv(); }
 function saveInv() {
   const c = byId('customers', CART.cust); const tot = r2(CART.lines.reduce((a, l) => a + l.qty * l.price, 0)); const cash = r2(+$('#cashP').value || 0);
   if (cash < 0 || cash > tot) return toast('المبلغ النقدي غير صحيح.', 1);
@@ -261,6 +270,7 @@ initStore().then(() => {
     cfgGet: () => S().deeb || {}, cfgSet: o => put('settings', Object.assign({}, S(), { deeb: o })),
     snapshot: () => DB, toast, modalOpen: () => $('#modal').classList.contains('show'), barVisible: () => false, keys: () => [], onKey: () => false
   });
+  DEEB_SCAN.init({ onScan: repScan });
   onData((cols, remote) => { if (!ME) return; if (cols.includes('_net')) return hdr(); if (remote && !$('#modal').classList.contains('show')) render(); });
   const sv = sessionStorage.getItem('taw_rep'); const q = new URLSearchParams(location.search);
   if (sv && byId('users', sv)) loginRep(sv);
