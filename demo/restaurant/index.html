@@ -552,7 +552,7 @@ function itemModal(id){const src=id?db.items.find(x=>x.id===id):null;const it=sr
  const w=modal(`<h3>${id?'تعديل صنف':'صنف جديد'}</h3><div class="row"><div><label class="f">اسم الصنف</label><input id="inm" value="${esc(it.name)}" autofocus></div><div><label class="f">القسم</label><select id="ict">${db.cats.map(c=>`<option value="${c.id}" ${it.catId===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div style="flex:0 0 auto"><label style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input type="checkbox" id="iac" style="width:auto" ${it.active!==false?'checked':''}> متاح للبيع</label></div></div>
  <h3 style="margin-top:12px;font-size:15px">الأحجام والأسعار ووصفة كل حجم</h3><div id="vl"></div><button class="btn sm g" id="vadd">+ حجم / وزن</button>
  <div class="mfoot"><button class="btn" id="isv">حفظ الصنف</button>${id?'<button class="btn bad" id="idl">حذف الصنف</button>':''}<button class="btn g" onclick="closeModal(this)">إلغاء</button></div>`,'wide');
- const draw=()=>{w.querySelector('#vl').innerHTML=it.variants.map((v,i)=>`<div class="card" style="background:#fcfaf6;margin-bottom:8px"><div class="row"><div><label class="f">الحجم</label><input data-v="${i}" data-f="name" value="${esc(v.name)}"></div><div><label class="f">سعر البيع</label><input type="number" data-v="${i}" data-f="price" value="${v.price}"></div><div style="flex:0 0 auto"><label class="f">تكلفة الوصفة</label><b class="num" id="vc${i}"></b></div>${it.variants.length>1?`<button class="btn sm bad" data-rv="${i}" style="flex:0 0 auto">حذف الحجم</button>`:''}</div>
+ const draw=()=>{w.querySelector('#vl').innerHTML=it.variants.map((v,i)=>`<div class="card" style="background:#fcfaf6;margin-bottom:8px"><div class="row"><div><label class="f">الحجم</label><input data-v="${i}" data-f="name" value="${esc(v.name)}"></div><div><label class="f">سعر البيع</label><input type="number" data-v="${i}" data-f="price" value="${v.price}"></div><div><label class="f">الباركود / الكود (اختياري)</label><input data-v="${i}" data-f="bc" data-scan="raw" value="${esc(v.bc||'')}" placeholder="امسحه بالإسكانر" title="للمنتجات الجاهزة (مياه – كانز – عصائر معبأة): امسح الباركود هنا، وبعدها يكفي مسحه في شاشة البيع"></div><div style="flex:0 0 auto"><label class="f">تكلفة الوصفة</label><b class="num" id="vc${i}"></b></div>${it.variants.length>1?`<button class="btn sm bad" data-rv="${i}" style="flex:0 0 auto">حذف الحجم</button>`:''}</div>
   <table class="tb" style="margin-top:6px"><tr><th>الخامة</th><th>الكمية لكل وحدة بيع</th><th></th></tr>${rec[v.id].map((r,j)=>`<tr><td><select data-r="${v.id}" data-j="${j}" data-f="matId">${db.materials.map(m=>`<option value="${m.id}" ${r.matId===m.id?'selected':''}>${esc(m.name)} (${esc(m.unit)})</option>`).join('')}</select></td><td><input type="number" step="0.001" data-r="${v.id}" data-j="${j}" data-f="qty" value="${r.qty}"></td><td><button class="btn sm bad" data-rr="${v.id}" data-j="${j}">×</button></td></tr>`).join('')}</table>
   ${db.materials.length?`<button class="btn sm g" data-ra="${v.id}" style="margin-top:4px">+ خامة للوصفة</button>`:'<p class="mut">أضف الخامات من «المخزن» لتسجيل الوصفة.</p>'}</div>`).join('');
   w.querySelectorAll('[data-v]').forEach(el=>el.oninput=()=>{const v=it.variants[el.dataset.v];v[el.dataset.f]=el.dataset.f==='price'?(+el.value||0):el.value;costs()});
@@ -671,7 +671,7 @@ function loadDemo(){const C=(name,icon)=>{const c={id:uid(),name,icon};db.cats.p
  const M=(name,unit,cost,stock,min)=>{const m={id:uid(),name,unit,cost,stock,min};db.materials.push(m);return m.id};
  const mm={kofta:M('لحم كفتة متبل','كجم',250,25,5),tarb:M('طرب','كجم',270,10,3),reesh:M('ريش ضاني','كجم',400,12,3),chick:M('فراخ كاملة','قطعة',115,30,8),breast:M('صدور فراخ','كجم',150,15,4),liver:M('كبدة','كجم',220,10,3),sausage:M('سجق','كجم',180,8,2),shawM:M('شاورما لحم','كجم',290,10,3),shawC:M('شاورما فراخ','كجم',160,15,4),rice:M('أرز','كجم',38,40,10),bread:M('عيش','رغيف',1.5,400,100),tahina:M('طحينة','كجم',140,10,2),coal:M('فحم','كجم',30,50,10),oil:M('زيت','لتر',75,20,5),veg:M('خضار سلطات','كجم',25,20,5),fries:M('بطاطس','كجم',30,25,5),soda:M('مياه غازية','علبة',14,96,24),water:M('مياه معدنية','علبة',6,96,24)};
  const cG=C('مشويات','🔥'),cS=C('سندوتشات','🥙'),cF=C('فتة وأطباق','🍲'),cA=C('سلطات ومقبلات','🥗'),cR=C('أرز ومكرونة','🍚'),cD=C('مشروبات','🥤');
- const I=(cat,name,vars)=>{const it={id:uid(),catId:cat,name,active:true,variants:vars.map(v=>({id:uid(),name:v[0],price:v[1]}))};vars.forEach((v,i)=>{if(v[2])db.recipes[it.variants[i].id]=v[2].map(([m,q])=>({matId:mm[m],qty:q}))});db.items.push(it)};
+ const I=(cat,name,vars)=>{const it={id:uid(),catId:cat,name,active:true,variants:vars.map(v=>({id:uid(),name:v[0],price:v[1],bc:v[3]||''}))};vars.forEach((v,i)=>{if(v[2])db.recipes[it.variants[i].id]=v[2].map(([m,q])=>({matId:mm[m],qty:q}))});db.items.push(it)};
  I(cG,'كفتة مشوية',[['ربع كيلو',150,[['kofta',.25],['coal',.15],['bread',2]]],['نص كيلو',290,[['kofta',.5],['coal',.3],['bread',3]]],['كيلو',560,[['kofta',1],['coal',.5],['bread',5]]]]);
  I(cG,'طرب',[['ربع كيلو',170,[['tarb',.25],['coal',.15]]],['نص كيلو',330,[['tarb',.5],['coal',.3]]],['كيلو',640,[['tarb',1],['coal',.5]]]]);
  I(cG,'ريش ضاني',[['ربع كيلو',240,[['reesh',.25],['coal',.15]]],['نص كيلو',470,[['reesh',.5],['coal',.3]]],['كيلو',920,[['reesh',1],['coal',.5]]]]);
@@ -684,7 +684,7 @@ function loadDemo(){const C=(name,icon)=>{const c={id:uid(),name,icon};db.cats.p
  I(cF,'فتة شاورما لحم',[['طبق',140,[['shawM',.15],['rice',.15],['bread',1]]]]);I(cF,'فتة شاورما فراخ',[['طبق',110,[['shawC',.17],['rice',.15],['bread',1]]]]);I(cF,'طبق كبدة',[['طبق',90,[['liver',.18],['bread',2]]]]);I(cF,'وجبة عائلية (كيلو مشكل + أرز + سلطات)',[['وجبة',780,[['kofta',.4],['tarb',.3],['breast',.3],['rice',.6],['veg',.4],['tahina',.15],['coal',.5],['bread',6]]]]);
  I(cA,'طحينة',[['علبة',15,[['tahina',.05]]]]);I(cA,'سلطة خضراء',[['علبة',15,[['veg',.12]]]]);I(cA,'بابا غنوج',[['علبة',20,[['veg',.1],['tahina',.03]]]]);I(cA,'مخلل',[['علبة',10]]);I(cA,'بطاطس محمرة',[['علبة',30,[['fries',.2],['oil',.03]]]]);
  I(cR,'أرز بسمتي',[['طبق',30,[['rice',.15]]]]);I(cR,'مكرونة بشاميل',[['طبق',60]]);
- I(cD,'مياه غازية',[['علبة',20,[['soda',1]]]]);I(cD,'مياه معدنية',[['صغيرة',10,[['water',1]]]]);I(cD,'عصير ليمون نعناع',[['كوب',30]]);
+ I(cD,'مياه غازية',[['علبة',20,[['soda',1]],'6221031491010']]);I(cD,'مياه معدنية',[['صغيرة',10,[['water',1]],'6224000361127']]);I(cD,'عصير ليمون نعناع',[['كوب',30]]);
  db.addons=[{id:uid(),name:'عيش زيادة',price:5},{id:uid(),name:'طحينة زيادة',price:10},{id:uid(),name:'جبنة',price:15},{id:uid(),name:'بطاطس',price:20}];
  db.areas=[{id:uid(),name:'محرم بك',fee:20},{id:uid(),name:'سموحة',fee:25},{id:uid(),name:'سيدي جابر',fee:25},{id:uid(),name:'الإبراهيمية',fee:30},{id:uid(),name:'المنشية',fee:30},{id:uid(),name:'العصافرة',fee:40}];
  db.drivers=[{id:uid(),name:'محمود',phone:'01000000001'},{id:uid(),name:'كريم',phone:'01000000002'}];
@@ -1553,5 +1553,131 @@ document.addEventListener('mousedown',hide,true);
 window.addEventListener('scroll',hide,true);
 window.addEventListener('blur',hide);
 })();
-</script></body>
+</script>
+<script>
+/* ===== وحدة الماسح الموحدة لأنظمة DEEB ERP ===== */
+/* DEEB ERP – وحدة الماسح الموحدة (الإسكانر اليدوي والبورتابل والكاميرا)
+   - تقرأ أي ماسح باركود أو QR يعمل كلوحة مفاتيح (USB أو لاسلكي أو بلوتوث) من أي مكان في الشاشة، حتى لو المؤشر في خانة أخرى.
+   - تعمل صح حتى لو لغة لوحة المفاتيح عربي (تعتمد على الزر الفعلي وليس الحرف)، فلا يتحول الكود إلى حروف عربية.
+   - تفهم أكواد QR: الرابط والنص وJSON وباركود EAN/UPC والكود الداخلي، وتستخرج منها الكود المناسب.
+   - المسح بكاميرا الموبايل أو التابلت (BarcodeDetector) لمن لا يملك ماسحًا.
+   - صوت تأكيد عند القراءة وصوت مختلف عند عدم التعرف على الكود.
+   الاستخدام: DEEB_SCAN.init({ onScan: (code, candidates, raw) => true/false, enabled: () => true, accept: el => false })
+   Developed and provided by : Mohammad Aldeeb – ALDEEB Data Analysis */
+(function () {
+  'use strict';
+  const S = window.DEEB_SCAN = { ver: '1.0', last: null };
+  let CFG = { onScan: null, enabled: () => true, accept: () => false, minLen: 4, gap: 45 };
+  const CODE_MAP = { Minus: ['-', '_'], Equal: ['=', '+'], Slash: ['/', '?'], Period: ['.', '>'], Comma: [',', '<'], Semicolon: [';', ':'], Quote: ["'", '"'], BracketLeft: ['[', '{'], BracketRight: [']', '}'], Backslash: ['\\', '|'], Backquote: ['`', '~'], Space: [' ', ' '], NumpadDecimal: ['.', '.'], NumpadSubtract: ['-', '-'], NumpadAdd: ['+', '+'], NumpadMultiply: ['*', '*'], NumpadDivide: ['/', '/'] };
+  const SHIFT_DIG = { Digit1: '!', Digit2: '@', Digit3: '#', Digit4: '$', Digit5: '%', Digit6: '^', Digit7: '&', Digit8: '*', Digit9: '(', Digit0: ')' };
+  /* الحرف من الزر الفعلي (مستقل عن لغة لوحة المفاتيح) */
+  function charOf(e) {
+    const c = e.code || '';
+    if (/^Key[A-Z]$/.test(c)) { const ch = c.slice(3); return e.shiftKey ? ch : ch.toLowerCase(); }
+    if (/^Digit\d$/.test(c)) return e.shiftKey ? SHIFT_DIG[c] : c.slice(5);
+    if (/^Numpad\d$/.test(c)) return c.slice(6);
+    if (CODE_MAP[c]) return CODE_MAP[c][e.shiftKey ? 1 : 0];
+    if (e.key && e.key.length === 1) return e.key;
+    return '';
+  }
+  /* تحويل احتياطي لو جاء الحرف عربي بدون code (بعض الماسحات اللاسلكية) */
+  const AR2EN = { 'ض': 'q', 'ص': 'w', 'ث': 'e', 'ق': 'r', 'ف': 't', 'غ': 'y', 'ع': 'u', 'ه': 'i', 'خ': 'o', 'ح': 'p', 'ج': '[', 'د': ']', 'ش': 'a', 'س': 's', 'ي': 'd', 'ب': 'f', 'ل': 'g', 'ا': 'h', 'ت': 'j', 'ن': 'k', 'م': 'l', 'ك': ';', 'ط': "'", 'ئ': 'z', 'ء': 'x', 'ؤ': 'c', 'ر': 'v', 'ى': 'n', 'ة': 'm', 'و': ',', 'ز': '.', 'ظ': '/', '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4', '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9' };
+  S.fixLayout = s => String(s || '').replace(/[؀-ۿ٠-٩]/g, ch => AR2EN[ch] || ch);
+
+  /* استخراج الأكواد المحتملة من قراءة الماسح (باركود أو QR) */
+  S.candidates = function (raw) {
+    const out = []; const add = v => { v = String(v == null ? '' : v).trim(); if (v && !out.includes(v)) out.push(v); };
+    raw = String(raw || '').replace(/[\r\n\t]+/g, ' ').trim(); add(raw);
+    try { const j = JSON.parse(raw); if (j && typeof j === 'object') ['code', 'sku', 'barcode', 'id', 'item', 'no', 'serial'].forEach(k => j[k] != null && add(j[k])); } catch (e) { }
+    if (/^https?:\/\//i.test(raw)) {
+      try { const u = new URL(raw); ['code', 'sku', 'barcode', 'id', 'item', 'p', 'no', 'serial', 'q'].forEach(k => u.searchParams.get(k) && add(u.searchParams.get(k))); const seg = u.pathname.split('/').filter(Boolean); if (seg.length) add(decodeURIComponent(seg[seg.length - 1])); if (u.hash.length > 1) add(u.hash.slice(1)); } catch (e) { }
+    }
+    const fx = S.fixLayout(raw); add(fx); add(fx.toUpperCase());
+    const m = raw.match(/\b\d{8,14}\b/); if (m) add(m[0]);
+    if (/^0\d{12}$/.test(raw)) add(raw.slice(1));           /* UPC-A مقروء كـ EAN-13 */
+    if (/^\d{12}$/.test(raw)) add('0' + raw);
+    const kv = raw.match(/(?:code|sku|barcode|كود)\s*[:=]\s*([^\s;|,]+)/i); if (kv) add(kv[1]);
+    raw.split(/[;|]/).forEach(p => p.trim() !== raw && add(p));
+    return out;
+  };
+
+  /* ===== الأصوات ===== */
+  function tone(ok) { try { const a = new (window.AudioContext || window.webkitAudioContext)(); const o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); o.type = 'square'; o.frequency.value = ok ? 1600 : 220; g.gain.value = 0.05; o.start(); setTimeout(() => { o.stop(); a.close(); }, ok ? 90 : 320); } catch (e) { } }
+  S.beep = tone;
+
+  /* ===== التقاط الماسح من لوحة المفاتيح ===== */
+  let buf = '', times = [], startEl = null, startVal = null, startSel = null, timer = null;
+  const isField = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+  function reset() { buf = ''; times = []; startEl = null; startVal = null; clearTimeout(timer); }
+  function isBurst() { if (times.length < CFG.minLen) return false; let fast = 0; for (let i = 1; i < times.length; i++) if (times[i] - times[i - 1] <= CFG.gap) fast++; return fast >= times.length - 2; }
+  function finish(viaEnter, e) {
+    const code = buf, burst = isBurst(), el = startEl, val0 = startVal; reset();
+    if (!burst || code.length < CFG.minLen) return false;
+    if (el && CFG.accept(el)) return false;                 /* خانة مخصصة لاستقبال الكود كما هو (مثل خانة الباركود في تعريف الصنف) */
+    if (isField(el) && val0 != null) { try { if (el.isContentEditable) el.textContent = val0; else { el.value = val0; el.dispatchEvent(new Event('input', { bubbles: true })); } } catch (x) { } }
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    dispatch(code);
+    return true;
+  }
+  function dispatch(raw) {
+    const cands = S.candidates(raw); S.last = { raw, cands, ts: Date.now() };
+    let ok = false; try { ok = CFG.onScan ? CFG.onScan(cands[0], cands, raw) !== false : false; } catch (e) { console.error(e); }
+    tone(ok); flash(ok, raw);
+  }
+  S.feed = dispatch; /* لتمرير كود من الكاميرا أو للاختبار */
+  document.addEventListener('keydown', e => {
+    if (!CFG.onScan || (CFG.enabled && !CFG.enabled())) return;
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const now = performance.now();
+    if (e.key === 'Enter' || e.key === 'Tab') { if (buf.length && times.length && now - times[times.length - 1] < 120) finish(true, e); else reset(); return; }
+    const ch = charOf(e); if (!ch) return;
+    if (times.length && now - times[times.length - 1] > 120) reset();
+    if (!buf) { startEl = document.activeElement; startVal = isField(startEl) ? (startEl.isContentEditable ? startEl.textContent : startEl.value) : null; }
+    buf += ch; times.push(now);
+    /* لو الحروف وصلت بسرعة الماسح ولغة لوحة المفاتيح عربي، نمنع الحرف العربي ونستخدم الحرف الصحيح */
+    if (times.length >= 3 && isBurst() && e.key !== ch) { e.preventDefault(); }
+    clearTimeout(timer); timer = setTimeout(() => { if (buf.length >= 8) finish(false); else reset(); }, 150); /* ماسح مضبوط بدون Enter */
+  }, true);
+
+  /* ===== مؤشر بسيط على الشاشة ===== */
+  let pill = null;
+  function flash(ok, raw) { if (!pill) return; pill.textContent = (ok ? '✅ ' : '⚠️ ') + String(raw).slice(0, 28); pill.style.background = ok ? '#1e9e5a' : '#d64545'; clearTimeout(pill._t); pill._t = setTimeout(() => { pill.textContent = '🔫 الماسح جاهز'; pill.style.background = '#2b3d4f'; }, 2200); }
+  S.pill = function (parent) { pill = document.createElement('span'); pill.id = 'scanPill'; pill.title = 'امسح الباركود أو QR بالإسكانر من أي مكان في الشاشة، أو اضغط هنا للمسح بالكاميرا'; pill.textContent = '🔫 الماسح جاهز'; pill.style.cssText = 'background:#2b3d4f;color:#fff;border-radius:20px;padding:4px 10px;font-size:12px;cursor:pointer;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis'; pill.onclick = () => S.camera(); (parent || document.body).appendChild(pill); return pill; };
+
+  /* ===== المسح بالكاميرا ===== */
+  S.cameraSupported = () => 'BarcodeDetector' in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  S.camera = async function (onCode) {
+    if (!S.cameraSupported()) { alert('المسح بالكاميرا غير مدعوم على هذا المتصفح. استخدم Chrome على الموبايل، أو ماسح الباركود (الإسكانر).'); return; }
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;background:#000d;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px';
+    box.innerHTML = '<div style="color:#fff;font:600 15px Tahoma">وجّه الكاميرا على الباركود أو QR</div><video playsinline style="width:min(520px,96vw);max-height:62vh;border-radius:12px;border:3px solid #f0a500;background:#000"></video><button style="font:600 15px Tahoma;padding:10px 22px;border:0;border-radius:10px;background:#d64545;color:#fff;cursor:pointer">إغلاق</button>';
+    document.body.appendChild(box);
+    const video = box.querySelector('video'); let stream = null, live = true;
+    const close = () => { live = false; try { stream && stream.getTracks().forEach(t => t.stop()); } catch (e) { } box.remove(); };
+    box.querySelector('button').onclick = close;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); video.srcObject = stream; await video.play();
+      const det = new BarcodeDetector({ formats: ['qr_code', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'code_93', 'itf', 'codabar', 'data_matrix'] });
+      const loop = async () => { if (!live) return; try { const r = await det.detect(video); if (r && r.length) { const v = r[0].rawValue; close(); if (onCode) onCode(v); else dispatch(v); return; } } catch (e) { } setTimeout(loop, 180); };
+      loop();
+    } catch (e) { close(); alert('تعذر تشغيل الكاميرا: ' + (e.message || e) + '\nتأكد من السماح للمتصفح باستخدام الكاميرا.'); }
+  };
+
+  S.init = function (o) { CFG = Object.assign({}, CFG, o || {}); return S; };
+})();
+
+/* الماسح في شاشة البيع بالمطعم: المنتجات الجاهزة (مياه – كانز – عصائر معبأة) تُضاف للطلب مباشرة بمسح باركودها */
+(function(){
+ function restScan(code,cands,raw){
+  if(!db||!me||!$('#auth').classList.contains('hidden'))return false;
+  if(page!=='pos'){toast('افتح شاشة البيع لمسح المنتجات');return false}
+  if(document.querySelector('.mbg')){toast('أغلق النافذة المفتوحة أولًا ثم امسح المنتج');return false}
+  const up=cands.map(c=>String(c).toUpperCase());
+  for(const it of db.items){for(const v of it.variants){if(v.bc&&up.includes(String(v.bc).toUpperCase())){if(it.active===false){toast('الصنف موقوف عن البيع');return false}addLine(it,v,[],'');toast('تمت إضافة: '+it.name+(it.variants.length>1?' – '+v.name:''));return true}}}
+  toast('الكود غير معرّف: '+raw+' – أضفه للصنف من «المنيو والوصفات»');return false}
+ DEEB_SCAN.init({onScan:restScan,accept:el=>el&&el.dataset&&el.dataset.scan==='raw'});
+ const hr=document.querySelector('.hright');if(hr)DEEB_SCAN.pill(hr.insertBefore(document.createElement('span'),hr.firstChild));
+})();
+</script>
+</body>
 </html>
