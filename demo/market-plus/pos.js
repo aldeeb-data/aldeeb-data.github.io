@@ -353,8 +353,25 @@ function posStd() {
       { k: 'Alt+9', t: 'إعادة طباعة آخر إيصال', bar: false, fn: lastReceipt }]
   });
 }
+/* ===== الماسح (الإسكانر اليدوي أو البورتابل أو الكاميرا): يقرأ من أي مكان في الشاشة، ويقبل باركود الصنف والكرتونة والميزان وQR ===== */
+function findByCands(cands) { for (const c of cands) { const r = parseCode(c); if (r) return r; } return null; }
+function posScan(code, cands, raw) {
+  if (!$('#login').hidden || !P.reg) return false;
+  if (isM()) {
+    if ($('#rno')) { const s = cands.map(c => DB.sales.find(x => x.no === c.toUpperCase() && x.kind === 'S')).find(Boolean); $('#rno').value = s ? s.no : code; retFind(); return !!s; }
+    if ($('#cq')) { $('#cq').value = code; $('#cq').dispatchEvent(new Event('input')); return true; }
+    if ($('#cpn')) { $('#cpn').value = code; return true; }
+    toast('أغلق النافذة المفتوحة أولًا ثم امسح الصنف.', 1); return false;
+  }
+  const ph = cands.find(c => /^01\d{9}$/.test(c)); if (ph) { $('#code').value = ph; scan(); return true; }
+  const r = findByCands(cands);
+  if (!r) { toast('الباركود غير معرّف في الأصناف: ' + raw, 1); return false; }
+  if (r.it.w && !r.scale) { weighUI(r.it); return true; }
+  addItem(r.it, r.scale ? r.qty : (r.unit === 'ctn' ? r.it.cpc : 1), { ctn: r.unit === 'ctn' }); if (r.unit === 'ctn') toast('تمت إضافة كرتونة كاملة (' + r.it.cpc + ' ' + r.it.unit + ')'); focusCode(); return true;
+}
 initStore().then(() => {
   posStd();
+  DEEB_SCAN.init({ onScan: posScan, accept: el => el && el.dataset && el.dataset.scan === 'raw' }); DEEB_SCAN.pill($('.top .sp').parentNode.insertBefore(document.createElement('span'), $('.top .sp')));
   bindCode();
   onData((cols, remote) => { if (!P.reg) { if (!$('#login').hidden && remote) { /* تحديث قائمة الحالة */ } return; } if (cols.includes('_net') || remote) renderTop(); if (remote && (cols.includes('items') || cols.includes('promos') || cols.includes('bprices') || cols.includes('*'))) { renderCart(); renderTiles(); } if (remote && !openShiftOf(P.reg)) { toast('تم إقفال الوردية من لوحة الإدارة.', 1); CART.lines = []; logout(); } });
   const sv = JSON.parse(sessionStorage.getItem('ZAD_POS') || 'null');
