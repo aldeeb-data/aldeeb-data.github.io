@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ديب حضور — لوحة الإدارة</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#c9a227;--bg:#0f0f10;--card:#1a1a1c;--line:#2c2c30;--txt:#eee;--mut:#9a9a9a;--ok:#2e9e5b;--bad:#d64545;--warn:#e0a325}
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--txt)}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:2px solid var(--gold);background:#141415;position:sticky;top:0;z-index:5}
+header img{height:44px;border-radius:6px}header h1{font-size:18px;margin:0;color:var(--gold)}header .sp{flex:1}
+button{font-family:inherit;background:var(--gold);color:#111;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}
+button.sec{background:#2a2a2e;color:var(--txt)}button:disabled{opacity:.5}
+nav{display:flex;gap:6px;padding:10px 16px;flex-wrap:wrap}nav button{background:#232326;color:var(--txt)}nav button.on{background:var(--gold);color:#111}
+main{padding:0 16px 40px;max-width:1200px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:right;vertical-align:top}th{color:var(--mut);font-weight:400}
+input,select{font-family:inherit;background:#111;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}label{font-size:13px;color:var(--mut)}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;background:#2a2a2e}
+.ok{background:var(--ok)}.bad{background:var(--bad)}.warn{background:var(--warn);color:#111}
+.thumb{height:70px;border-radius:6px;cursor:pointer;margin:2px;border:1px solid var(--line)}
+a{color:var(--gold)}.mut{color:var(--mut);font-size:13px}
+#viewer{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20}#viewer img{max-width:95vw;max-height:92vh}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:18px;border-top:1px solid var(--line)}footer img{height:26px;vertical-align:middle;border-radius:4px}
+.days label{display:inline-flex;gap:4px;align-items:center;margin-left:10px;color:var(--txt)}.days input{width:auto}
+</style>
+</head>
+<body>
+<header>
+  <img src="albahy_logo.jpg" alt="AL BAHY">
+  <h1>ديب حضور — لوحة الإدارة<br><span class="mut">معرض الباهي</span></h1>
+  <div class="sp"></div>
+  <span id="who" class="mut"></span>
+  <button id="btnIn">تسجيل الدخول بحساب Google</button>
+  <button id="btnOut" class="sec" style="display:none">خروج</button>
+</header>
+<nav id="tabs" style="display:none">
+  <button data-t="live" class="on">المتابعة اللحظية</button>
+  <button data-t="att">الحضور والانصراف</button>
+  <button data-t="trips">التوصيلات</button>
+  <button data-t="events">التنبيهات</button>
+  <button data-t="emp">الموظفون</button>
+  <button data-t="set">الإعدادات</button>
+</nav>
+<main>
+  <div id="gate" class="card"><h2>مرحبًا</h2>سجّل الدخول بحساب الإدارة المعتمد لعرض بيانات الحضور.</div>
+
+  <section id="t-live" hidden><div class="card"><h2>الموظفون الآن</h2><table><thead><tr><th>الموظف</th><th>الحالة</th><th>آخر موقع</th><th>آخر تحديث</th><th>البطارية</th></tr></thead><tbody id="liveRows"></tbody></table></div></section>
+
+  <section id="t-att" hidden><div class="card"><h2>سجل الحضور والانصراف</h2>
+    <div class="grid"><div><label>من تاريخ</label><input type="date" id="attFrom"></div><div><label>إلى تاريخ</label><input type="date" id="attTo"></div><div style="align-self:end"><button id="attLoad">عرض</button></div></div>
+    <table><thead><tr><th>التاريخ</th><th>الموظف</th><th>النوع</th><th>الوقت</th><th>المسافة من المعرض</th><th>الصورة</th></tr></thead><tbody id="attRows"></tbody></table></div></section>
+
+  <section id="t-trips" hidden><div class="card"><h2>التوصيلات</h2>
+    <div class="grid"><div><label>من تاريخ</label><input type="date" id="trFrom"></div><div><label>إلى تاريخ</label><input type="date" id="trTo"></div><div style="align-self:end"><button id="trLoad">عرض</button></div></div>
+    <table><thead><tr><th>التاريخ</th><th>الموظف</th><th>الفاتورة</th><th>العنوان</th><th>البداية</th><th>النهاية</th><th>المدة</th><th>المستندات</th></tr></thead><tbody id="trRows"></tbody></table></div></section>
+
+  <section id="t-events" hidden><div class="card"><h2>التنبيهات (آخر 100)</h2><table><thead><tr><th>الوقت</th><th>الموظف</th><th>التنبيه</th></tr></thead><tbody id="evRows"></tbody></table></div></section>
+
+  <section id="t-emp" hidden>
+    <div class="card"><h2>إضافة موظف أو تعديله</h2>
+      <div class="grid">
+        <div><label>رقم الموظف</label><input id="eCode" inputmode="numeric"></div>
+        <div><label>الاسم</label><input id="eName"></div>
+        <div><label>الرقم السري (اتركه فارغًا لعدم تغييره)</label><input id="ePin" type="password" inputmode="numeric"></div>
+        <div><label>بداية دوامه (اختياري)</label><input id="eStart" type="time"></div>
+        <div><label>نهاية دوامه (اختياري)</label><input id="eEnd" type="time"></div>
+        <div><label>الحالة</label><select id="eActive"><option value="1">نشط</option><option value="0">موقوف</option></select></div>
+      </div>
+      <div class="days" id="eDays" style="margin-top:8px"><label style="color:var(--mut)">أيام راحته (اختياري):</label></div>
+      <p><button id="eSave">حفظ الموظف</button> <span id="eMsg" class="mut"></span></p>
+    </div>
+    <div class="card"><h2>الموظفون</h2><table><thead><tr><th>الرقم</th><th>الاسم</th><th>الدوام</th><th>الراحة</th><th>الحالة</th><th></th></tr></thead><tbody id="empRows"></tbody></table></div>
+  </section>
+
+  <section id="t-set" hidden><div class="card"><h2>إعدادات الدوام وموقع المعرض</h2>
+    <div class="grid">
+      <div><label>بداية الدوام</label><input id="sStart" type="time"></div>
+      <div><label>نهاية الدوام</label><input id="sEnd" type="time"></div>
+      <div><label>خط العرض (المعرض)</label><input id="sLat"></div>
+      <div><label>خط الطول (المعرض)</label><input id="sLng"></div>
+      <div><label>نطاق الحضور بالمتر</label><input id="sRad" type="number"></div>
+      <div><label>إرسال الموقع كل (دقيقة)</label><input id="sInt" type="number"></div>
+    </div>
+    <div class="days" id="sDays" style="margin-top:8px"><label style="color:var(--mut)">أيام الراحة:</label></div>
+    <p><button class="sec" id="sHere">استخدام موقعي الحالي كموقع المعرض</button> <button id="sSave">حفظ الإعدادات</button> <span id="sMsg" class="mut"></span></p>
+    <p class="mut">تُطبَّق التعديلات على هواتف الموظفين عند فتح التطبيق التالي.</p>
+  </div></section>
+</main>
+<div id="viewer" onclick="this.style.display='none'"><img id="vimg"></div>
+<footer><img src="dev.jpg" alt="ALDEEB"> ديب حضور — DEEB APPS · Developed and provided by : Mohammad Aldeeb ·
+<a href="https://aldeebdata.com">aldeebdata.com</a> · <a href="mailto:info@aldeebdata.com">info@aldeebdata.com</a> · <a href="https://wa.me/201066660553">واتساب 01066660553</a></footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyCmTTxHNsHBTtQup5DHDsiq9KqxLVH89Xk",authDomain:"deeb-attend.firebaseapp.com",projectId:"deeb-attend",storageBucket:"deeb-attend.firebasestorage.app",messagingSenderId:"721987168949",appId:"1:721987168949:web:c8ffc8f38e7a4997972cfc"});
+const auth=firebase.auth(), db=firebase.firestore(), CO=db.collection('companies').doc('albahy');
+const $=id=>document.getElementById(id);
+const DAYS=[[7,'السبت'],[1,'الأحد'],[2,'الاثنين'],[3,'الثلاثاء'],[4,'الأربعاء'],[5,'الخميس'],[6,'الجمعة']];
+const dayName=n=>(DAYS.find(d=>d[0]==n)||[0,'?'])[1];
+function dayBoxes(el,prefix){DAYS.forEach(([n,t])=>{const l=document.createElement('label');l.innerHTML=`<input type="checkbox" id="${prefix}${n}"> ${t}`;el.appendChild(l)})}
+dayBoxes($('sDays'),'sd');dayBoxes($('eDays'),'ed');
+const getDays=p=>DAYS.filter(([n])=>$(p+n).checked).map(([n])=>n);
+const setDays=(p,a)=>DAYS.forEach(([n])=>$(p+n).checked=(a||[]).includes(n));
+const fmt=t=>{if(!t)return'—';const d=t.toDate?t.toDate():new Date(t);return d.toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'})};
+const map=(la,ln)=>la?`<a target="_blank" href="https://maps.google.com/?q=${la},${ln}">الخريطة</a>`:'—';
+const today=()=>new Date().toISOString().slice(0,10);
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(src){$('vimg').src=src;$('viewer').style.display='flex'}
+
+$('btnIn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert('تعذر تسجيل الدخول: '+e.message));
+$('btnOut').onclick=()=>auth.signOut();
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('main section').forEach(s=>s.hidden=true);$('t-'+b.dataset.t).hidden=false});
+
+let unsub=[];
+auth.onAuthStateChanged(async u=>{
+  unsub.forEach(f=>f());unsub=[];
+  $('btnIn').style.display=u?'none':'';$('btnOut').style.display=u?'':'none';$('who').textContent=u?u.email:'';
+  if(!u){$('tabs').style.display='none';$('gate').hidden=false;document.querySelectorAll('main section').forEach(s=>s.hidden=true);return}
+  try{await CO.collection('admins').limit(1).get()}catch(e){$('gate').innerHTML='<h2>غير مسموح</h2>هذا الحساب ليس من حسابات الإدارة المعتمدة.';return}
+  $('gate').hidden=true;$('tabs').style.display='flex';$('t-live').hidden=false;
+  ['attFrom','attTo','trFrom','trTo'].forEach(i=>$(i).value=today());
+  startLive();loadEmp();loadSet();loadEvents();loadAtt();loadTrips();
+});
+
+function startLive(){
+  unsub.push(CO.collection('live').onSnapshot(s=>{
+    const rows=s.docs.map(d=>{const x=d.data();const t=x.ts||x.statusTs;const age=t?(Date.now()-t.toDate())/60000:999;
+      const st=x.status||'—';const cls=/مغلق|مسحوب/.test(st)?'bad':(age>15&&/حاضر|توصيلة/.test(st))?'warn':/حاضر/.test(st)?'ok':/توصيلة/.test(st)?'warn':'';
+      return`<tr><td>${esc(x.name||d.id)}</td><td><span class="pill ${cls}">${esc(st)}</span>${x.tripInvoice?'<br><span class="mut">فاتورة '+esc(x.tripInvoice)+'</span>':''}${age>15&&/حاضر|توصيلة/.test(st)?'<br><span class="mut">لم يصل موقعه منذ '+Math.round(age)+' دقيقة</span>':''}</td><td>${map(x.lat,x.lng)}</td><td>${fmt(t)}</td><td>${x.battery!=null?x.battery+'%':'—'}</td></tr>`});
+    $('liveRows').innerHTML=rows.join('')||'<tr><td colspan=5 class="mut">لا توجد بيانات بعد</td></tr>';
+  },e=>console.error(e)));
+}
+async function loadAtt(){
+  const q=await CO.collection('attendance').where('day','>=',$('attFrom').value).where('day','<=',$('attTo').value).get();
+  const typ={in:'حضور',out:'انصراف',out_auto:'انصراف تلقائي'};
+  const docs=q.docs.map(d=>d.data()).sort((a,b)=>(a.deviceTs||0)-(b.deviceTs||0));
+  $('attRows').innerHTML=docs.map(x=>`<tr><td>${esc(x.day)}</td><td>${esc(x.name)}</td><td>${typ[x.type]||esc(x.type)}</td><td>${fmt(x.ts||x.deviceTs)}</td><td>${x.distanceM!=null?x.distanceM+' م':'—'} ${map(x.lat,x.lng)}</td><td>${x.photo?`<img class="thumb" src="data:image/jpeg;base64,${x.photo}" onclick="show(this.src)">`:'—'}</td></tr>`).join('')||'<tr><td colspan=6 class="mut">لا يوجد</td></tr>';
+}
+async function loadTrips(){
+  const q=await CO.collection('trips').where('day','>=',$('trFrom').value).where('day','<=',$('trTo').value).get();
+  const docs=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.startDeviceTs||0)-(b.startDeviceTs||0));
+  $('trRows').innerHTML=docs.map(x=>`<tr><td>${esc(x.day)}</td><td>${esc(x.name)}</td><td>${esc(x.invoice)}</td><td>${esc(x.address||'—')}</td><td>${fmt(x.startTs||x.startDeviceTs)}<br>${map(x.startLat,x.startLng)}</td><td>${x.open?'<span class="pill warn">جارية</span>':fmt(x.endTs||x.endDeviceTs)+'<br>'+map(x.endLat,x.endLng)}</td><td>${x.durationMin!=null?x.durationMin+' دقيقة':'—'}</td><td id="ph-${x.id}">${x.photos?'<button class="sec" onclick="loadPhotos(\''+x.id+'\')">عرض ('+x.photos+')</button>':'—'}</td></tr>`).join('')||'<tr><td colspan=8 class="mut">لا يوجد</td></tr>';
+}
+async function loadPhotos(id){
+  const q=await CO.collection('tripPhotos').where('tripId','==',id).get();
+  const nm={invoice:'الفاتورة',delivery_note:'إذن التسليم'};
+  $('ph-'+id).innerHTML=q.docs.map(d=>{const x=d.data();return`<div><span class="mut">${nm[x.kind]||x.kind}</span><br><img class="thumb" src="data:image/jpeg;base64,${x.photo}" onclick="show(this.src)"></div>`}).join('');
+}
+async function loadEvents(){
+  const q=await CO.collection('events').orderBy('ts','desc').limit(100).get();
+  const nm={gps_off:'أغلق خدمة الموقع',gps_on:'أعاد تشغيل الموقع',tracking_stopped:'توقفت المتابعة',tracking_blocked:'منع النظام المتابعة',tracking_start_failed:'تعذر بدء المتابعة',no_location_permission:'سحب إذن الموقع',phone_restarted:'أعاد تشغيل الهاتف'};
+  $('evRows').innerHTML=q.docs.map(d=>{const x=d.data();return`<tr><td>${fmt(x.ts)}</td><td>${esc(x.name)}</td><td>${nm[x.type]||esc(x.type)} <span class="mut">${esc(x.note)}</span></td></tr>`}).join('')||'<tr><td colspan=3 class="mut">لا يوجد</td></tr>';
+}
+async function loadEmp(){
+  const q=await CO.collection('employees').get();
+  $('empRows').innerHTML=q.docs.map(d=>{const x=d.data();return`<tr><td>${esc(d.id)}</td><td>${esc(x.name)}</td><td>${esc(x.shiftStart||'عام')} – ${esc(x.shiftEnd||'عام')}</td><td>${(x.restDays||[]).map(dayName).join('، ')||'عام'}</td><td>${x.active===false?'<span class="pill bad">موقوف</span>':'<span class="pill ok">نشط</span>'}</td><td><button class="sec" onclick='editEmp(${JSON.stringify(d.id)})'>تعديل</button></td></tr>`}).join('')||'<tr><td colspan=6 class="mut">لا يوجد موظفون بعد</td></tr>';
+}
+async function editEmp(code){const d=await CO.collection('employees').doc(code).get();const x=d.data()||{};$('eCode').value=code;$('eName').value=x.name||'';$('ePin').value='';$('eStart').value=x.shiftStart||'';$('eEnd').value=x.shiftEnd||'';$('eActive').value=x.active===false?'0':'1';setDays('ed',x.restDays);scrollTo(0,0)}
+$('eSave').onclick=async()=>{
+  const code=$('eCode').value.trim(),name=$('eName').value.trim(),pin=$('ePin').value.trim();
+  if(!/^\d+$/.test(code)||!name){$('eMsg').textContent='اكتب رقم الموظف (أرقام فقط) والاسم';return}
+  const ref=CO.collection('employees').doc(code);const ex=(await ref.get()).exists;
+  if(!ex&&pin.length<4){$('eMsg').textContent='الرقم السري مطلوب للموظف الجديد (4 أرقام على الأقل)';return}
+  const data={name,active:$('eActive').value==='1'};
+  const rd=getDays('ed');if(rd.length)data.restDays=rd;else data.restDays=firebase.firestore.FieldValue.delete();
+  data.shiftStart=$('eStart').value||firebase.firestore.FieldValue.delete();data.shiftEnd=$('eEnd').value||firebase.firestore.FieldValue.delete();
+  if(pin)data.pinHash=await sha(code+':'+pin);
+  await ref.set(data,{merge:true});$('ePin').value='';$('eMsg').textContent='تم الحفظ';loadEmp();
+};
+async function loadSet(){const d=(await CO.collection('settings').doc('main').get()).data()||{};
+  $('sStart').value=d.shiftStart||'13:00';$('sEnd').value=d.shiftEnd||'22:00';$('sLat').value=d.lat??'';$('sLng').value=d.lng??'';$('sRad').value=d.radiusM??150;$('sInt').value=d.intervalMin??3;setDays('sd',d.restDays||[1])}
+$('sHere').onclick=()=>navigator.geolocation.getCurrentPosition(p=>{$('sLat').value=p.coords.latitude.toFixed(6);$('sLng').value=p.coords.longitude.toFixed(6);$('sMsg').textContent='دقة الموقع ±'+Math.round(p.coords.accuracy)+' م'},e=>$('sMsg').textContent='تعذر تحديد الموقع',{enableHighAccuracy:true});
+$('sSave').onclick=async()=>{const lat=parseFloat($('sLat').value),lng=parseFloat($('sLng').value);
+  await CO.collection('settings').doc('main').set({shiftStart:$('sStart').value,shiftEnd:$('sEnd').value,restDays:getDays('sd'),lat:isNaN(lat)?null:lat,lng:isNaN(lng)?null:lng,radiusM:parseInt($('sRad').value)||150,intervalMin:parseInt($('sInt').value)||3},{merge:true});
+  $('sMsg').textContent='تم حفظ الإعدادات'};
+$('attLoad').onclick=loadAtt;$('trLoad').onclick=loadTrips;
+</script>
+</body>
+</html>
