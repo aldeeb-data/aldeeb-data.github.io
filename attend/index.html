@@ -115,7 +115,8 @@ async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncod
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function show(src){$('vimg').src=src;$('viewer').style.display='flex'}
 
-$('btnIn').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert('تعذر تسجيل الدخول: '+e.message));
+$('btnIn').onclick=()=>{const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});auth.signInWithPopup(pr).catch(e=>{if(/popup|operation-not-supported/.test(e.code||''))auth.signInWithRedirect(pr);else alert('تعذر تسجيل الدخول: '+e.message)})};
+auth.getRedirectResult().catch(e=>console.warn(e));
 $('btnOut').onclick=()=>auth.signOut();
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');document.querySelectorAll('main section').forEach(s=>s.hidden=true);$('t-'+b.dataset.t).hidden=false});
 
