@@ -150,3 +150,5 @@ table.t td.inv{color:#999;text-decoration:line-through}
 .d3 .legend{color:#b9b3a3}
 .d3 .devblock{color:#cfc6ae;border-top-color:rgba(233,201,119,.6)}.d3 .devblock a{color:#e9c977}
 @media print{.d3{background:#fff;color:#111;margin:0;padding:0}.d3 .card,.d3 .kpi{background:#fff;color:#111;box-shadow:none;border-color:#ddd}.d3 .kpi .v,.d3 h1.pg,.d3 .card h3{color:#111;text-shadow:none}.d3 table.t td{color:#111}.brand3d{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.d3 .g2 > .kpi.tilt{display:flex;flex-direction:column;justify-content:center;min-height:120px}.d3 .g2 > .kpi.tilt .v{font-size:28px}

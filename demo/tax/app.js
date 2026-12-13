@@ -148,18 +148,19 @@ function pgDash() {
         <div class="glegend"><span><i style="background:#c0392b"></i>خطر &lt; ${int(c.critBal)}</span><span><i style="background:#e08a1e"></i>تحت الحد &lt; ${int(c.minBal)}</span><span><i style="background:#1e9e5a"></i>آمن</span></div>
         ${R.coverNeeded > 0 ? `<div class="al amber" style="margin-top:8px">لتغطية العجز: مشتريات بقيمة ${money(R.coverNeeded)} ج تقريبًا</div>` : ''}</div>
       <div class="grid">
-        <div class="grid g4">
+        <div class="grid g2" style="height:100%">
           ${k(b >= c.minBal ? 'g' : b >= 0 ? 'a' : 'r', 'الرصيد الحالي ' + (b >= 0 ? '(لصالح الشركة)' : '(مستحق)'), money(b), 'الرصيد الافتتاحي ' + money(c.openBal))}
           ${k('r', 'ضريبة المخرجات — آخر ' + per + ' به حركة', money(last ? last.out : 0), last ? esc(last.label) : '')}
           ${k('g', 'ضريبة المدخلات — آخر ' + per + ' به حركة', money(last ? last.inp : 0), last ? last.pCount + ' فاتورة' : '')}
           ${k('b', 'ض.ق.م متاحة للإدراج', money(R.availVat), 'انتهت مدتها: ' + money(R.expiredVat))}
         </div>
-        <div class="grid" style="grid-template-columns:1.25fr 1fr">
+      </div>
+    </div>` +
+    `        <div class="grid" style="grid-template-columns:1.25fr 1fr;margin-top:14px">
           <div class="card glass"><h3>⏰ المواعيد والمستحقات</h3><table class="t"><thead><tr><th>البند</th><th class="n">آخر موعد</th><th class="n">المبلغ</th><th>الموقف</th></tr></thead><tbody>${dl || '<tr><td colspan="4" class="muted">لا توجد مواعيد قادمة</td></tr>'}</tbody></table></div>
           <div class="card glass"><h3>🔔 التنبيهات</h3><div class="alerts">${R.alerts.length ? R.alerts.map(a => `<div class="al ${a.lvl}">${a.lvl === 'red' ? '⛔' : a.lvl === 'amber' ? '⚠️' : 'ℹ️'} ${esc(a.text)}</div>`).join('') : '<div class="al ok">✓ لا توجد تنبيهات — الموقف الضريبي سليم</div>'}</div></div>
         </div>
-      </div>
-    </div>` +
+` +
     `<div class="card glass" style="margin-top:14px"><h3>📊 حركة ضريبة القيمة المضافة — آخر 12 ${c.vatPeriod === 'quarterly' ? 'ربعًا' : 'شهرًا'} <small class="muted noprint" style="font-weight:600">(اسحب بالماوس لتدوير المجسم، ومرّر على أي عمود لعرض قيمته)</small></h3><div id="c3d" class="stage3d" style="height:400px"><div class="chart">${chartSVG(R.periods)}</div></div><div class="legend"><span><i style="background:#d2483a"></i>ضريبة المخرجات</span><span><i style="background:#23b26a"></i>ضريبة المدخلات</span><span><i style="background:#e9c977"></i>الرصيد التراكمي</span></div></div>` +
     `<div class="grid g6" style="margin-top:14px">
       ${k('', 'صافي المبيعات (من بداية الحساب)', money(T.salesNet))}${k('', 'صافي المشتريات', money(T.purchNet))}
