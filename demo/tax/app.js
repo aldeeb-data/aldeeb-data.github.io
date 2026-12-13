@@ -60,11 +60,14 @@ const PAGES = [
 ];
 function buildNav() {
   const c = co() || {};
-  $('#nav').innerHTML = PAGES.filter(p => !p.when || (co() && p.when(c))).map(p => p.sec ? `<div class="sec">${p.sec}</div>` : `<a href="#${p.id}" class="${PAGE === p.id ? 'on' : ''}" title="${esc(p.t)}"><i>${p.ic}</i>${esc(p.t)}${p.k ? `<kbd>${p.k}</kbd>` : ''}</a>`).join('');
+  const cur = PAGES.find(p => p.id === PAGE) || PAGES[1];
+  $('#nav').classList.toggle('open', !!window.NAVOPEN);
+  $('#nav').innerHTML = `<button class="navtog" onclick="NAVOPEN=!NAVOPEN;$('#nav').classList.toggle('open',NAVOPEN)" title="عرض كل شاشات البرنامج"><span>☰ كل الشاشات</span><b>${cur.ic} ${esc(cur.t)}</b><i class="car">▾</i></button><div class="navlist">` + PAGES.filter(p => !p.when || (co() && p.when(c))).map(p => p.sec ? `<div class="sec">${p.sec}</div>` : `<a href="#${p.id}" class="${PAGE === p.id ? 'on' : ''}" title="${esc(p.t)}"><i>${p.ic}</i>${esc(p.t)}${p.k ? `<kbd>${p.k}</kbd>` : ''}</a>`).join('') + `</div>`;
   $('#coSel').innerHTML = DB.companies.length ? DB.companies.map(x => `<option value="${esc(x.id)}" ${x.id === CUR ? 'selected' : ''}>${esc(x.name)}</option>`).join('') : '<option>لا توجد شركات بعد</option>';
 }
 function go(p) { location.hash = p; }
-window.addEventListener('hashchange', () => { PAGE = location.hash.slice(1) || 'dash'; render(); });
+window.NAVOPEN = false;
+window.addEventListener('hashchange', () => { PAGE = location.hash.slice(1) || 'dash'; NAVOPEN = false; render(); window.scrollTo(0, 0); });
 
 /* ===================== أدوات العرض ===================== */
 function head(title, sub) { const c = co(); return `<div class="print-head"><img src="aldeeb.jpg"><div><b>${esc(c ? c.name : '')}</b><div class="muted">${esc(title)} — ${esc(c && c.nameEn || '')} ${c && c.rin ? '— ب.ض: ' + esc(c.rin) : ''} — تاريخ التقرير: ${E.toISO(E.todaySerial())}</div></div></div><h1 class="pg">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}`; }

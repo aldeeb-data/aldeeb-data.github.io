@@ -154,11 +154,12 @@ table.t td.inv{color:#999;text-decoration:line-through}
 .d3 .g2 > .kpi.tilt{display:flex;flex-direction:column;justify-content:center;min-height:120px}.d3 .g2 > .kpi.tilt .v{font-size:28px}
 
 /* ===== تخطيط اللوحة ونسخة الهاتف ===== */
+.navtog{display:none}
 .dgTop{grid-template-columns:minmax(330px,420px) 1fr}
 .dgRow{grid-template-columns:1.25fr 1fr;margin-top:14px}
 .hscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 td.dlb{white-space:normal;min-width:190px}
-@media (max-width:760px){
+@media (max-width:900px){
   html,body{height:auto}
   body{font-size:13px}
   #app{display:block;height:auto;min-height:100vh}
@@ -168,9 +169,17 @@ td.dlb{white-space:normal;min-width:190px}
   header .grow{display:none}
   header .co,header .co select{width:100%;min-width:0}
   header .ai-wrap{width:100%}
-  nav{position:sticky;top:0;z-index:40;display:flex;overflow-x:auto;white-space:nowrap;padding:6px;gap:4px;-webkit-overflow-scrolling:touch}
-  nav .sec{display:none}
-  nav a{padding:6px 10px;font-size:13px;flex:0 0 auto}
+  nav{display:block;position:sticky;top:0;z-index:40;padding:8px 10px;overflow:visible;white-space:normal;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .navtog{display:flex;align-items:center;gap:10px;width:100%;background:linear-gradient(90deg,rgba(201,162,78,.18),rgba(201,162,78,.35));color:#fff;border:1px solid rgba(233,201,119,.6);border-radius:12px;padding:10px 14px;font-size:14px}
+  .navtog span{color:#e9c977;font-weight:800;white-space:nowrap}
+  .navtog b{flex:1;text-align:left;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .navtog .car{font-style:normal;transition:transform .2s}
+  nav.open .navtog .car{transform:rotate(180deg)}
+  .navlist{display:none}
+  nav.open .navlist{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;max-height:70vh;overflow:auto}
+  nav .sec{grid-column:1/-1;margin:8px 4px 0;font-size:12px;color:#e9c977}
+  nav a{margin:0;padding:10px;font-size:13px;background:#222838;border:1px solid #2f3648;white-space:normal;line-height:1.4}
+  nav a kbd{display:none}
   main{overflow:visible;padding:12px 10px 30px}
   footer{display:block;white-space:normal;text-align:center;padding:10px;line-height:1.9}
   footer>span:not(.dev){display:none}
