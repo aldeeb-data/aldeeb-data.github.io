@@ -1,5 +1,5 @@
 /* DEEB TAX – محرك الحساب الضريبي (القيمة المضافة – الخصم والإضافة – الضريبة النسبية للنظام المبسط)
-   يطابق منطق ملفات «متابعة الضرائب» المعتمدة (الأوروبية والباهي) معادلةً بمعادلة.
+   يطابق منطق ملفات «متابعة الضرائب» المعتمدة معادلةً بمعادلة.
    يعمل في المتصفح وفي Node.js.
    Developed and provided by : Mohammad Aldeeb – ALDEEB Data Analysis – aldeebdata.com */
 (function (root) {
@@ -56,11 +56,11 @@
   /* اليوم بعد تصحيح التوقيت */
   function dayFix(M, mode) {
     if (M === '' || M == null) return '';
-    if (mode === '21h') { // الأوروبية: 21:00:00 تمامًا = منتصف الليل
+    if (mode === '21h') { // النمط الأول: 21:00:00 تمامًا = منتصف الليل
       const frac = M - Math.floor(M); const sec = Math.round(frac * 86400);
       return Math.floor(M + (sec === 75600 ? 3 / 24 : 0));
     }
-    if (mode === 'egypt') { // الباهي: تحويل من جرينتش إلى توقيت مصر بالتوقيت الصيفي
+    if (mode === 'egypt') { // النمط الثاني: تحويل من جرينتش إلى توقيت مصر بالتوقيت الصيفي
       const y = YEAR(M);
       const a = DATE(y, 4, 30) - MOD(WEEKDAY(DATE(y, 4, 30)) - 6, 7) - 2 / 24;
       const b = DATE(y, 10, 31) - MOD(WEEKDAY(DATE(y, 10, 31)) - 5, 7) + 21 / 24;

@@ -17,10 +17,22 @@ function toast(m, bad) { const t = $('#toast'); t.textContent = m; t.style.backg
 
 /* ===================== البيانات والسيرفر ===================== */
 let STATIC = false;
-async function loadState() { let r = null; if (!STATIC) { try { r = await fetch('/api/state', { cache: 'no-store' }); } catch (e) { r = null; } } if (!r || !r.ok) { if (STATIC) return; STATIC = true; r = await fetch('demo_db.json', { cache: 'no-store' }); } DB = await r.json(); ['companies', 'docs', 'receipts', 'decl', 'suppliers', 'projects', 'payments', 'imports'].forEach(c => { if (!DB[c]) DB[c] = []; }); }
+const ED = window.DEEB_EDITION || {}; const LOCAL = !!ED.local;
+const IDB = {
+  db() { return new Promise((ok, no) => { const q = indexedDB.open('deebtax_local', 1); q.onupgradeneeded = () => q.result.createObjectStore('kv'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); },
+  async get(k) { const d = await this.db(); return new Promise((ok, no) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); },
+  async set(k, v) { const d = await this.db(); return new Promise((ok, no) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = () => ok(); t.onerror = () => no(t.error); }); }
+};
+const EMPTY_DB = () => ({ companies: [], docs: [], receipts: [], decl: [], suppliers: [], projects: [], payments: [], imports: [], settings: {} });
+async function saveLocal() { if (!LOCAL) return; try { await IDB.set('state', DB); } catch (e) { toast('تعذر الحفظ على هذا الجهاز: ' + e.message, 1); } }
+function localBackup() { const b = new Blob([JSON.stringify(DB)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'DEEB_TAX_backup_' + E.toISO(E.todaySerial()) + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function localRestore(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { try { const d = JSON.parse(r.result); if (!Array.isArray(d.companies)) throw new Error('الملف ليس نسخة احتياطية صحيحة'); DB = Object.assign(EMPTY_DB(), d); await saveLocal(); CUR = (DB.companies[0] || {}).id || null; buildNav(); recalc(); render(); toast('تمت استعادة النسخة الاحتياطية.'); } catch (e) { toast('تعذرت الاستعادة: ' + e.message, 1); } }; r.readAsText(f); }
+async function localWipe() { if (!confirmText('سيتم حذف جميع الشركات والمستندات المحفوظة على هذا الجهاز نهائيًا. هل تريد المتابعة؟')) return; DB = EMPTY_DB(); await saveLocal(); CUR = null; buildNav(); recalc(); render(); toast('تم حذف جميع البيانات من هذا الجهاز.'); }
+function confirmText(m) { return window.confirm(m); }
+async function loadState() { if (LOCAL) { STATIC = true; let d = null; try { d = await IDB.get('state'); } catch (e) { d = null; } DB = Object.assign(EMPTY_DB(), d || {}); return; } let r = null; if (!STATIC) { try { r = await fetch('/api/state', { cache: 'no-store' }); } catch (e) { r = null; } } if (!r || !r.ok) { if (STATIC) return; STATIC = true; r = await fetch('demo_db.json', { cache: 'no-store' }); } DB = await r.json(); ['companies', 'docs', 'receipts', 'decl', 'suppliers', 'projects', 'payments', 'imports'].forEach(c => { if (!DB[c]) DB[c] = []; }); }
 async function send(ops) {
   if (!ops.length) return;
-  if (STATIC) { ops.forEach(o => { const arr = DB[o.col] || (DB[o.col] = []); if (o.op === 'put') { const i = arr.findIndex(d => d.id === o.doc.id); if (i >= 0) arr[i] = o.doc; else arr.push(o.doc); } else { const i = arr.findIndex(d => d.id === o.id); if (i >= 0) arr.splice(i, 1); } }); recalc(); return; }
+  if (STATIC) { ops.forEach(o => { const arr = DB[o.col] || (DB[o.col] = []); if (o.op === 'put') { const i = arr.findIndex(d => d.id === o.doc.id); if (i >= 0) arr[i] = o.doc; else arr.push(o.doc); } else { const i = arr.findIndex(d => d.id === o.id); if (i >= 0) arr.splice(i, 1); } }); if (LOCAL) await saveLocal(); recalc(); return; }
   ops.forEach(o => { const arr = DB[o.col] || (DB[o.col] = []); if (o.op === 'put') { const i = arr.findIndex(d => d.id === o.doc.id); if (i >= 0) arr[i] = o.doc; else arr.push(o.doc); } else { const i = arr.findIndex(d => d.id === o.id); if (i >= 0) arr.splice(i, 1); } });
   for (let i = 0; i < ops.length; i += 3000) {
     const r = await fetch('/api/ops', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cid: CID, ops: ops.slice(i, i + 3000) }) });
@@ -456,7 +468,7 @@ function delPay(id) { confirmBox('حذف هذا السطر من المدفوعا
 function pgCos() {
   const rows = DB.companies;
   return head('الشركات والإعدادات', 'يمكن متابعة أكثر من شركة من نفس البرنامج (مناسب لمكاتب المحاسبة). لكل شركة نظامها الضريبي وحدودها ومواعيدها.') +
-    `<div class="bar noprint"><button class="btn pri" onclick="coForm()" title="إضافة شركة جديدة">+ شركة جديدة</button><span class="grow"></span>${STATIC ? '' : '<a class="btn sm" href="/api/backup" title="تنزيل نسخة احتياطية كاملة من البيانات">💾 نسخة احتياطية</a>'}</div>` +
+    `<div class="bar noprint"><button class="btn pri" onclick="coForm()" title="إضافة شركة جديدة">+ شركة جديدة</button><span class="grow"></span>${LOCAL ? '<button class="btn sm" onclick="localBackup()" title="تنزيل نسخة احتياطية كاملة من البيانات المحفوظة على هذا الجهاز">💾 نسخة احتياطية</button><label class="btn sm" title="استعادة البيانات من نسخة احتياطية سابقة">📂 استعادة نسخة<input type="file" accept=".json" hidden onchange="localRestore(this)"></label><button class="btn sm red" onclick="localWipe()" title="حذف جميع البيانات من هذا الجهاز">🗑 حذف كل البيانات</button>' : STATIC ? '' : '<a class="btn sm" href="/api/backup" title="تنزيل نسخة احتياطية كاملة من البيانات">💾 نسخة احتياطية</a>'}</div>` +
     `<div class="grid g2">${rows.map(c => `<div class="card"><h3>${c.id === CUR ? '✅' : '🏢'} ${esc(c.name)}</h3><div class="muted">${esc(c.nameEn || '')} — ب.ض: <span class="num">${esc(c.rin)}</span>${c.cr ? ' — س.ت: ' + esc(c.cr) : ''}</div>
       <div style="margin:8px 0;display:flex;flex-wrap:wrap;gap:6px"><span class="pill p-b">${c.regime === 'simplified' ? 'النظام المبسط' : 'النظام العادي'}</span><span class="pill p-m">إقرار ${c.vatPeriod === 'quarterly' ? 'ربع سنوي' : 'شهري'}</span>${c.hasWHT ? '<span class="pill p-m">خصم وإضافة</span>' : ''}${c.hasReceipts ? '<span class="pill p-m">إيصالات</span>' : ''}${c.hasProjects ? '<span class="pill p-m">مشروعات</span>' : ''}</div>
       <div class="muted" style="font-size:12px">بداية الحساب ${esc(c.startDate || '—')} — الرصيد الافتتاحي <span class="num">${money(c.openBal)}</span> — حد الأمان <span class="num">${int(c.minBal)}</span> — حد الخطر <span class="num">${int(c.critBal)}</span></div>
@@ -503,12 +515,48 @@ function delCo(id) { const c = DB.companies.find(x => x.id === id); confirmBox('
 /* ===================== الدليل ===================== */
 function pgHelp() {
   const s = [
-    ['الاستخدام اليومي', ['نزّل ملف الفواتير من بوابة الفاتورة الإلكترونية (كل الفواتير من بداية التعامل أو آخر فترة).', 'افتح «استيراد ملفات البوابة» واسحب الملف كما هو؛ يتعرف البرنامج على الأعمدة تلقائيًا حتى لو تغيّر ترتيبها، ويتجاهل المستندات المكررة ويحدّث حالة المستند إذا تغيرت (مثل الإلغاء).', 'راجع «لوحة التحكم»: الرصيد، والمواعيد، والتنبيهات.', 'إذا ظهر «موردون جدد غير مصنفين» صنّفهم من «تصنيف الموردين».', 'إذا ظهرت فواتير غير موجّهة وجّهها من «المشتريات والإدراج».']],
-    ['القيمة المضافة', ['الرصيد = الرصيد الافتتاحي + ضريبة المدخلات المدرجة − ضريبة المخرجات (ق.م + ضريبة الجدول + ضريبة الإيصالات) + المدفوعات والتسويات.', 'الموجب رصيد دائن مرحّل لصالح الشركة، والسالب مبلغ مطلوب سداده.', 'إذا انخفض الرصيد عن حد الأمان يظهر تنبيه برتقالي، وإذا انخفض عن حد الخطر يظهر تنبيه أحمر مع قيمة المشتريات المطلوبة لتغطية العجز.', 'عند السداد سجّل المبلغ في «المدفوعات والتسويات».']],
-    ['إدراج فواتير المشتريات', ['الأصل أن تُدرج فاتورة المشتريات في فترة تاريخها.', 'لتأجيل فاتورة اختر «لم يُدرج (محجوزة)»، ثم اختر الفترة التي أُدرجت فيها فعلًا عند الإدراج.', 'تظهر الفاتورة غير المدرجة بحالة «انتهت مدة الإدراج» بعد مرور المدة المحددة في الإعدادات.']],
-    ['الخصم والإضافة', ['يُحتسب الخصم على صافي المشتريات الصحيحة من الموردين المصنفين «خاضع للخصم» بالنسبة الافتراضية أو النسبة الخاصة بالمورد.', 'الموردون على نظام الدفعات المقدمة لا يُخصم منهم، ويُصنَّف المورد لكل سنة لأن موقفه قد يتغير.', 'يعرض «بيان الخصم ربع السنوي» تفاصيل كل مورد في الربع المختار لتجهيز النموذج 41.']],
-    ['النظام المبسط', ['رقم الأعمال = صافي فواتير المبيعات + صافي الإيصالات دون ضريبة.', 'تُحسب الضريبة النسبية بسعر الشريحة على إجمالي رقم الأعمال، ويُخصم منها خصم العملاء تحت حساب الضريبة، وتُضاف المساهمة التكافلية.', 'ينبّه البرنامج عند اقتراب رقم الأعمال من الحد وقبل انتهاء شهادة التيسيرات.']],
-    ['التشغيل والبيانات', ['يعمل البرنامج على جهاز المكتب بتشغيل START_SERVER.bat، ويُفتح من أي جهاز على نفس الشبكة.', 'تُحفظ البيانات في المجلد data مع نسخة احتياطية يومية تلقائية في data\\backups.', 'زر «نسخة احتياطية» في «الشركات والإعدادات» ينزّل ملفًا كاملًا بالبيانات.', 'الاختصارات: F1 القائمة، F2 المساعد الذكي، F3 لوحة التحكم، F4 الاستيراد، F6 الإقرار، F7 المشتريات، F9 الطباعة، Esc إغلاق.']]];
+    ['أولًا: التشغيل الدوري', [
+      'تنزيل كشف المستندات الإلكترونية (الفواتير والإشعارات الدائنة والمدينة) بصيغة Excel من بوابة منظومة الفاتورة الإلكترونية، عن الفترة المطلوبة أو منذ بدء التسجيل في المنظومة.',
+      'فتح شاشة «استيراد ملفات البوابة» وإدراج الملف كما ورد من البوابة دون أي تعديل؛ إذ يتعرّف النظام على الأعمدة آليًا ولو اختلف ترتيبها، ويستبعد المستندات المكررة، ويحدّث حالة المستند عند تغيّرها (كالإلغاء أو الرفض).',
+      'مراجعة «لوحة التحكم» للوقوف على رصيد ضريبة القيمة المضافة، ومواعيد تقديم الإقرارات والسداد، والتنبيهات القائمة.',
+      'تصنيف الموردين الجدد من شاشة «تصنيف الموردين» متى ظهر تنبيه «موردون جدد غير مصنفين».',
+      'توجيه فواتير المشتريات غير الموجّهة إلى المشروعات (مراكز التكلفة) من شاشة «المشتريات والإدراج».']],
+    ['ثانيًا: البحث والتصفية', [
+      'تتيح شاشات «المشتريات والإدراج» و«المبيعات» و«الإيصالات الإلكترونية» تصفية المستندات بالفترة (من تاريخ — إلى تاريخ)، وبالمورد أو العميل، وبحالة المستند، وبالمشروع.',
+      'تقبل خانة البحث اسم المورد أو العميل، أو الرقم الداخلي للمستند، أو الرقم الإلكتروني (UUID)، أو رقم التسجيل الضريبي.',
+      'يُلغى أثر التصفية بزر «مسح»، ويُصدَّر الناتج المصفّى بزر «Excel» أو يُطبع بزر «PDF».',
+      'يُختار المكلَّف (الشركة) محل العمل من القائمة المنسدلة أعلى الشاشة، وتُعرض جميع البيانات والأرصدة الخاصة به وحده.']],
+    ['ثالثًا: ضريبة القيمة المضافة', [
+      'الرصيد الضريبي = الرصيد الافتتاحي + ضريبة المدخلات المدرجة − ضريبة المخرجات (ضريبة القيمة المضافة + ضريبة الجدول + ضريبة الإيصالات الإلكترونية) + المبالغ المسددة والتسويات.',
+      'الرصيد الموجب رصيد دائن يُرحَّل إلى الفترة التالية لصالح المكلَّف، والرصيد السالب ضريبة مستحقة واجبة السداد لمصلحة الضرائب.',
+      'إذا انخفض الرصيد الدائن عن حد الأمان ظهر تنبيه برتقالي، وإذا انخفض عن حد الخطر ظهر تنبيه أحمر مقرونًا بقيمة المشتريات اللازمة لتغطية العجز.',
+      'تُقيَّد كل عملية سداد أو تسوية في شاشة «المدفوعات والتسويات» محددًا نوعها وفترتها ومبلغها.']],
+    ['رابعًا: إدراج فواتير المشتريات', [
+      'الأصل أن تُدرج ضريبة المدخلات في إقرار الفترة التي صدرت فيها الفاتورة.',
+      'لتأجيل الإدراج يُختار «لم يُدرج (محجوزة)»، ثم تُحدَّد عند الإدراج الفعلي فترة الإقرار التي أُدرجت فيها.',
+      'تسقط أحقية خصم ضريبة المدخلات غير المدرجة بانقضاء المدة المحددة في الإعدادات، وتظهر الفاتورة عندئذ بحالة «انتهت مدة الإدراج».']],
+    ['خامسًا: الخصم والإضافة', [
+      'يُحتسب الخصم تحت حساب الضريبة على صافي المشتريات الصحيحة من الموردين المصنفين «خاضع للخصم»، بالنسبة الافتراضية أو بالنسبة الخاصة بالمورد.',
+      'لا يُخصم من الموردين الخاضعين لنظام الدفعات المقدمة، ويُصنَّف المورد عن كل سنة على حدة لاحتمال تغيّر موقفه.',
+      'يعرض «بيان الخصم ربع السنوي» تفصيل المبالغ المخصومة لكل مورد في الربع المختار تمهيدًا لإعداد النموذج 41.']],
+    ['سادسًا: نظام المشروعات الصغيرة (المبسط)', [
+      'رقم الأعمال = صافي فواتير المبيعات + صافي الإيصالات الإلكترونية، دون الضريبة.',
+      'تُحتسب الضريبة النسبية بسعر الشريحة على إجمالي رقم الأعمال، ويُستنزل منها ما خصمه العملاء تحت حساب الضريبة، وتُضاف إليها المساهمة التكافلية.',
+      'ينبّه النظام عند اقتراب رقم الأعمال من الحد الأقصى للنظام، وقبل انتهاء سريان شهادة التيسيرات.']],
+    ['سابعًا: الاستخدام على الهاتف المحمول', [
+      'يُعرض زر «☰ كل الشاشات» أعلى الصفحة، وبالضغط عليه تظهر جميع شاشات النظام، وتُغلق القائمة تلقائيًا بعد اختيار الشاشة.',
+      'خانة «المساعد الذكي» أسفل اسم الشركة، ويُكتب فيها الاستفسار، مثل: ما الرصيد الحالي؟ أو: كيف أسجّل سدادًا؟',
+      'تُسحب الجداول العريضة أفقيًا داخل إطارها لعرض باقي الأعمدة.']],
+    LOCAL ? ['ثامنًا: حفظ البيانات في هذه النسخة', [
+      'تعمل هذه النسخة من المتصفح دون تثبيت، وتُحفظ بياناتها على هذا الجهاز وفي هذا المتصفح فقط، ولا تُرسل إلى أي خادم.',
+      'يُستحسن تنزيل «نسخة احتياطية» من شاشة «الشركات والإعدادات» بعد كل استيراد، إذ تُفقد البيانات عند مسح بيانات المتصفح.',
+      'تُستعاد البيانات على الجهاز نفسه أو على جهاز آخر بزر «استعادة نسخة».',
+      'اختصارات لوحة المفاتيح: F1 دليل الاستخدام، F2 المساعد الذكي، F3 لوحة التحكم، F4 الاستيراد، F6 الإقرار، F7 المشتريات، F9 الطباعة، Esc الإغلاق.']] :
+    ['ثامنًا: التشغيل وحفظ البيانات', [
+      'يعمل النظام على جهاز المكتب بتشغيل الملف START_SERVER.bat، ويمكن فتحه من أي جهاز متصل بالشبكة الداخلية نفسها.',
+      'تُحفظ البيانات في المجلد data، مع نسخة احتياطية يومية تلقائية في المجلد data\\backups.',
+      'يُنزِّل زر «نسخة احتياطية» في شاشة «الشركات والإعدادات» ملفًا كاملًا بجميع البيانات.',
+      'اختصارات لوحة المفاتيح: F1 دليل الاستخدام، F2 المساعد الذكي، F3 لوحة التحكم، F4 الاستيراد، F6 الإقرار، F7 المشتريات، F9 الطباعة، Esc الإغلاق.']]];
   return head('دليل الاستخدام', '') + s.map(x => `<div class="card" style="margin-bottom:12px"><h3>${x[0]}</h3><ol>${x[1].map(l => `<li style="margin:4px 0">${esc(l)}</li>`).join('')}</ol></div>`).join('') + devBlock();
 }
 
@@ -546,6 +594,7 @@ async function etaCall(act, body) {
 }
 function pgEta() {
   const c = co(); if (!c) return pgEmpty();
+  if (LOCAL) return head('الربط المباشر مع منظومة الفاتورة والإيصال الإلكتروني', '') + '<div class="al info">ℹ️ هذه النسخة تعمل من المتصفح، وتُحفظ بياناتها على هذا الجهاز فقط ولا تُرسل إلى أي خادم. ويتطلب الربط المباشر مع المنظومة النسخة المثبتة على جهاز المكتب، لأن بيانات الربط (Client ID / Client Secret) يجب أن تُحفظ محليًا على الجهاز ولا تمر عبر المتصفح. تُطلب النسخة المثبتة من المطوّر، والربط اختياري؛ ويعمل البرنامج كاملًا باستيراد ملفات البوابة.</div>' + devBlock();
   if (STATIC) return head('الربط المباشر مع منظومة الفاتورة والإيصال الإلكتروني', '') + '<div class="al info">ℹ️ هذه نسخة عرض ببيانات توضيحية. يتاح الربط المباشر في النسخة المثبتة لدى الشركة فقط، وهو اختياري؛ ويعمل البرنامج كاملًا باستيراد ملفات البوابة.</div>' + devBlock();
   return head('الربط المباشر مع منظومة الفاتورة والإيصال الإلكتروني', 'يسحب البرنامج الفواتير والإشعارات (الصادرة والواردة) والإيصالات مباشرةً من المنظومة عبر واجهات الربط الرسمية لمصلحة الضرائب، دون تنزيل ملفات ودون أي إضافة للمتصفح.') +
   `<div class="grid g2">
@@ -611,7 +660,7 @@ function render() {
   if (PAGE === 'import') bindImport();
   if (PAGE === 'dash' && co()) { if (document.fonts && document.fonts.ready) document.fonts.ready.then(mount3D); else mount3D(); }
   if (PAGE === 'eta' && !STATIC) etaLoad();
-  if (STATIC && !$('#demoBar')) { const b = document.createElement('div'); b.id = 'demoBar'; b.style.cssText = 'position:fixed;top:66px;left:50%;transform:translateX(-50%);background:#fff4d6;color:#7a5410;border:1px solid #e3c47a;border-radius:20px;padding:4px 16px;font-weight:700;font-size:12px;z-index:60'; b.textContent = 'نسخة عرض ببيانات توضيحية — التعديلات لا تُحفظ'; document.body.prepend(b); }
+  if (STATIC && !$('#demoBar')) { const b = document.createElement('div'); b.id = 'demoBar'; b.style.cssText = 'position:fixed;top:66px;left:50%;transform:translateX(-50%);background:#fff4d6;color:#7a5410;border:1px solid #e3c47a;border-radius:20px;padding:4px 16px;font-weight:700;font-size:12px;z-index:60'; b.textContent = LOCAL ? ('نسخة اختبار خاصة' + (ED.owner ? ' — ' + ED.owner : '') + ' — البيانات محفوظة على هذا الجهاز فقط') : 'نسخة عرض ببيانات توضيحية — التعديلات لا تُحفظ'; document.body.prepend(b); }
   document.title = 'DEEB TAX – ' + ((PAGES.find(p => p.id === PAGE) || {}).t || '') + (co() ? ' – ' + co().name : '');
 }
 document.addEventListener('keydown', e => {
