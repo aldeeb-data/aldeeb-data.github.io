@@ -192,7 +192,11 @@ function mount3D() {
   try { if (g) { g.innerHTML = ''; Dash3D.gauge(g, c, R.curBal); } } catch (e) { console.error(e); if (g) g.innerHTML = gaugeSVG(c, R.curBal); }
   try { if (ch) { ch.innerHTML = ''; if (!Dash3D.bars(ch, R.periods, { short: p => p.label.indexOf('الربع') === 0 ? 'ر' + Math.ceil(E.parts(p.p).m / 3) + '-' + E.parts(p.p).y : p.label.replace(/ (\d{4})$/, ' $1').split(' ')[0] })) ch.innerHTML = '<div class="muted">لا توجد فترات بعد</div>'; } } catch (e) { console.error(e); if (ch) ch.innerHTML = '<div class="chart">' + chartSVG(R.periods) + '</div>'; }
 }
-function pgEmpty() { return head('مرحبًا بك في DEEB TAX', 'ابدأ بإضافة شركتك من شاشة «الشركات والإعدادات»، ثم استورد ملف البوابة.') + `<button class="btn pri" onclick="go('cos')" title="إضافة شركة">⚙️ إضافة شركة</button>` + devBlock(); }
+function pgEmpty() {
+  if (ED.office) return head('مرحبًا بك في DEEB TAX — نسخة مكاتب المحاسبة', 'تتيح هذه النسخة متابعة الموقف الضريبي لعدد غير محدود من شركات العملاء، لكل شركة نظامها الضريبي ورقم تسجيلها وحدودها ومواعيدها المستقلة.') +
+    `<div class="grid g3" style="margin:14px 0"><div class="card"><h3>١. إضافة شركات العملاء</h3><div class="muted">من «الشركات والإعدادات» ← «+ شركة جديدة»: الاسم، ورقم التسجيل الضريبي، والنظام الضريبي، والرصيد الافتتاحي، وتاريخ بداية الحساب.</div></div><div class="card"><h3>٢. استيراد ملفات البوابة</h3><div class="muted">يُنزَّل كشف المستندات من بوابة الفاتورة الإلكترونية لكل شركة، ويُستورد كما هو؛ ويرفض النظام أي ملف لا يخص الشركة المختارة.</div></div><div class="card"><h3>٣. المراجعة والمطابقة</h3><div class="muted">تُراجع لوحة التحكم والإقرار والخصم والإضافة لكل شركة، ويُنتقل بين الشركات من القائمة أعلى الشاشة.</div></div></div>` +
+    `<button class="btn pri" onclick="go('cos')" title="إضافة شركة عميل">🏢 إضافة شركة عميل</button>` + devBlock();
+  return head('مرحبًا بك في DEEB TAX', 'ابدأ بإضافة شركتك من شاشة «الشركات والإعدادات»، ثم استورد ملف البوابة.') + `<button class="btn pri" onclick="go('cos')" title="إضافة شركة">⚙️ إضافة شركة</button>` + devBlock(); }
 
 /* ===================== الاستيراد ===================== */
 function pgImport() {
@@ -660,7 +664,7 @@ function render() {
   if (PAGE === 'import') bindImport();
   if (PAGE === 'dash' && co()) { if (document.fonts && document.fonts.ready) document.fonts.ready.then(mount3D); else mount3D(); }
   if (PAGE === 'eta' && !STATIC) etaLoad();
-  if (STATIC && !$('#demoBar')) { const b = document.createElement('div'); b.id = 'demoBar'; b.style.cssText = 'position:fixed;top:66px;left:50%;transform:translateX(-50%);background:#fff4d6;color:#7a5410;border:1px solid #e3c47a;border-radius:20px;padding:4px 16px;font-weight:700;font-size:12px;z-index:60'; b.textContent = LOCAL ? ('نسخة اختبار خاصة' + (ED.owner ? ' — ' + ED.owner : '') + ' — البيانات محفوظة على هذا الجهاز فقط') : 'نسخة عرض ببيانات توضيحية — التعديلات لا تُحفظ'; document.body.prepend(b); }
+  if (STATIC && !$('#demoBar')) { const b = document.createElement('div'); b.id = 'demoBar'; b.style.cssText = 'position:fixed;top:66px;left:50%;transform:translateX(-50%);background:#fff4d6;color:#7a5410;border:1px solid #e3c47a;border-radius:20px;padding:4px 16px;font-weight:700;font-size:12px;z-index:60'; b.textContent = LOCAL ? ('نسخة اختبار خاصة' + (ED.owner ? ' — ' + ED.owner : '') + ' — البيانات محفوظة على هذا الجهاز فقط') : 'نسخة عرض ببيانات توضيحية — التعديلات لا تُحفظ'; const g = document.querySelector('header .grow'); if (g && innerWidth > 900) { b.style.cssText = 'background:#fff4d6;color:#7a5410;border:1px solid #e3c47a;border-radius:14px;padding:3px 12px;font-weight:700;font-size:12px;text-align:center;line-height:1.5;margin:0 10px;max-width:100%'; g.style.cssText = 'flex:1;display:flex;justify-content:center;min-width:0'; g.appendChild(b); } else document.body.prepend(b); }
   document.title = 'DEEB TAX – ' + ((PAGES.find(p => p.id === PAGE) || {}).t || '') + (co() ? ' – ' + co().name : '');
 }
 document.addEventListener('keydown', e => {
