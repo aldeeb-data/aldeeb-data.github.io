@@ -18,7 +18,7 @@
     const d2 = new T.DirectionalLight(0xe9c977, 0.8); d2.position.set(-6, 2, 4); scene.add(d2);
     const p = new T.PointLight(0xe9c977, 1.2, 30); p.position.set(0, 3, 5); scene.add(p);
     const a = { renderer, scene, camera, el, raf: 0 };
-    a.ro = new ResizeObserver(() => { const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return; renderer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); });
+    a.ro = new ResizeObserver(() => { const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return; renderer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); if (a.fit) a.fit(); });
     a.ro.observe(el); ACTIVE.push(a); return a;
   }
   const ease = t => 1 - Math.pow(1 - t, 3);
@@ -73,7 +73,8 @@
     const n = P.length, gap = 1.35, W = (n - 1) * gap; const H = 4.4;
     const mx = Math.max(1, ...P.map(p => Math.max(p.out, p.inp))); const bmx = Math.max(1, ...P.map(p => Math.abs(p.bal)));
     const g = new T.Group(); scene.add(g);
-    camera.position.set(0, 3.6, W * 0.46 + 4.2); camera.lookAt(0, 1.6, 0);
+    a.fit = () => { const z0 = W * 0.46 + 4.2, t = Math.tan(T.MathUtils.degToRad(19)), hw = W / 2 + 1.2; const z = Math.max(z0, hw / (t * camera.aspect) + 1.0); const k = z / z0; camera.position.set(0, 3.6 * Math.min(k, 1.6), z); camera.lookAt(0, 1.6, 0); };
+    a.fit();
     /* الأرضية والشبكة */
     const floor = new T.Mesh(new T.BoxGeometry(W + 2.4, 0.12, 3.2), new T.MeshStandardMaterial({ color: 0x151a27, metalness: 0.5, roughness: 0.5 })); floor.position.y = -0.06; g.add(floor);
     const edge = new T.Mesh(new T.BoxGeometry(W + 2.5, 0.04, 3.3), new T.MeshStandardMaterial({ color: 0xc9a24e, metalness: 1, roughness: 0.3 })); edge.position.y = -0.13; g.add(edge);

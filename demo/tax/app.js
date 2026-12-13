@@ -134,7 +134,7 @@ function pgDash() {
   const b = R.curBal; const lvl = R.alertLvl;
   const bannerTxt = lvl === 'due' ? `مطلوب سداد: ${money(-b)} ج لمصلحة الضرائب` : lvl === 'crit' ? `الرصيد الدائن ${money(b)} ج — تحت حد الخطر ${int(c.critBal)}` : lvl === 'low' ? `الرصيد الدائن ${money(b)} ج — تحت حد الأمان ${int(c.minBal)}` : `الرصيد آمن: ${money(b)} ج لصالح الشركة — أعلى من حد الأمان ${int(c.minBal)}`;
   const last = R.periods.slice().reverse().find(p => p.out || p.inp || p.salesCount || p.recCount) || R.last; const per = c.vatPeriod === 'quarterly' ? 'الربع' : 'الشهر';
-  const dl = R.deadlines.map(d => `<tr><td style="white-space:normal;min-width:190px">${esc(d.label)}</td><td class="n">${dt(d.date)}</td><td class="n">${money(d.amount)}</td><td>${d.days < 0 ? `<span class="pill p-r">متأخر ${-d.days} يومًا</span>` : d.days <= 15 ? `<span class="pill p-a">متبقٍ ${d.days} يومًا</span>` : `<span class="pill p-g">متبقٍ ${d.days} يومًا</span>`}</td></tr>`).join('');
+  const dl = R.deadlines.map(d => `<tr><td class="dlb">${esc(d.label)}</td><td class="n">${dt(d.date)}</td><td class="n">${money(d.amount)}</td><td>${d.days < 0 ? `<span class="pill p-r">متأخر ${-d.days} يومًا</span>` : d.days <= 15 ? `<span class="pill p-a">متبقٍ ${d.days} يومًا</span>` : `<span class="pill p-g">متبقٍ ${d.days} يومًا</span>`}</td></tr>`).join('');
   const T = R.totals; const cy = R.ty.find(t => t.y === E.parts(R.today).y);
   const k = (cls, l, v, s) => `<div class="kpi tilt ${cls}"><div class="l">${l}</div><div class="v num">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
   return `<div class="d3">` + head('لوحة التحكم', '') +
@@ -142,7 +142,7 @@ function pgDash() {
       <div class="bdev"><div>Developed and provided by : <b>Mohammad Aldeeb</b> — ALDEEB Data Analysis</div><div class="chips3"><a href="https://${DEV.site}" target="_blank" title="الموقع">🌐 ${DEV.site}</a><a href="https://wa.me/2${DEV.whatsapp}" target="_blank" title="واتساب">💬 ${DEV.whatsapp}</a><a href="tel:${DEV.mobile}" title="اتصال">📞 ${DEV.mobile}</a><a href="mailto:${DEV.email}" title="البريد الإلكتروني">✉️ ${DEV.email}</a></div></div></div>` +
     `<div class="bar noprint" style="margin-top:12px"><span class="grow"></span><button class="btn pri" onclick="go('import')" title="استيراد ملف جديد من بوابة الفاتورة الإلكترونية (F4)">📥 استيراد ملف البوابة</button><button class="btn sm" onclick="window.print()" title="طباعة لوحة التحكم أو حفظها PDF (F9)">🖨 PDF</button></div>` +
     `<div class="banner ${lvl}">${lvl === 'ok' ? '🟢' : lvl === 'low' ? '🟠' : '🔴'} ${bannerTxt}<small>${last ? 'آخر فترة: ' + esc(last.label) : ''}</small></div>` +
-    `<div class="grid" style="grid-template-columns:minmax(330px,420px) 1fr">
+    `<div class="grid dgTop">
       <div class="card glass gwrap"><h3>عداد رصيد القيمة المضافة</h3><div id="g3d" class="stage3d" style="height:260px">${gaugeSVG(c, b)}</div>
         <div class="gval ${b >= c.minBal ? 'ok' : b >= 0 ? 'low' : 'due'}"><span class="num">${money(b)}</span><small>${b >= 0 ? 'ج لصالح الشركة' : 'ج مستحق لمصلحة الضرائب'}</small></div>
         <div class="glegend"><span><i style="background:#c0392b"></i>خطر &lt; ${int(c.critBal)}</span><span><i style="background:#e08a1e"></i>تحت الحد &lt; ${int(c.minBal)}</span><span><i style="background:#1e9e5a"></i>آمن</span></div>
@@ -156,8 +156,8 @@ function pgDash() {
         </div>
       </div>
     </div>` +
-    `        <div class="grid" style="grid-template-columns:1.25fr 1fr;margin-top:14px">
-          <div class="card glass"><h3>⏰ المواعيد والمستحقات</h3><table class="t"><thead><tr><th>البند</th><th class="n">آخر موعد</th><th class="n">المبلغ</th><th>الموقف</th></tr></thead><tbody>${dl || '<tr><td colspan="4" class="muted">لا توجد مواعيد قادمة</td></tr>'}</tbody></table></div>
+    `        <div class="grid dgRow">
+          <div class="card glass"><h3>⏰ المواعيد والمستحقات</h3><div class="hscroll"><table class="t"><thead><tr><th>البند</th><th class="n">آخر موعد</th><th class="n">المبلغ</th><th>الموقف</th></tr></thead><tbody>${dl || '<tr><td colspan="4" class="muted">لا توجد مواعيد قادمة</td></tr>'}</tbody></table></div></div>
           <div class="card glass"><h3>🔔 التنبيهات</h3><div class="alerts">${R.alerts.length ? R.alerts.map(a => `<div class="al ${a.lvl}">${a.lvl === 'red' ? '⛔' : a.lvl === 'amber' ? '⚠️' : 'ℹ️'} ${esc(a.text)}</div>`).join('') : '<div class="al ok">✓ لا توجد تنبيهات — الموقف الضريبي سليم</div>'}</div></div>
         </div>
 ` +
@@ -608,7 +608,7 @@ function render() {
   if (PAGE === 'import') bindImport();
   if (PAGE === 'dash' && co()) { if (document.fonts && document.fonts.ready) document.fonts.ready.then(mount3D); else mount3D(); }
   if (PAGE === 'eta' && !STATIC) etaLoad();
-  if (STATIC && !$('#demoBar')) { const b = document.createElement('div'); b.id = 'demoBar'; b.style.cssText = 'position:fixed;top:66px;left:50%;transform:translateX(-50%);background:#fff4d6;color:#7a5410;border:1px solid #e3c47a;border-radius:20px;padding:4px 16px;font-weight:700;font-size:12px;z-index:60'; b.textContent = 'نسخة عرض ببيانات توضيحية — التعديلات لا تُحفظ'; document.body.appendChild(b); }
+  if (STATIC && !$('#demoBar')) { const b = document.createElement('div'); b.id = 'demoBar'; b.style.cssText = 'position:fixed;top:66px;left:50%;transform:translateX(-50%);background:#fff4d6;color:#7a5410;border:1px solid #e3c47a;border-radius:20px;padding:4px 16px;font-weight:700;font-size:12px;z-index:60'; b.textContent = 'نسخة عرض ببيانات توضيحية — التعديلات لا تُحفظ'; document.body.prepend(b); }
   document.title = 'DEEB TAX – ' + ((PAGES.find(p => p.id === PAGE) || {}).t || '') + (co() ? ' – ' + co().name : '');
 }
 document.addEventListener('keydown', e => {
