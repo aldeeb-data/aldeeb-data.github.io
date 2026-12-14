@@ -383,6 +383,7 @@ try{const es=new EventSource('https://ntfy.sh/'+OT+'/sse');es.onmessage=e=>{try{
 #vkb button:active{background:#f2b705}#vkb .f{background:#444;color:#fff;font-size:16px}#vkb .o{background:#1e8e3e;color:#fff;font-size:18px}#vkb .s{flex:4;font-size:16px}
 #vkb.num button{height:62px;font-size:26px}
 body.vkon{padding-bottom:300px}
+#vkb button.pr{filter:brightness(.8);transform:scale(.96)}
 </style>
 <script>
 (function(){
@@ -403,8 +404,8 @@ body.vkon{padding-bottom:300px}
  function hide(){vk&&vk.classList.remove('on');document.body.classList.remove('vkon');t=null}
  function show(e){t=e;draw()}
  function init(){vk=document.createElement('div');vk.id='vkb';document.body.appendChild(vk);
-  ['pointerdown','mousedown','touchstart'].forEach(function(ev){vk.addEventListener(ev,function(e){e.preventDefault()},{passive:false})});
-  vk.addEventListener('click',function(e){var x=e.target.closest('[data-a]');if(!x)return;var a=x.dataset.a;
+  ['mousedown','touchstart','touchend'].forEach(function(ev){vk.addEventListener(ev,function(e){e.preventDefault()},{passive:false})});
+  vk.addEventListener('pointerdown',function(e){e.preventDefault();var x=e.target.closest('[data-a]');if(!x)return;var a=x.dataset.a;x.classList.add('pr');setTimeout(function(){x.classList.remove('pr')},120);
    if(a.indexOf('c:')===0)put(a.slice(2));else if(a==='bk')bk();else if(a==='lang'){lang=lang==='ar'?'en':'ar';draw()}else if(a==='hide'||a==='ent'){var e2=t;hide();if(e2)e2.blur()}
    if(t&&document.activeElement!==t)t.focus()});
   document.addEventListener('pointerdown',function(e){if(e.pointerType==='touch'||e.pointerType==='pen')lastTouch=Date.now()},true);
