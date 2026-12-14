@@ -147,7 +147,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
     <div class="f"><b>منيو بالأقسام</b>تبويبات وبحث فوري وصور لكل صنف.</div>
     <div class="f"><b>تخصيص الطلب</b>الحجم والإضافات والملاحظات لكل صنف.</div>
     <div class="f"><b>سلة ذكية</b>تعديل الكميات وكوبونات الخصم والتوصيل المجاني.</div>
-    <div class="f"><b>الطلب عبر واتساب</b>تصل الفاتورة كاملة إلى رقم المطعم مباشرة.</div>
+    <div class="f"><b>الطلب عبر واتساب</b>يصل طلبك لكاشير المطعم مباشرة.</div>
     <div class="f"><b>تتبّع الطلب</b>مراحل حيّة من التأكيد حتى باب العميل.</div>
     <div class="f"><b>عروض ونقاط ولاء</b>بانرات العروض ونظام نقاط يعيد العميل.</div>
     <div class="f"><b>توصيل أو استلام</b>اختيار الفرع وطريقة الدفع عند الطلب.</div>
@@ -291,19 +291,10 @@ function waURL(o){const L=['طلب جديد — مروان السوري',...o.it
 function waLink(){const T=totals();const nm=($('#nm')||{}).value||'';const place=mode==='del'?'توصيل إلى: '+(($('#addr')||{}).value||'—'):'استلام من: '+(($('#br')||{}).value||'');
 const lines=['طلب جديد — مروان السوري',...cart.map(x=>`• ${x.qty}× ${x.m.n}${x.opts?' ('+x.opts+')':''}${x.note?' — '+x.note:''} = ${x.unit*x.qty} ج`),'المجموع: '+T.s+' ج',T.disc?'الخصم: '+T.disc+' ج':'','التوصيل: '+T.fee+' ج','الإجمالي: '+T.t+' ج',place,'العميل: '+(nm||'—')].filter(Boolean);
 const a=$('#send');if(a)a.href='https://wa.me/'+WA+'?text='+encodeURIComponent(lines.join('\n'))}
-function trackSheet(){open(`<h2>تتبّع طلبك</h2><p style="color:var(--mute);margin:4px 0 10px">طلب رقم #${1000+Math.floor(Math.random()*9000)}</p>
-<div class="trk"><svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice"><g stroke="#1c2420" stroke-width="14"><path d="M0 60H400M0 170H400M90 0V250M260 0V250"/></g><g stroke="#232c27" stroke-width="6"><path d="M0 120H400M180 0V250M340 0V250"/></g>
-<path id="rt" d="M60 210 L90 170 L90 120 L180 120 L180 60 L260 60 L330 40" fill="none" stroke="#E0242D44" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<path id="rt2" d="M60 210 L90 170 L90 120 L180 120 L180 60 L260 60 L330 40" fill="none" stroke="#E0242D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 1000"/>
-<circle cx="60" cy="210" r="13" fill="#ff6a2b"/><text x="60" y="215" font-size="13" text-anchor="middle" fill="#fff">م</text>
-<circle cx="330" cy="40" r="13" fill="#f3f1ea"/><text x="330" y="45" font-size="13" text-anchor="middle" fill="#121513">ب</text>
-<g id="rider"><circle r="11" fill="#E0242D" stroke="#fff" stroke-width="3"/></g></svg></div>
-<div class="eta"><div><small style="color:var(--mute)">الوصول المتوقع خلال</small><br><strong id="eta" class="nw">28 دقيقة</strong></div><span class="open"><i></i>مباشر</span></div>
-<ol class="steps" id="st">${['تم استلام الطلب','المطبخ يجهّز طلبك على أصوله','الطيّار في الطريق إليك','تم التوصيل — بالهناء والشفاء'].map((s,i)=>`<li><i>${i+1}</i><span>${s}</span></li>`).join('')}</ol>`);
-const p=$('#rt2'),L=p.getTotalLength(),r=$('#rider');let t=0;const st=[...document.querySelectorAll('#st li')];
-const step=()=>{t=Math.min(1,t+.012);const d=L*t;p.setAttribute('stroke-dasharray',d+' 1000');const pt=p.getPointAtLength(d);r.setAttribute('transform',`translate(${pt.x} ${pt.y})`);
-const k=t<.15?0:t<.4?1:t<1?2:3;st.forEach((li,i)=>{li.className=i<k?'done':i===k?(k===3?'done':'now'):''});$('#eta').textContent=t>=1?'وصل الطلب':Math.max(1,Math.round(28*(1-t)))+' دقيقة';if(t>=1)clearInterval(tmr)};
-clearInterval(tmr);step();tmr=setInterval(step,120)}
+function trackSheet(){const last=(()=>{try{return JSON.parse(localStorage.getItem('mw_last')||'null')}catch(e){return null}})();
+open(`<h2>${last?'تم إرسال طلبك ✓':'طلباتك'}</h2>${last?`<p style="color:var(--mute);margin:4px 0 10px">رقم الطلب <b class="nw">#${last.id.slice(-5).toUpperCase()}</b> — ${new Date(last.ts).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</p>
+<div class="tst" style="background:var(--card);border-radius:14px;padding:14px;line-height:1.9">وصل طلبك لكاشير مطعم مروان السوري مباشرة، وهيتم تجهيزه فورًا.<br>لو احتجنا أي تأكيد هنكلمك على واتساب <b class="nw">${last.phone}</b>.<br>الإجمالي: <b class="nw">${money(last.total)}</b> — ${last.mode==='del'?'توصيل':'استلام من الفرع'}</div>`:'<p style="color:var(--mute)">لا يوجد طلب حديث من هذا الجهاز.</p>'}
+<div class="row" style="margin-top:12px"><a class="cta" href="https://wa.me/${WA}" target="_blank" rel="noopener">تواصل مع المطعم على واتساب</a></div>`)}
 document.addEventListener('click',e=>{const t=e.target.closest('button,a,.ov');if(!t)return;
 if(t.id==='ov'){close();return}
 if(t.dataset.o){itemSheet(+t.dataset.o);return}
@@ -327,7 +318,7 @@ if(!/^01[0125][0-9]{8}$/.test(ph)){$('#ph').focus();m.textContent='اكتب رق
 if(mode==='del'&&ad.length<6){$('#addr').focus();m.textContent='اكتب عنوان التوصيل بالتفصيل';m.className='msg err';return}
 const T=totals();const o={id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),src:'store',name:nm,phone:ph,mode,address:mode==='del'?ad:'',items:cart.map(x=>({n:x.m.n,q:x.qty,o:x.opts||'',note:x.note||'',p:x.unit})),sub:T.s,disc:T.disc,coupon:coupon||'',fee:T.fee,total:T.t,ts:Date.now()};
 t.disabled=true;t.textContent='جاري الإرسال…';
-sendOrder(o).then(()=>{cart.length=0;coupon=null;renderList();bar();trackSheet()}).catch(()=>{t.disabled=false;t.textContent='تأكيد وإرسال الطلب';waLink();const a=document.createElement('a');a.href=$('#send').dataset.wa||('https://wa.me/'+WA);m.innerHTML='تعذّر الإرسال المباشر — <a href="'+waURL(o)+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">اضغط هنا لإرسال الطلب على واتساب المطعم</a>';m.className='msg err'});return}
+sendOrder(o).then(()=>{try{localStorage.setItem('mw_last',JSON.stringify({id:o.id,ts:o.ts,phone:o.phone,total:o.total,mode:o.mode}))}catch(e){}cart.length=0;coupon=null;renderList();bar();trackSheet()}).catch(()=>{t.disabled=false;t.textContent='تأكيد وإرسال الطلب';waLink();const a=document.createElement('a');a.href=$('#send').dataset.wa||('https://wa.me/'+WA);m.innerHTML='تعذّر الإرسال المباشر — <a href="'+waURL(o)+'" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">اضغط هنا لإرسال الطلب على واتساب المطعم</a>';m.className='msg err'});return}
 if(t.id==='trackTop'){trackSheet();return}
 if(t.id==='shareBtn'){try{navigator.clipboard.writeText(location.href).then(()=>{t.style.background='#3d8a12'},()=>{})}catch(err){}return}
 });
