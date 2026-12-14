@@ -373,5 +373,46 @@ try{const es=new EventSource('https://ntfy.sh/'+OT+'/sse');es.onmessage=e=>{try{
 }
 
 </script>
+<style>
+#vkb{position:fixed;left:50%;bottom:-480px;transform:translateX(-50%);z-index:99999;background:#1b1b1b;border-radius:18px 18px 0 0;padding:8px;box-shadow:0 -6px 30px #0007;transition:bottom .18s;width:min(760px,100vw);direction:ltr;user-select:none;-webkit-user-select:none}
+#vkb.on{bottom:0}#vkb.num{width:min(360px,100vw)}
+#vkb .r{display:flex;gap:5px;justify-content:center;margin:5px 0}
+#vkb .p{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#vkb button{flex:1;min-width:0;height:52px;border:0;border-radius:11px;background:#fff;color:#111;font:700 22px Cairo,Tahoma,sans-serif;touch-action:manipulation}
+#vkb button:active{background:#f2b705}#vkb .f{background:#444;color:#fff;font-size:16px}#vkb .o{background:#1e8e3e;color:#fff;font-size:18px}#vkb .s{flex:4;font-size:16px}
+#vkb.num button{height:62px;font-size:26px}
+body.vkon{padding-bottom:300px}
+</style>
+<script>
+(function(){
+ var UA=navigator.userAgent,MOB=/Android|iPhone|iPad|iPod|Mobile/i.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ var FORCE=/[?&](kiosk|pos)=1/.test(location.search);
+ if(MOB&&!FORCE)return; /* phones & tablets already have their own keyboard */
+ var AR=[['ض','ص','ث','ق','ف','غ','ع','ه','خ','ح','ج'],['ش','س','ي','ب','ل','ا','ت','ن','م','ك','ط'],['ئ','ء','ؤ','ر','ى','ة','و','ز','ظ','د','ذ']],
+     EN=[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m','@','.']],NUM='1234567890'.split('');
+ var vk,t=null,lang='ar',lastTouch=0;
+ function isNum(e){var m=(e.getAttribute('inputmode')||'').toLowerCase();return e.type==='tel'||e.type==='number'||m==='numeric'||m==='tel'||m==='decimal'}
+ function ok(e){return e&&e.matches&&e.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea')&&!e.readOnly&&!e.disabled}
+ function b(l,a,c){return '<button type="button" class="'+(c||'')+'" data-a="'+a+'">'+l+'</button>'}
+ function put(x){var e=t;if(!e)return;try{var a=e.selectionStart,z=e.selectionEnd;e.setRangeText(x,a,z,'end')}catch(_){e.value+=x}e.dispatchEvent(new Event('input',{bubbles:true}))}
+ function bk(){var e=t;if(!e)return;try{var a=e.selectionStart,z=e.selectionEnd;if(a===z&&a>0)a--;e.setRangeText('',a,z,'end')}catch(_){e.value=e.value.slice(0,-1)}e.dispatchEvent(new Event('input',{bubbles:true}))}
+ function draw(){var h;if(isNum(t)){h='<div class="p">'+'123456789'.split('').map(function(c){return b(c,'c:'+c)}).join('')+b('⌫','bk','f')+b('0','c:0')+b('+','c:+')+'</div><div class="r">'+b('إخفاء ⌄','hide','f')+b('تم ✓','ent','o')+'</div>'}
+  else{var L=lang==='ar'?AR:EN;h='<div class="r">'+NUM.map(function(c){return b(c,'c:'+c)}).join('')+'</div>'+L.map(function(r){return '<div class="r">'+r.map(function(c){return b(c,'c:'+c)}).join('')+'</div>'}).join('')+'<div class="r">'+b(lang==='ar'?'EN':'ع','lang','f')+b('مسافة','c: ','s')+b('⌫','bk','f')+b('إخفاء ⌄','hide','f')+b('تم ✓','ent','o')+'</div>'}
+  vk.innerHTML=h;vk.classList.toggle('num',isNum(t));vk.classList.add('on');document.body.classList.add('vkon');setTimeout(function(){try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}},60)}
+ function hide(){vk&&vk.classList.remove('on');document.body.classList.remove('vkon');t=null}
+ function show(e){t=e;draw()}
+ function init(){vk=document.createElement('div');vk.id='vkb';document.body.appendChild(vk);
+  ['pointerdown','mousedown','touchstart'].forEach(function(ev){vk.addEventListener(ev,function(e){e.preventDefault()},{passive:false})});
+  vk.addEventListener('click',function(e){var x=e.target.closest('[data-a]');if(!x)return;var a=x.dataset.a;
+   if(a.indexOf('c:')===0)put(a.slice(2));else if(a==='bk')bk();else if(a==='lang'){lang=lang==='ar'?'en':'ar';draw()}else if(a==='hide'||a==='ent'){var e2=t;hide();if(e2)e2.blur()}
+   if(t&&document.activeElement!==t)t.focus()});
+  document.addEventListener('pointerdown',function(e){if(e.pointerType==='touch'||e.pointerType==='pen')lastTouch=Date.now()},true);
+  document.addEventListener('touchstart',function(){lastTouch=Date.now()},{capture:true,passive:true});
+  document.addEventListener('focusin',function(e){if(ok(e.target)&&(FORCE||Date.now()-lastTouch<1500||(t&&vk.classList.contains('on'))))show(e.target)});
+  document.addEventListener('focusout',function(){setTimeout(function(){if(!ok(document.activeElement))hide()},150)});
+  new MutationObserver(function(){if(t&&!document.body.contains(t))hide()}).observe(document.body,{childList:true,subtree:true})}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 </html>
