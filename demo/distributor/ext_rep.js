@@ -4,10 +4,10 @@
 let CAM = null;
 const myEmp = () => DB.employees.find(e => e.rep === REP.id && e.st !== 'left');
 const myAtt = () => { const e = myEmp(); return e ? byId('attend', e.id + '_' + TODAY()) : null; };
-function attStop() { if (!CAM) return; try { if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop()); } catch (e) { } if (CAM.w != null) navigator.geolocation.clearWatch(CAM.w); clearInterval(CAM.iv); CAM = null; }
+function attStop() { if (!CAM) return; try { if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop()); } catch (e) { } if (CAM.w != null) navigator.geolocation.clearWatch(CAM.w); clearInterval(CAM.iv); const g = CAM.gps; CAM = null; if (g && REP && GPSW == null) startGPS(); }
 function attCard(full) {
   const e = myEmp(); if (!e) return ''; const a = myAtt() || {}; if (!full && a.in) return '';
-  const th = s => s ? `<img src="${s}" style="width:46px;height:60px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-inline-start:6px">` : '';
+  const th = s => s ? `<img src="${esc(s)}" style="width:46px;height:60px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-inline-start:6px">` : '';
   if (!full) return `<div class="card" style="border:2px solid var(--acc)"><h3>📸 لم تسجّل حضورك اليوم</h3><button class="ok" style="width:100%" onclick="attStart('in')">تسجيل الحضور بالصورة</button></div>`;
   const c = comCalc(REP.id, TODAY().slice(0, 7)), h = handover(REP.id), need = +hrCfg().hand; const li = (ok, t) => `<div class="row"><span>${t}</span><b style="color:${ok ? 'var(--ok)' : 'var(--bad)'}">${ok ? '✅ تم' : '⏳ لم يتم'}</b></div>`;
   return `<div class="card"><h3>📸 حضوري وانصرافي</h3><div class="row"><span>الحضور</span><span><b>${a.in || '—'}</b>${th(a.inP)}</span></div><div class="row"><span>الانصراف</span><span><b>${a.out || '—'}</b>${th(a.outP)}</span></div>
@@ -23,8 +23,11 @@ async function attStart(k) {
   CAM = { k, pos: null, shot: null }; const me = CAM;
   $('#main').innerHTML = `<div class="card"><h3>📸 ${k === 'in' ? 'تسجيل الحضور' : 'تسجيل الانصراف'}</h3><div style="position:relative;background:#111;border-radius:14px;overflow:hidden;aspect-ratio:3/4"><video id="av" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video><img id="ai" hidden style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div><div id="ast" style="margin:10px 0;font-size:13.5px;line-height:1.8"></div><div class="btns" id="abt"></div></div>`;
   me.iv = setInterval(() => { if (!document.getElementById('av')) attStop(); }, 700); attDraw();
+  /* يتوقف تتبع خط السير مؤقتًا حتى تأخذ شاشة الحضور قراءة GPS جديدة */
+  if (GPSW != null) { navigator.geolocation.clearWatch(GPSW); GPSW = null; me.gps = true; }
   if (!navigator.geolocation) me.gerr = 'الجهاز لا يدعم تحديد الموقع.';
   else me.w = navigator.geolocation.watchPosition(p => { if (CAM !== me) return; me.gerr = ''; me.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy), ts: Date.now() }; attDraw(); }, x => { if (CAM !== me) return; me.gerr = x.code === 1 ? 'يرجى السماح بالموقع من إعدادات المتصفح.' : 'تعذر تحديد الموقع. افتح الـ GPS وقف في مكان مكشوف.'; attDraw(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 25000 });
+  if (!window.isSecureContext) { me.cerr = 'الكاميرا والموقع يعملان من الرابط الآمن (https) فقط. افتح التطبيق من رابط الشركة الآمن.'; return attDraw(); }
   try { const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 } }, audio: false }); if (CAM !== me) return s.getTracks().forEach(t => t.stop()); me.stream = s; $('#av').srcObject = s; }
   catch (x) { if (CAM !== me) return; me.cerr = 'تعذر فتح الكاميرا. اسمح بالكاميرا، وافتح الرابط من Chrome أو Safari وليس من داخل تطبيق آخر.'; }
   attDraw();
