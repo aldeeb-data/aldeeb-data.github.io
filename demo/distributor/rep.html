@@ -48,11 +48,11 @@ label{font-size:12.5px;color:var(--mut);display:block;margin:8px 0 3px}
 <nav class="bot" id="nav" hidden></nav>
 <script>window.DEEB_DEMO={slug:'distributor',title:'نظام شركات التوزيع DISTRIBUTOR ERP',short:'نظام شركات التوزيع – البيانات محفوظة على جهازك فقط',reset:function(){return typeof resetDemo==='function'?resetDemo():null},clearKeys:['madar_user','madar_rep','DEEB_DEMO_DIST_MAIN_v1','DEEB_DEMO_DIST_LIVE_v1','DEEB_DEMO_DIST_REV_v1','DEEB_DEMO_DIST_QUEUE_v1']};try{localStorage.setItem('madar_gps','sim')}catch(e){}</script>
 <script src="leaflet.js"></script>
-<script src="seed.js?v=20261215b"></script>
-<script src="core.js?v=20261215b"></script><script src="ext.js?v=20261215b"></script>
-<script src="deeb_std.js?v=20261215b"></script>
-<script src="deeb_ai.js?v=20261215b"></script>
-<script src="demo.js?v=20261215b"></script>
+<script src="seed.js?v=20261215c"></script>
+<script src="core.js?v=20261215c"></script><script src="ext.js?v=20261215c"></script><script src="ext_rep.js?v=20261215c"></script>
+<script src="deeb_std.js?v=20261215c"></script>
+<script src="deeb_ai.js?v=20261215c"></script>
+<script src="demo.js?v=20261215c"></script>
 <script>
 'use strict';
 let REP = null, P = 'today', F = null, MAP = null, GPSW = null, LASTGPS = null, CUR_C = null;
@@ -64,7 +64,7 @@ function hdr() {
   const net = MODE === 'local' ? '<span>وضع العرض المحلي</span>' : ONLINE ? '<span class="on">● متصل بالسيرفر</span>' : '<span class="off">● غير متصل – يعمل دون إنترنت</span>';
   $('#hst').innerHTML = net + (QUEUE.length ? `<span class="off">بانتظار المزامنة: ${QUEUE.length}</span>` : '') + `<span>${GPSW ? '📡 GPS فعلي' : '📍 GPS عند الزيارات'}</span><span>💰 العهدة ${money(repCustody(REP.id))}</span>`;
 }
-function go(p) { P = p; $$('nav.bot a').forEach(a => a.classList.toggle('on', a.dataset.p === p)); if (MAP) { MAP.remove(); MAP = null; } $('#main').innerHTML = (V[p] || V.today)(); (A[p] || (() => { }))(); hdr(); window.scrollTo(0, 0); }
+function go(p) { attStop(); P = p; $$('nav.bot a').forEach(a => a.classList.toggle('on', a.dataset.p === p)); if (MAP) { MAP.remove(); MAP = null; } $('#main').innerHTML = (['today', 'deliv', 'coll'].includes(p) ? attCard() : '') + (V[p] || V.today)(); (A[p] || (() => { }))(); hdr(); window.scrollTo(0, 0); }
 const V = {}, A = {};
 onData((cols, remote) => { hdr(); if (remote && (P === 'today' || P === 'van') && !(document.activeElement && document.activeElement.tagName === 'INPUT')) go(P); });
 
@@ -225,10 +225,7 @@ A.map = () => { MAP = L.map('rmap', { zoomAnimation: false, fadeAnimation: false
   if (pts.length) MAP.fitBounds(pts, { padding: [20, 20] }); };
 
 /* ===== المزيد ===== */
-function myEmp() { return DB.employees.find(e => e.rep === REP.id && e.st !== 'left'); }
-function attTap(k) { const e = myEmp(); const id = e.id + '_' + TODAY(); const d = new Date(), t = pad(d.getHours(), 2) + ':' + pad(d.getMinutes(), 2); const a = Object.assign({ id, emp: e.id, date: TODAY(), st: 'P', in: '', out: '' }, byId('attend', id) || {}); a.st = 'P'; a[k] = t; if (k === 'in') a.out = ''; a.src = 'rep'; if (LASTGPS) a.gps = [LASTGPS[0], LASTGPS[1]]; put('attend', a); toast(k === 'in' ? 'تم تسجيل حضورك ' + t : 'تم تسجيل انصرافك ' + t); go('more'); }
-function attCard() { const e = myEmp(); if (!e) return ''; const a = byId('attend', e.id + '_' + TODAY()) || {}; const p = payCalc(e, TODAY().slice(0, 7)); return `<div class="card"><h3>🕘 حضوري وانصرافي</h3><div class="row"><span>حضور اليوم</span><b>${a.in || '—'}</b></div><div class="row"><span>انصراف اليوم</span><b>${a.out || '—'}</b></div><div class="row"><span>أيام الحضور هذا الشهر</span><b>${p.pres}</b></div><div class="row"><span>عمولة وحوافز الشهر حتى الآن</span><b>${money(p.com)}</b></div><div class="btns" style="margin-top:8px">${a.in ? '' : '<button class="ok" onclick="attTap(\'in\')">تسجيل حضور</button>'}${a.in && !a.out ? '<button class="acc" onclick="attTap(\'out\')">تسجيل انصراف</button>' : ''}</div></div>`; }
-V.more = () => attCard() + `<div class="card"><h3>☰ الإعدادات</h3><label>مقاس الطابعة الحرارية المحمولة (Bluetooth)</label><div class="units">${['58', '80'].map(w => `<button class="${PRN() === w ? 'on' : ''}" onclick="localStorage.setItem('madar_prn','${w}');go('more')">${w} مم</button>`).join('')}</div>
+V.more = () => attCard(1) + `<div class="card"><h3>☰ الإعدادات</h3><label>مقاس الطابعة الحرارية المحمولة (Bluetooth)</label><div class="units">${['58', '80'].map(w => `<button class="${PRN() === w ? 'on' : ''}" onclick="localStorage.setItem('madar_prn','${w}');go('more')">${w} مم</button>`).join('')}</div>
   <div style="font-size:12.5px;color:var(--mut);margin-top:6px">الطباعة تتم عبر خدمة الطباعة في أندرويد مع تطبيق تشغيل الطابعة الحرارية (مثل RawBT) بعد إقران الطابعة بالبلوتوث، مع دعم كامل للنص العربي.</div>
   <label>تحديد الموقع</label><div class="units"><button class="${localStorage.getItem('madar_gps') !== 'sim' ? 'on' : ''}" onclick="localStorage.removeItem('madar_gps');location.reload()">GPS الفعلي</button><button class="${localStorage.getItem('madar_gps') === 'sim' ? 'on' : ''}" onclick="localStorage.setItem('madar_gps','sim');location.reload()">عند الزيارات فقط</button></div>
   <div style="font-size:12.5px;color:var(--mut);margin-top:6px">${window.isSecureContext && navigator.geolocation ? 'الجهاز يدعم التتبع اللحظي.' : 'التتبع الفعلي يتطلب فتح التطبيق من رابط آمن (HTTPS). يتم الآن تسجيل الموقع عند كل زيارة.'}</div>

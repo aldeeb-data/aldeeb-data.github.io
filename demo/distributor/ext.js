@@ -6,7 +6,7 @@ const isKg = it => !!(it && +it.kg);
 const uName = (it, u) => { it = typeof it === 'string' ? byId('items', it) : it; return u === 'piece' && isKg(it) ? 'كجم' : UNITS[u]; };
 
 /* ===== الموارد البشرية ===== */
-const HR_DEF = { days: 30, hours: 8, ot: 1.35, grace: 15, off: 5 };
+const HR_DEF = { days: 30, hours: 8, ot: 1.35, grace: 15, off: 5, radius: 10, acc: 30, hand: 1 };
 const hrCfg = () => Object.assign({}, HR_DEF, S().hr || {});
 const ATT = { P: 'حاضر', A: 'غائب', L: 'إجازة', U: 'إجازة بدون أجر', O: 'راحة' };
 const hm = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
@@ -20,12 +20,33 @@ function attCalc(emp, a) {
   if (o < i) o += 1440;
   const work = o - i; return { late, ot: Math.max(0, work - need) >= 30 ? Math.max(0, work - need) : 0, work };
 }
-function repCommission(repId, M) {
-  const r = byId('reps', repId); if (!r) return 0; const cm = S().commission; const t = (DB.targets.find(x => x.month === M && x.kind === 'rep' && x.rep === repId) || { amount: 0 }).amount;
-  const sh = DB.settlements.filter(s => s.rep === repId && s.date.startsWith(M) && s.diff < 0).reduce((x, s) => x - s.diff, 0);
-  if (!['van', 'presell'].includes(repKind(r))) return r2(-sh);
-  const a = DB.invoices.filter(i => i.date.startsWith(M) && creditRep(i) === repId).reduce((s, i) => s + (i.kind === 'S' ? i.total : -i.total), 0); const pct = t ? Math.round(100 * a / t) : 0;
-  return r2(Math.min(a, t) * cm.base / 100 + Math.max(0, a - t) * (cm.base + cm.over) / 100 + (pct >= 100 ? 3000 : pct >= 90 ? 1500 : 0) - sh);
+/* العمولة: على التحصيل الفعلي (نسبة عامة أو نسبة خاصة لكل مندوب) أو على المبيعات والمستهدف */
+const comCfg = () => Object.assign({ base: 1.5, over: 1, basis: 'collect', rate: 1 }, S().commission || {});
+const comRate = r => r.comRate != null && r.comRate !== '' ? +r.comRate : +comCfg().rate || 0;
+/* الشيك يدخل العمولة في شهر تحصيله الفعلي، والشيك المعلّق أو المرفوض لا يُحتسب */
+const payMonth = p => !p.chq ? p.date.slice(0, 7) : p.chq.status === 'collected' ? (p.chq.at || (p.chq.due > p.date ? p.chq.due : p.date)).slice(0, 7) : null;
+function comCalc(repId, M) {
+  const r = byId('reps', repId), cm = comCfg(); const sh = r2(DB.settlements.filter(s => s.rep === repId && s.date.startsWith(M) && s.diff < 0).reduce((x, s) => x - s.diff, 0));
+  const target = (DB.targets.find(x => x.month === M && x.kind === 'rep' && x.rep === repId) || { amount: 0 }).amount; const sells = ['van', 'presell'].includes(repKind(r));
+  const ach = r2(DB.invoices.filter(i => i.date.startsWith(M) && creditRep(i) === repId).reduce((s, i) => s + (i.kind === 'S' ? i.total : -i.total), 0)), pct = target ? Math.round(100 * ach / target) : 0;
+  const coll = r2(DB.payments.filter(p => p.rep === repId && payMonth(p) === M).reduce((s, p) => s + p.amount, 0)); const rate = comRate(r);
+  let com = 0, inc = 0; if (cm.basis === 'collect') com = r2(coll * rate / 100); else if (sells) { com = r2(Math.min(ach, target) * cm.base / 100 + Math.max(0, ach - target) * (cm.base + cm.over) / 100); inc = pct >= 100 ? 3000 : pct >= 90 ? 1500 : 0; }
+  return { target, ach, pct, coll, rate, com, inc, sh, net: r2(com + inc - sh) };
+}
+const repCommission = (repId, M) => byId('reps', repId) ? comCalc(repId, M).net : 0;
+/* ===== إثبات الحضور: صورة لايف داخل نطاق مكان العمل، والانصراف بعد تسليم العهدة ===== */
+const workPlace = e => { const r = e && e.rep && byId('reps', e.rep); return byId('warehouses', (r && r.wh) || 'W1') || DB.warehouses[0]; };
+function handover(repId) {
+  const r = byId('reps', repId), T = TODAY(); const s = DB.settlements.filter(x => x.rep === repId && x.date === T).sort((a, b) => b.ts - a.ts)[0]; const last = Math.max(0, ...DB.payments.filter(p => p.rep === repId && p.date === T && p.method === 'cash').map(p => p.ts));
+  const van = r.van ? r2(Object.values(stockMap(r.van)).reduce((a, q) => a + Math.max(0, q), 0)) : 0;
+  const cash = !!(s && last <= s.ts) || Math.abs(repCustody(repId)) < 0.01;
+  return { cash, van: !r.van || van < 0.001, need: !!r.van, ok: cash && (!r.van || van < 0.001), s };
+}
+function settleNow(repId, by) {
+  const r = byId('reps', repId), T = TODAY(), ts = Date.now(), c = repCustody(repId), rec = Math.max(0, c); const ops = [['settlements', { id: uid('st'), date: T, rep: repId, cashExpected: c, cashReceived: rec, diff: r2(rec - c), stockOk: 1, notes: 'تسليم آخر اليوم', by, ts }]];
+  if (rec > 0) ops.push(['treasury', { id: uid('t'), date: T, acct: 'MAIN', dir: 1, amount: rec, cat: 'توريد نقدية مندوب', ref: r.name, note: 'التسوية اليومية' }]);
+  if (r.van) DB.items.forEach(i => stockBatches(r.van, i.id).filter(b => b.qty > 0).forEach(b => ops.push(['moves', { id: uid('m'), date: T, ts, type: 'unload', item: i.id, batch: b.batch, qty: b.qty, from: r.van, to: r.wh, ref: 'تفريغ آخر اليوم' }])));
+  putMany(ops);
 }
 const prDoc = M => DB.payrolls.find(p => p.month === M);
 const advPaid = id => r2(DB.payrolls.filter(p => p.status === 'paid').reduce((a, p) => a + p.rows.reduce((b, r) => b + ((r.advs || []).filter(x => x[0] === id).reduce((c, x) => c + x[1], 0)), 0), 0));
@@ -111,7 +132,14 @@ function chainShares(from, to) {
 }
 
 /* ===== بيانات العرض للموديولات الجديدة: تُضاف مرة واحدة ولا تمس أي بيانات سجّلها المستخدم ===== */
-function extSeed() {
+function extSeed() { const a = extSeed1(), b = extSeed2(); return a || b; }
+function extSeed2() {
+  if (!DB.settings || !DB.settings[0] || S().ext >= 2) return false; _idx = {};
+  DB.settings[0] = Object.assign({}, S(), { ext: 2, commission: Object.assign({}, S().commission, { basis: 'collect', rate: 1 }), hr: Object.assign({}, HR_DEF, S().hr || {}) });
+  /* المندوبون يسجلون حضور اليوم بأنفسهم بالصورة */
+  const T = TODAY(), re = new Set(DB.employees.filter(e => e.rep).map(e => e.id)); DB.attend = DB.attend.filter(a => !(a.date === T && re.has(a.emp) && !a.src && !a.out)); _idx = {}; return true;
+}
+function extSeed1() {
   if (!DB.settings || !DB.settings[0] || S().ext >= 1) return false; _idx = {}; _stock = null; _bal = null;
   const T = TODAY(), M = T.slice(0, 7); let n = 0; const id = p => p + 'x' + (++n).toString(36); let s = 77; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; const ri = (a, b) => Math.floor(a + rnd() * (b - a + 1)); const at = (d, h) => +new Date(d + 'T00:00:00') + h * 3600e3;
   DB.settings[0] = Object.assign({}, S(), { ext: 1, hr: HR_DEF });
