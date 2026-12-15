@@ -5,7 +5,7 @@ const DEV = { name: 'Mohammad Aldeeb', brand: 'ALDEEB Data Analysis', mobile: '0
 const SYS = { name: 'DISTRIBUTOR ERP SYSTEM', ver: '1.0', family: 'DEEB ERP' };
 const KEY_MAIN = 'DEEB_DEMO_DIST_MAIN_v1', KEY_LIVE = 'DEEB_DEMO_DIST_LIVE_v1', KEY_REV = 'DEEB_DEMO_DIST_REV_v1', KEY_Q = 'DEEB_DEMO_DIST_QUEUE_v1';
 const LIVE_COLS = ['track'];
-const COLS = ['settings', 'users', 'companies', 'groups', 'items', 'warehouses', 'vans', 'reps', 'routes', 'customers', 'special', 'promos', 'batches', 'moves', 'invoices', 'payments', 'visits', 'track', 'expenses', 'purchases', 'supPays', 'treasury', 'settlements', 'targets', 'orders'];
+const COLS = ['settings', 'users', 'companies', 'groups', 'items', 'warehouses', 'vans', 'reps', 'routes', 'customers', 'special', 'promos', 'batches', 'moves', 'invoices', 'payments', 'visits', 'track', 'expenses', 'purchases', 'supPays', 'treasury', 'settlements', 'targets', 'orders', 'employees', 'attend', 'advances', 'hradj', 'leaves', 'payrolls', 'repacks', 'branches'];
 const CID = 'c' + Math.random().toString(36).slice(2, 9);
 
 let DB = {}; let MODE = 'local'; let ONLINE = true; let myRev = 0; let QUEUE = [];
@@ -65,9 +65,10 @@ function loadLocal() {
   const o = JSON.parse(m); const l = JSON.parse(localStorage.getItem(KEY_LIVE) || '{}');
   COLS.forEach(c => DB[c] = o[c] || l[c] || []);
   myRev = +localStorage.getItem(KEY_REV) || 0;
+  if (extSeed()) persist();
   return true;
 }
-function seedLocal() { const _n = new Date(); DB = buildSeed(dstr(_n) !== TODAY() ? new Date(TODAY() + 'T23:30:00').getTime() : Date.now()); COLS.forEach(c => DB[c] = DB[c] || []); persist(); }
+function seedLocal() { const _n = new Date(); DB = buildSeed(dstr(_n) !== TODAY() ? new Date(TODAY() + 'T23:30:00').getTime() : Date.now()); COLS.forEach(c => DB[c] = DB[c] || []); extSeed(); persist(); }
 function applyOp(o) {
   const arr = DB[o.col] || (DB[o.col] = []);
   if (o.op === 'put') { const i = arr.findIndex(d => d.id === o.doc.id); if (i >= 0) arr[i] = o.doc; else arr.push(o.doc); }
@@ -144,9 +145,9 @@ async function resetDemo() {
 const UNITS = { carton: 'كرتونة', dozen: 'دستة', piece: 'قطعة' };
 const factor = (it, u) => u === 'carton' ? it.cpc : u === 'dozen' ? 12 : 1;
 const unitsOf = it => ['carton'].concat(it.dz ? ['dozen'] : [], ['piece']);
-const LISTS = { W: 'جملة', H: 'نصف جملة', R: 'قطاعي' };
+const LISTS = { C: 'سلاسل', W: 'جملة', H: 'نصف جملة', R: 'قطاعي' };
 function piecePrice(it, cust) {
-  if (cust) { const sp = DB.special.find(x => x.customer === cust.id && x.item === it.id); if (sp) return sp.price; return it['p' + (cust.list || 'R')]; }
+  if (cust) { const sp = DB.special.find(x => x.customer === cust.id && x.item === it.id); if (sp) return sp.price; const p = it['p' + (cust.list || 'R')]; return p != null ? p : it.pW; }
   return it.pR;
 }
 const activePromos = (d) => DB.promos.filter(p => p.active && (!p.from || p.from <= d) && (!p.to || p.to >= d));
@@ -185,7 +186,7 @@ function stockBatches(loc, item) {
 function stockAt(loc, item) { let t = 0; stockIdx().forEach((q, k) => { const p = k.split('|'); if (p[0] === loc && p[1] === item) t += q; }); return t; }
 function stockMap(loc) { const r = {}; stockIdx().forEach((q, k) => { const p = k.split('|'); if (p[0] === loc) r[p[1]] = (r[p[1]] || 0) + q; }); return r; }
 function fefo(loc, item, q) { const out = []; let rem = q; for (const b of stockBatches(loc, item)) { if (rem <= 0) break; if (b.qty <= 0) continue; const t = Math.min(b.qty, rem); out.push([b.batch, t]); rem -= t; } return rem > 1e-9 ? null : out; }
-const pcsTxt = (it, p) => { p = Math.round(p); if (!it) return num(p); const c = Math.floor(p / it.cpc), r = p - c * it.cpc; return (c ? c + ' كرتونة' : '') + (c && r ? ' + ' : '') + (r || !c ? r + ' قطعة' : ''); };
+const pcsTxt = (it, p) => { p = isKg(it) ? r2(p) : Math.round(p); if (!it) return num(p); const c = Math.floor(p / it.cpc + 1e-9), r = r2(p - c * it.cpc); return (c ? c + ' كرتونة' : '') + (c && r ? ' + ' : '') + (r || !c ? num(r) + (isKg(it) ? ' كجم' : ' قطعة') : ''); };
 
 /* ===== العملاء والحسابات ===== */
 function custTx(cid) {
@@ -281,7 +282,7 @@ function exportXLS(title, cols, rows, foot) {
 }
 function invoiceHTML(inv, size) {
   const c = byId('customers', inv.customer) || {}; const rep = byId('reps', inv.rep) || {}; const R = inv.kind === 'R';
-  const lines = inv.lines.map((l, i) => { const it = byId('items', l.item) || {}; return `<tr><td>${i + 1}</td><td>${esc(it.name)}</td><td>${UNITS[l.unit]}</td><td>${num(l.q)}</td><td>${l.bonus ? num(l.bonus) + ' ق' : '-'}</td><td>${money(l.price)}</td><td>${l.disc ? l.disc + '%' : '-'}</td><td>${money(l.total)}</td></tr>`; }).join('');
+  const lines = inv.lines.map((l, i) => { const it = byId('items', l.item) || {}; return `<tr><td>${i + 1}</td><td>${esc(it.name)}</td><td>${uName(l.item, l.unit)}</td><td>${num(l.q)}</td><td>${l.bonus ? num(l.bonus) + ' ق' : '-'}</td><td>${money(l.price)}</td><td>${l.disc ? l.disc + '%' : '-'}</td><td>${money(l.total)}</td></tr>`; }).join('');
   const bal = custBal(inv.customer);
   if (size === 'A5') {
     return `<div class="head">${companyBlock()}<div style="text-align:left"><h2>${R ? 'مرتجع مبيعات' : 'فاتورة مبيعات'}</h2><div class="meta">رقم: <b>${esc(inv.no)}</b><br>التاريخ: ${inv.date} ${inv.ts ? tm(inv.ts) : ''}</div></div></div>
@@ -293,7 +294,7 @@ function invoiceHTML(inv, size) {
   const w = size === '58' ? 58 : 80;
   return `<div style="width:${w - 6}mm;font-size:${w === 58 ? 10 : 11.5}px;margin:auto"><div style="text-align:center"><img src="madar.svg" style="width:38px;height:38px"><div><b>${esc(S().company.name)}</b></div><div>${esc(S().company.phone)}</div><div style="border-top:1px dashed #000;margin:4px 0"></div><b>${R ? 'إيصال مرتجع' : 'إيصال بيع'} ${esc(inv.no)}</b><div>${inv.date} ${inv.ts ? tm(inv.ts) : ''}</div></div>
   <div>العميل: ${esc(c.name)}</div><div>المندوب: ${esc(rep.name || '')}</div><div style="border-top:1px dashed #000;margin:4px 0"></div>
-  ${inv.lines.map(l => { const it = byId('items', l.item) || {}; return `<div>${esc(it.name)}</div><div style="display:flex;justify-content:space-between"><span>${num(l.q)} ${UNITS[l.unit]} × ${money(l.price)}${l.bonus ? ' +' + num(l.bonus) + 'ق' : ''}</span><b>${money(l.total)}</b></div>`; }).join('')}
+  ${inv.lines.map(l => { const it = byId('items', l.item) || {}; return `<div>${esc(it.name)}</div><div style="display:flex;justify-content:space-between"><span>${num(l.q)} ${uName(l.item, l.unit)} × ${money(l.price)}${l.bonus ? ' +' + num(l.bonus) + 'ق' : ''}</span><b>${money(l.total)}</b></div>`; }).join('')}
   <div style="border-top:1px dashed #000;margin:4px 0"></div><div style="display:flex;justify-content:space-between"><span>الصافي</span><b>${money(inv.total)}</b></div><div style="display:flex;justify-content:space-between"><span>المدفوع</span><span>${money(inv.paid)}</span></div>${inv.collect ? `<div style="display:flex;justify-content:space-between"><span>تحصيل من المديونية</span><span>${money(inv.collect)}</span></div>` : ''}<div style="display:flex;justify-content:space-between"><span>رصيد العميل</span><span>${money(bal)}</span></div>
   <div style="border-top:1px dashed #000;margin:4px 0"></div><div style="text-align:center;font-size:9px">شكرًا لتعاملكم معنا<br>Developed and provided by : Mohammad Aldeeb<br>${DEV.site} – ${DEV.mobile}</div></div>`;
 }
@@ -303,7 +304,7 @@ function printInvoice(inv, size) {
 }
 function waInvoice(inv) {
   const c = byId('customers', inv.customer) || {};
-  const t = `*${S().company.name}*\n${inv.kind === 'S' ? 'فاتورة مبيعات' : 'مرتجع مبيعات'} رقم ${inv.no}\nالتاريخ: ${inv.date}\nالعميل: ${c.name}\n` + inv.lines.map(l => `- ${nameOf('items', l.item)}: ${num(l.q)} ${UNITS[l.unit]} = ${money(l.total)}`).join('\n') + `\nالصافي: ${money(inv.total)} ${CUR}\nالمدفوع: ${money(inv.paid)}${inv.collect ? '\nتحصيل من المديونية السابقة: ' + money(inv.collect) : ''}\nرصيد حسابكم: ${money(custBal(c.id))} ${CUR}\nشكرًا لتعاملكم معنا.`;
+  const t = `*${S().company.name}*\n${inv.kind === 'S' ? 'فاتورة مبيعات' : 'مرتجع مبيعات'} رقم ${inv.no}\nالتاريخ: ${inv.date}\nالعميل: ${c.name}\n` + inv.lines.map(l => `- ${nameOf('items', l.item)}: ${num(l.q)} ${uName(l.item, l.unit)} = ${money(l.total)}`).join('\n') + `\nالصافي: ${money(inv.total)} ${CUR}\nالمدفوع: ${money(inv.paid)}${inv.collect ? '\nتحصيل من المديونية السابقة: ' + money(inv.collect) : ''}\nرصيد حسابكم: ${money(custBal(c.id))} ${CUR}\nشكرًا لتعاملكم معنا.`;
   let ph = String(c.phone || '').replace(/\D/g, ''); if (ph.startsWith('0')) ph = '2' + ph;
   window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(t), '_blank');
 }
@@ -377,6 +378,7 @@ function saveInvoice(o) {
   const payPre = 'ت-' + (rep ? rep.id : 'AD') + '-'; const payNo = nextNo('payments', payPre);
   if (paid > 0) ops.push(['payments', { id: uid('pa'), no: payNo, date, ts: ts + 1000, customer: cust.id, rep: rep ? rep.id : null, amount: paid, method: 'cash', inv: inv.id, note: 'سداد فاتورة ' + inv.no }]);
   if (collect > 0) ops.push(['payments', { id: uid('pa'), no: paid > 0 ? payPre + pad(+payNo.slice(payPre.length) + 1, 5) : payNo, date, ts: ts + 2000, customer: cust.id, rep: rep ? rep.id : null, amount: collect, method: 'cash', inv: null, withInv: inv.id, note: 'تحصيل من المديونية السابقة مع فاتورة ' + inv.no }]);
+  if (!rep && paid + collect > 0) ops.push(['treasury', { id: uid('t'), date, acct: 'MAIN', dir: 1, amount: r2(paid + collect), cat: 'تحصيل من عميل', ref: cust.name, note: inv.no }]);
   if (rep && o.visit !== false) ops.push(['visits', { id: uid('v'), date, ts, rep: rep.id, customer: cust.id, result: kind === 'S' ? 'sale' : 'return', inv: inv.id, lat: o.lat || cust.lat, lng: o.lng || cust.lng }]);
   putMany(ops);
   return inv;
@@ -400,9 +402,9 @@ function saveOrder(o) {
   const sub = r2(o.lines.reduce((a, l) => a + l.total, 0)); const idisc = invDiscPct(sub); const total = r2(sub * (1 - idisc / 100));
   if (!o.force && custBal(cust.id) + total > cust.limit) throw new Error('تجاوز حد الائتمان للعميل (' + money(cust.limit) + '). الرصيد الحالي ' + money(custBal(cust.id)) + '.');
   const ts = o.ts || Date.now(); const date = o.date || bizDay(ts);
-  const ord = { id: uid('or'), no: nextNo('orders', 'أ-' + (rep ? rep.id : 'AD') + '-'), date, ts, rep: rep ? rep.id : null, customer: cust.id, lines: o.lines.map(l => Object.assign({}, l)), sub, idisc, total, status: 'new', note: o.note || '', deliverDate: o.deliverDate || addD(date, 1), deliveryRep: null };
+  const ord = { id: uid('or'), no: nextNo('orders', 'أ-' + (rep ? rep.id : 'AD') + '-'), date, ts, rep: rep ? rep.id : null, customer: cust.id, lines: o.lines.map(l => Object.assign({}, l)), sub, idisc, total, status: 'new', ...(o.ext || {}), note: o.note || '', deliverDate: o.deliverDate || addD(date, 1), deliveryRep: null };
   const ops = [['orders', ord]];
-  if (rep) ops.push(['visits', { id: uid('v'), date, ts, rep: rep.id, customer: cust.id, result: 'order', order: ord.id, lat: o.lat || cust.lat, lng: o.lng || cust.lng }]);
+  if (rep && o.visit !== false) ops.push(['visits', { id: uid('v'), date, ts, rep: rep.id, customer: cust.id, result: 'order', order: ord.id, lat: o.lat || cust.lat, lng: o.lng || cust.lng }]);
   putMany(ops); return ord;
 }
 function deliverOrder(id, o) {

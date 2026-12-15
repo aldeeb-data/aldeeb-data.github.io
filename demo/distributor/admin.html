@@ -71,6 +71,7 @@ table.t tfoot td{font-weight:bold;background:#f7f9fb}
 body.demo-on #app{height:calc(100vh - var(--demoH,38px))}
 body.demo-on #login{top:var(--demoH,38px)}
 #modal .box{margin:auto}
+#mbox table:not(.t){width:100%;border-collapse:collapse;font-size:12.8px;margin-bottom:8px}#mbox table:not(.t) td,#mbox table:not(.t) th{border:1px solid #dfe6ec;padding:6px 8px;text-align:right}#mbox table:not(.t) th{background:#f0f4f7;color:#2c3e50}#mbox table:not(.t) tfoot td{font-weight:700;background:#f7f9fb}
 #modal{padding:14px 8px}
 .devbox a{display:block}
 @media(max-width:760px){
@@ -116,12 +117,12 @@ body.demo-on #login{top:var(--demoH,38px)}
 <script>window.DEEB_DEMO={slug:'distributor',title:'نظام شركات التوزيع DISTRIBUTOR ERP',short:'نظام شركات التوزيع – البيانات محفوظة على جهازك فقط',reset:function(){return typeof resetDemo==='function'?resetDemo():null},clearKeys:['madar_user','madar_rep','DEEB_DEMO_DIST_MAIN_v1','DEEB_DEMO_DIST_LIVE_v1','DEEB_DEMO_DIST_REV_v1','DEEB_DEMO_DIST_QUEUE_v1']};try{localStorage.setItem('madar_gps','sim')}catch(e){}</script>
 <script>if(/[?&]as=admin/.test(location.search))try{sessionStorage.setItem('madar_user','U1')}catch(e){}</script>
 <script src="leaflet.js"></script>
-<script src="seed.js?v=20261215a"></script>
-<script src="core.js?v=20261215a"></script>
-<script src="deeb_std.js?v=20261215a"></script>
-<script src="deeb_ai.js?v=20261215a"></script>
-<script src="demo.js?v=20261215a"></script>
+<script src="seed.js?v=20261215b"></script>
+<script src="core.js?v=20261215b"></script><script src="ext.js?v=20261215b"></script><script src="ext_admin.js?v=20261215b"></script>
+<script src="deeb_std.js?v=20261215b"></script>
+<script src="deeb_ai.js?v=20261215b"></script>
+<script src="demo.js?v=20261215b"></script>
 <script>document.getElementById('dv1').innerHTML=DEEB_DEMO.devHTML();document.getElementById('dv2').innerHTML=DEEB_DEMO.devHTML(1);</script>
-<script src="admin.js?v=20261215a"></script>
+<script src="admin.js?v=20261215b"></script>
 </body>
 </html>
