@@ -380,7 +380,7 @@
     });
     input.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } e.stopPropagation(); }, false);
     document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK')) { e.preventDefault(); box.hidden ? open() : close(); } }, true);
-    var mo = new MutationObserver(function () { fab.style.display = isLogin() ? 'none' : ''; if (isLogin()) close(); });
+    var mo = new MutationObserver(function () { var lg = isLogin(), want = lg ? 'none' : ''; if (fab.style.display !== want) fab.style.display = want; if (lg && !box.hidden) close(); }); /* لا يغيّر شيئًا إلا عند الحاجة حتى لا يستدعي المراقب نفسه بلا نهاية */
     function isLogin() { var l = document.getElementById('login') || document.getElementById('auth'); return !!(l && !l.hidden && !l.classList.contains('hidden') && l.offsetParent !== null); }
     mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class', 'style'] });
     fab.style.display = isLogin() ? 'none' : '';

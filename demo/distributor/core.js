@@ -11,7 +11,7 @@ const CID = 'c' + Math.random().toString(36).slice(2, 9);
 let DB = {}; let MODE = 'local'; let ONLINE = true; let myRev = 0; let QUEUE = [];
 const listeners = [];
 function onData(fn) { listeners.push(fn); }
-function emit(cols, remote) { _idx = {}; _stock = null; listeners.forEach(f => { try { f(cols, remote); } catch (e) { console.error(e); } }); }
+function emit(cols, remote) { _idx = {}; _stock = null; _bal = null; listeners.forEach(f => { try { f(cols, remote); } catch (e) { console.error(e); } }); }
 
 /* ===== أدوات عامة ===== */
 const $ = (s, r) => (r || document).querySelector(s);
@@ -287,14 +287,14 @@ function invoiceHTML(inv, size) {
     return `<div class="head">${companyBlock()}<div style="text-align:left"><h2>${R ? 'مرتجع مبيعات' : 'فاتورة مبيعات'}</h2><div class="meta">رقم: <b>${esc(inv.no)}</b><br>التاريخ: ${inv.date} ${inv.ts ? tm(inv.ts) : ''}</div></div></div>
     <table style="margin-bottom:8px"><tr><td>العميل: <b>${esc(c.name)}</b></td><td>الكود: ${esc(c.code)}</td><td>الهاتف: ${esc(c.phone)}</td></tr><tr><td>المندوب: ${esc(rep.name || '')}</td><td>خط السير: ${esc(nameOf('routes', c.route))}</td><td>طريقة السداد: ${PAYT[inv.pay] || ''}</td></tr></table>
     <table><thead><tr><th>م</th><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>بونص</th><th>السعر</th><th>خصم</th><th>الإجمالي</th></tr></thead><tbody>${lines}</tbody></table>
-    <table class="tot"><tr><td>الإجمالي قبل الخصم: <b>${money(inv.sub)}</b></td><td>خصم الفاتورة: <b>${inv.idisc || 0}%</b></td><td>الصافي: <b style="font-size:15px">${money(inv.total)} ${CUR}</b></td></tr><tr><td>المدفوع: <b>${money(inv.paid)}</b></td><td>المتبقي: <b>${money(r2(inv.total - inv.paid))}</b></td><td>رصيد العميل الحالي: <b>${money(bal)}</b></td></tr></table>
+    <table class="tot"><tr><td>الإجمالي قبل الخصم: <b>${money(inv.sub)}</b></td><td>خصم الفاتورة: <b>${inv.idisc || 0}%</b></td><td>الصافي: <b style="font-size:15px">${money(inv.total)} ${CUR}</b></td></tr><tr><td>المدفوع من الفاتورة: <b>${money(inv.paid)}</b>${inv.collect ? `<br>محصّل من المديونية السابقة: <b>${money(inv.collect)}</b>` : ''}</td><td>المتبقي: <b>${money(r2(inv.total - inv.paid))}</b></td><td>رصيد العميل الحالي: <b>${money(bal)}</b></td></tr></table>
     <div style="display:flex;justify-content:space-between;margin-top:22px;font-size:12px"><span>توقيع المستلم: ..................</span><span>توقيع المندوب: ..................</span></div>${devFooter()}`;
   }
   const w = size === '58' ? 58 : 80;
   return `<div style="width:${w - 6}mm;font-size:${w === 58 ? 10 : 11.5}px;margin:auto"><div style="text-align:center"><img src="madar.svg" style="width:38px;height:38px"><div><b>${esc(S().company.name)}</b></div><div>${esc(S().company.phone)}</div><div style="border-top:1px dashed #000;margin:4px 0"></div><b>${R ? 'إيصال مرتجع' : 'إيصال بيع'} ${esc(inv.no)}</b><div>${inv.date} ${inv.ts ? tm(inv.ts) : ''}</div></div>
   <div>العميل: ${esc(c.name)}</div><div>المندوب: ${esc(rep.name || '')}</div><div style="border-top:1px dashed #000;margin:4px 0"></div>
   ${inv.lines.map(l => { const it = byId('items', l.item) || {}; return `<div>${esc(it.name)}</div><div style="display:flex;justify-content:space-between"><span>${num(l.q)} ${UNITS[l.unit]} × ${money(l.price)}${l.bonus ? ' +' + num(l.bonus) + 'ق' : ''}</span><b>${money(l.total)}</b></div>`; }).join('')}
-  <div style="border-top:1px dashed #000;margin:4px 0"></div><div style="display:flex;justify-content:space-between"><span>الصافي</span><b>${money(inv.total)}</b></div><div style="display:flex;justify-content:space-between"><span>المدفوع</span><span>${money(inv.paid)}</span></div><div style="display:flex;justify-content:space-between"><span>رصيد العميل</span><span>${money(bal)}</span></div>
+  <div style="border-top:1px dashed #000;margin:4px 0"></div><div style="display:flex;justify-content:space-between"><span>الصافي</span><b>${money(inv.total)}</b></div><div style="display:flex;justify-content:space-between"><span>المدفوع</span><span>${money(inv.paid)}</span></div>${inv.collect ? `<div style="display:flex;justify-content:space-between"><span>تحصيل من المديونية</span><span>${money(inv.collect)}</span></div>` : ''}<div style="display:flex;justify-content:space-between"><span>رصيد العميل</span><span>${money(bal)}</span></div>
   <div style="border-top:1px dashed #000;margin:4px 0"></div><div style="text-align:center;font-size:9px">شكرًا لتعاملكم معنا<br>Developed and provided by : Mohammad Aldeeb<br>${DEV.site} – ${DEV.mobile}</div></div>`;
 }
 function printInvoice(inv, size) {
@@ -303,7 +303,7 @@ function printInvoice(inv, size) {
 }
 function waInvoice(inv) {
   const c = byId('customers', inv.customer) || {};
-  const t = `*${S().company.name}*\n${inv.kind === 'S' ? 'فاتورة مبيعات' : 'مرتجع مبيعات'} رقم ${inv.no}\nالتاريخ: ${inv.date}\nالعميل: ${c.name}\n` + inv.lines.map(l => `- ${nameOf('items', l.item)}: ${num(l.q)} ${UNITS[l.unit]} = ${money(l.total)}`).join('\n') + `\nالصافي: ${money(inv.total)} ${CUR}\nالمدفوع: ${money(inv.paid)}\nرصيد حسابكم: ${money(custBal(c.id))} ${CUR}\nشكرًا لتعاملكم معنا.`;
+  const t = `*${S().company.name}*\n${inv.kind === 'S' ? 'فاتورة مبيعات' : 'مرتجع مبيعات'} رقم ${inv.no}\nالتاريخ: ${inv.date}\nالعميل: ${c.name}\n` + inv.lines.map(l => `- ${nameOf('items', l.item)}: ${num(l.q)} ${UNITS[l.unit]} = ${money(l.total)}`).join('\n') + `\nالصافي: ${money(inv.total)} ${CUR}\nالمدفوع: ${money(inv.paid)}${inv.collect ? '\nتحصيل من المديونية السابقة: ' + money(inv.collect) : ''}\nرصيد حسابكم: ${money(custBal(c.id))} ${CUR}\nشكرًا لتعاملكم معنا.`;
   let ph = String(c.phone || '').replace(/\D/g, ''); if (ph.startsWith('0')) ph = '2' + ph;
   window.open('https://wa.me/' + ph + '?text=' + encodeURIComponent(t), '_blank');
 }
@@ -321,6 +321,22 @@ function haversine(a, b) { const R = 6371, dLa = (b[0] - a[0]) * Math.PI / 180, 
 function trackKm(pts) { let k = 0; for (let i = 1; i < pts.length; i++) k += haversine(pts[i - 1], pts[i]); return k; }
 
 /* ===== حفظ الفواتير والزيارات (مشترك بين الإدارة والمندوب والمحاكاة) ===== */
+/* توزيع المبلغ المستلم مع الفاتورة: جزء يسدد الفاتورة نفسها، وجزء يُحصَّل من المديونية السابقة بسند مستقل.
+   أي زيادة عن قيمة الفاتورة تُحوَّل تلقائيًا إلى تحصيل من المديونية ولا تضيع. حد الائتمان يُقارن بالرصيد بعد الفاتورة والتحصيل. */
+function payPlan(cid, total, pay, paidIn, collectIn) {
+  const c = byId('customers', cid) || {}; const before = custBal(cid); let paid = pay === 'cash' ? total : 0, collect = r2(Math.max(0, +collectIn || 0));
+  if (pay === 'partial') { const p = r2(Math.max(0, +paidIn || 0)); paid = Math.min(total, p); collect = r2(collect + p - paid); }
+  const onAcct = r2(total - paid), after = r2(before + onAcct - collect);
+  const debt = r2(Math.max(0, before) + onAcct);
+  const err = collect > debt + 0.005 ? 'المبلغ المحصّل (' + money(collect) + ') أكبر من مديونية العميل (' + money(debt) + '). يرجى مراجعة المبلغ.' : '';
+  return { before, paid, collect, onAcct, after, received: r2(paid + collect), over: onAcct > 0 && after > (c.limit || 0) + 0.005, err };
+}
+function payPlanHTML(cid, total, pay, paidIn, collectIn) {
+  if (!cid || !PAYT[pay]) return ''; const p = payPlan(cid, total, pay, paidIn, collectIn); const L = (byId('customers', cid) || {}).limit || 0;
+  const row = (t, v, b) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:2px 0;${b ? 'font-weight:700' : ''}"><span>${t}</span><span>${money(v)}</span></div>`;
+  const bad = p.err || p.over;
+  return `<div style="background:${bad ? '#fdeaea' : '#eef8f2'};border:1px solid ${bad ? '#f0b4b4' : '#9bd8b5'};border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px;line-height:1.7">${row('الرصيد السابق', p.before)}${row('قيمة الفاتورة', total)}${row('المستلم من العميل الآن', p.received, 1)}${p.paid ? row('— سداد الفاتورة', p.paid) : ''}${p.collect ? row('— تحصيل من المديونية', p.collect) : ''}${row('الرصيد بعد الحفظ', p.after, 1)}<div style="color:${bad ? '#b02a2a' : '#16794a'};font-weight:600">${p.err ? esc(p.err) : p.over ? 'يتجاوز حد الائتمان ' + money(L) : 'حد الائتمان ' + money(L) + (p.after <= L ? ' – المتبقي من الحد ' + money(r2(L - p.after)) : '')}</div></div>`;
+}
 function saveInvoice(o) {
   const rep = byId('reps', o.rep); const cust = byId('customers', o.customer);
   if (!cust) throw new Error('يرجى اختيار العميل.');
@@ -346,16 +362,21 @@ function saveInvoice(o) {
   const sub = r2(lines.reduce((a, l) => a + l.total, 0));
   const idisc = kind === 'S' ? (o.idisc != null ? o.idisc : invDiscPct(sub)) : 0;
   const total = r2(sub * (1 - idisc / 100));
-  let paid = kind === 'R' ? 0 : o.pay === 'cash' ? total : o.pay === 'credit' ? 0 : Math.min(total, r2(o.paid || 0));
-  if (kind === 'S' && !o.force && custBal(cust.id) + total - paid > cust.limit) throw new Error('تجاوز حد الائتمان للعميل (' + money(cust.limit) + '). الرصيد الحالي ' + money(custBal(cust.id)) + '.');
+  const pp = kind === 'R' ? { paid: 0, collect: 0 } : payPlan(cust.id, total, o.pay, o.paid, o.collect);
+  const paid = pp.paid, collect = pp.collect;
+  if (pp.err) throw new Error(pp.err);
+  if (kind === 'S' && !o.force && pp.over) throw new Error('تجاوز حد الائتمان للعميل (' + money(cust.limit) + '). الرصيد الحالي ' + money(pp.before) + '، وسيصبح ' + money(pp.after) + ' بعد الفاتورة والتحصيل. حصّل ' + money(r2(pp.after - cust.limit)) + ' إضافية على الأقل من المديونية لإتمام البيع الآجل.');
   const ts = o.ts || Date.now(); const date = o.date || bizDay(ts);
   const pre = (kind === 'S' ? 'ف-' : 'م-') + (rep ? rep.id : 'AD') + '-';
   const inv = { id: uid('in'), no: nextNo('invoices', pre), kind, date, ts, rep: rep ? rep.id : null, customer: cust.id, lines, sub, idisc, total, paid, pay: kind === 'R' ? 'credit' : o.pay, lat: o.lat || null, lng: o.lng || null, src: o.src || 'admin', note: o.note || '', ref: o.ref || null };
   if (o.loc) inv.loc = o.loc;
+  if (kind === 'S') { inv.balBefore = pp.before; if (collect > 0) inv.collect = collect; }
   if (o.taker) inv.taker = o.taker;
   if (o.order) inv.order = o.order;
   const ops = [['invoices', inv]];
-  if (paid > 0) ops.push(['payments', { id: uid('pa'), no: nextNo('payments', 'ت-' + (rep ? rep.id : 'AD') + '-'), date, ts: ts + 1000, customer: cust.id, rep: rep ? rep.id : null, amount: paid, method: 'cash', inv: inv.id, note: 'سداد فاتورة ' + inv.no }]);
+  const payPre = 'ت-' + (rep ? rep.id : 'AD') + '-'; const payNo = nextNo('payments', payPre);
+  if (paid > 0) ops.push(['payments', { id: uid('pa'), no: payNo, date, ts: ts + 1000, customer: cust.id, rep: rep ? rep.id : null, amount: paid, method: 'cash', inv: inv.id, note: 'سداد فاتورة ' + inv.no }]);
+  if (collect > 0) ops.push(['payments', { id: uid('pa'), no: paid > 0 ? payPre + pad(+payNo.slice(payPre.length) + 1, 5) : payNo, date, ts: ts + 2000, customer: cust.id, rep: rep ? rep.id : null, amount: collect, method: 'cash', inv: null, withInv: inv.id, note: 'تحصيل من المديونية السابقة مع فاتورة ' + inv.no }]);
   if (rep && o.visit !== false) ops.push(['visits', { id: uid('v'), date, ts, rep: rep.id, customer: cust.id, result: kind === 'S' ? 'sale' : 'return', inv: inv.id, lat: o.lat || cust.lat, lng: o.lng || cust.lng }]);
   putMany(ops);
   return inv;
@@ -388,7 +409,7 @@ function deliverOrder(id, o) {
   const ord = byId('orders', id); if (!ord) throw new Error('أمر البيع غير موجود.');
   if (ord.status === 'delivered') throw new Error('تم تسليم هذا الأمر من قبل.');
   const drep = byId('reps', o.rep || ord.deliveryRep); if (!drep || !drep.van) throw new Error('لم يتم تحديد مندوب تسليم له سيارة.');
-  const inv = saveInvoice({ kind: 'S', rep: drep.id, customer: ord.customer, lines: ord.lines, idisc: ord.idisc, pay: o.pay, paid: o.paid, src: 'delivery', taker: ord.rep, order: ord.id, lat: o.lat, lng: o.lng, force: true, ts: o.ts });
+  const inv = saveInvoice({ kind: 'S', rep: drep.id, customer: ord.customer, lines: ord.lines, idisc: ord.idisc, pay: o.pay, paid: o.paid, collect: o.collect, src: 'delivery', taker: ord.rep, order: ord.id, lat: o.lat, lng: o.lng, force: true, ts: o.ts });
   put('orders', Object.assign({}, byId('orders', id), { status: 'delivered', invoice: inv.id, deliveredAt: inv.ts, deliveryRep: drep.id }));
   return inv;
 }

@@ -154,7 +154,7 @@ function feedHTML() {
   const T = TODAY(); const ev = [];
   DB.invoices.filter(i => i.date === T).forEach(i => ev.push({ ts: i.ts, h: `${i.kind === 'S' ? '🧾' : '↩️'} <b>${esc(nameOf('reps', i.rep) || 'الإدارة')}</b> ${i.kind === 'S' ? 'فاتورة بيع' : 'مرتجع'} ${money(i.total)} – ${esc(nameOf('customers', i.customer))}` }));
   DB.visits.filter(v => v.date === T && v.result === 'nosale').forEach(v => ev.push({ ts: v.ts, h: `🚫 <b>${esc(nameOf('reps', v.rep))}</b> لم يشترِ: ${esc(nameOf('customers', v.customer))} – ${esc(v.reason)}` }));
-  DB.payments.filter(p => p.date === T && !p.inv).forEach(p => ev.push({ ts: p.ts, h: `💵 <b>${esc(nameOf('reps', p.rep) || 'الإدارة')}</b> تحصيل ${PAYM[p.method]} ${money(p.amount)} – ${esc(nameOf('customers', p.customer))}` }));
+  DB.payments.filter(p => p.date === T).forEach(p => ev.push({ ts: p.ts, h: `💵 <b>${esc(nameOf('reps', p.rep) || 'الإدارة')}</b> ${p.inv ? 'سداد فاتورة' : 'تحصيل من المديونية'} ${PAYM[p.method]} ${money(p.amount)} – ${esc(nameOf('customers', p.customer))}` }));
   return ev.sort((a, b) => b.ts - a.ts).slice(0, 40).map(e => `<div>${e.h}<br><small>${tm(e.ts)}</small></div>`).join('') || '<div class="muted">لا يوجد نشاط اليوم بعد.</div>';
 }
 function nearExpiry(days) {
@@ -248,7 +248,7 @@ function simTick() {
 /* ===== المبيعات والمرتجعات ===== */
 let INV = null;
 function invModal(kind, preset) {
-  INV = Object.assign({ kind: kind || 'S', customer: '', loc: 'W1', rep: '', seller: '', lines: [], pay: '', paid: 0, ref: null }, preset || {}); if (preset && preset.rep) INV.seller = preset.rep;
+  INV = Object.assign({ kind: kind || 'S', customer: '', loc: 'W1', rep: '', seller: '', lines: [], pay: '', paid: 0, collect: 0, ref: null }, preset || {}); if (preset && preset.rep) INV.seller = preset.rep;
   drawInvModal();
 }
 function drawInvModal() {
@@ -256,18 +256,20 @@ function drawInvModal() {
   const locs = DB.warehouses.map(w => [w.id, w.name + (w.kind === 'VAN' ? ' – ' + nameOf('reps', (DB.reps.find(r => r.van === w.id) || {}).id) : '')]);
   const sub = r2(INV.lines.reduce((a, l) => a + l.total, 0)); const idp = R ? 0 : invDiscPct(sub); const tot = r2(sub * (1 - idp / 100));
   modal(R ? 'مرتجع مبيعات جديد' : 'فاتورة بيع جديدة', `<div class="frm">
-   <div><label>العميل *</label><select id="iv_c" onchange="INV.customer=this.value;INV.lines=INV.lines.map(l=>calcLine(byId('items',l.item),byId('customers',INV.customer),l.unit,l.q));drawInvModal()">${opts(DB.customers.map(x => [x.id, x.code + ' – ' + x.name]), INV.customer, '— اختر العميل —')}</select></div>
+   <div><label>العميل *</label><select id="iv_c" onchange="INV.customer=this.value;INV.collect=0;INV.lines=INV.lines.map(l=>calcLine(byId('items',l.item),byId('customers',INV.customer),l.unit,l.q));drawInvModal()">${opts(DB.customers.map(x => [x.id, x.code + ' – ' + x.name]), INV.customer, '— اختر العميل —')}</select></div>
    <div><label>${R ? 'مكان الاستلام' : 'مكان الصرف'}</label><select id="iv_l" onchange="INV.loc=this.value">${opts(locs, INV.loc)}</select></div>
    <div><label>البائع *</label><select id="iv_s" onchange="INV.seller=this.value">${opts([['AD', 'مبيعات الإدارة المباشرة']].concat(DB.reps.map(r => [r.id, r.name + ' – ' + REPK[repKind(r)]])), INV.seller, '— اختر البائع —')}</select></div>
    ${c ? `<div><label>بيانات العميل</label><div class="muted">${c.type} – قائمة ${LISTS[c.list]} – الرصيد ${money(custBal(c.id))} / الحد ${money(c.limit)}</div></div>` : ''}</div>
    <div class="card" style="background:#f7f9fb;margin-top:10px"><div class="frm" style="grid-template-columns:3fr 1.2fr 1fr auto"><div><label>الصنف (أو امسح الباركود)</label><input id="iv_i" list="iv_il" placeholder="اكتب اسم الصنف أو الكود أو الباركود"><datalist id="iv_il">${DB.items.map(i => `<option value="${esc(i.code + ' | ' + i.name)}">${i.barcode}</option>`).join('')}</datalist></div>
    <div><label>الوحدة</label><select id="iv_u"><option value="carton">كرتونة</option><option value="dozen">دستة</option><option value="piece">قطعة</option></select></div><div><label>الكمية</label><input id="iv_q" type="number" value="1" min="1"></div><div style="align-self:end"><button class="acc" onclick="invAdd()">➕ إضافة</button></div></div></div>
    <table class="t" style="margin-top:8px"><thead><tr><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>بونص</th><th>السعر</th><th>خصم</th><th>الإجمالي</th><th></th></tr></thead><tbody>${INV.lines.map((l, i) => `<tr><td>${esc(nameOf('items', l.item))}${l.notes && l.notes.length ? `<div class="muted">🎁 ${esc(l.notes.join('، '))}</div>` : ''}</td><td>${UNITS[l.unit]}</td><td>${num(l.q)}</td><td>${l.bonus ? num(l.bonus) + ' قطعة' : '-'}</td><td>${money(l.price)}</td><td>${l.disc ? l.disc + '%' : '-'}</td><td>${money(l.total)}</td><td><button class="bad sm" onclick="INV.lines.splice(${i},1);drawInvModal()">✕</button></td></tr>`).join('') || '<tr><td colspan="8" class="muted" style="text-align:center">لم تتم إضافة أصناف</td></tr>'}</tbody></table>
-   <div class="frm" style="margin-top:10px">${R ? '' : `<div><label>طريقة السداد</label><select id="iv_p" onchange="INV.pay=this.value;drawInvModal()">${opts([['cash', 'نقدي (خالص الثمن)'], ['credit', 'آجل'], ['partial', 'سداد جزئي']], INV.pay, '— اختر طريقة السداد —')}</select></div>${INV.pay === 'partial' ? `<div><label>المبلغ المدفوع</label><input id="iv_pd" type="number" value="${INV.paid || ''}" oninput="INV.paid=+this.value"></div>` : ''}`}
+   <div class="frm" style="margin-top:10px">${R ? '' : `<div><label>طريقة السداد</label><select id="iv_p" onchange="INV.pay=this.value;drawInvModal()">${opts([['cash', 'نقدي (خالص الثمن)'], ['credit', 'آجل'], ['partial', 'سداد جزئي']], INV.pay, '— اختر طريقة السداد —')}</select></div>${INV.pay === 'partial' ? `<div><label>المبلغ المدفوع (الزيادة عن الفاتورة تنزل من المديونية)</label><input id="iv_pd" type="number" min="0" value="${INV.paid || ''}" oninput="INV.paid=+this.value;ppUp(${tot})"></div>` : INV.pay ? `<div><label>محصّل من مديونية العميل مع الفاتورة (اختياري)</label><input id="iv_col" type="number" min="0" value="${INV.collect || ''}" placeholder="0" oninput="INV.collect=+this.value;ppUp(${tot})"></div>` : ''}`}
    <div><label>الإجمالي</label><b>${money(sub)}</b>${idp ? ` – خصم فاتورة ${idp}%` : ''}</div><div><label>الصافي</label><b style="font-size:18px;color:var(--pri)">${money(tot)} ${CUR}</b></div></div>
+   <div id="ppb">${!R && c && INV.lines.length ? payPlanHTML(c.id, tot, INV.pay, INV.paid, INV.pay === 'partial' ? 0 : INV.collect) : ''}</div>
    <div class="mbtns"><button class="ok" onclick="invSave()">💾 حفظ ${R ? 'المرتجع' : 'الفاتورة'} (Enter)</button><button class="sec" onclick="closeM()">إلغاء (Esc)</button></div>`, true);
   const ii = $('#iv_i'); ii && ii.addEventListener('keydown', e => { if (e.key === 'Enter') invAdd(); });
 }
+function ppUp(tot) { $('#ppb').innerHTML = INV.lines.length ? payPlanHTML(INV.customer, tot, INV.pay, INV.paid, INV.pay === 'partial' ? 0 : INV.collect) : ''; }
 function findItem(q) { q = String(q || '').trim(); if (!q) return null; const code = q.split('|')[0].trim(); return DB.items.find(i => i.code === code || i.barcode === q || i.name === q) || DB.items.find(i => i.name.includes(q)); }
 function invAdd() {
   const c = byId('customers', INV.customer); if (!c) return toast('اختر العميل أولًا.', 1);
@@ -277,12 +279,12 @@ function invAdd() {
   INV.lines.push(l); drawInvModal(); setTimeout(() => $('#iv_i') && $('#iv_i').focus(), 50);
 }
 function invSave() {
-  try { if (INV.pay === 'partial' && $('#iv_pd')) INV.paid = +$('#iv_pd').value; if (!INV.seller) throw new Error('يرجى اختيار البائع.'); const vanRep = DB.reps.find(r => r.van === INV.loc); const inv = saveInvoice({ kind: INV.kind, customer: INV.customer, rep: INV.seller === 'AD' ? null : INV.seller, loc: INV.loc, lines: INV.lines, pay: INV.pay, paid: INV.paid, ref: INV.ref, src: 'admin', visit: false }); notifyInv(inv); invActions(inv.id, true); if (PAGE === 'sales') render(); }
+  try { if (INV.pay === 'partial' && $('#iv_pd')) INV.paid = +$('#iv_pd').value; if (!INV.seller) throw new Error('يرجى اختيار البائع.'); const vanRep = DB.reps.find(r => r.van === INV.loc); const inv = saveInvoice({ kind: INV.kind, customer: INV.customer, rep: INV.seller === 'AD' ? null : INV.seller, loc: INV.loc, lines: INV.lines, pay: INV.pay, paid: INV.paid, collect: INV.pay === 'partial' ? 0 : INV.collect, ref: INV.ref, src: 'admin', visit: false }); notifyInv(inv); invActions(inv.id, true); if (PAGE === 'sales') render(); }
   catch (e) { toast(e.message, 1); }
 }
 function invActions(id, fresh) {
   const inv = byId('invoices', id); const c = byId('customers', inv.customer); const rem = r2(inv.total - inv.paid);
-  modal((inv.kind === 'S' ? 'فاتورة ' : 'مرتجع ') + inv.no + (fresh ? ' – تم الحفظ ✅' : ''), `<div class="muted">العميل: <b>${esc(c.name)}</b> – الصافي <b>${money(inv.total)}</b> – المدفوع ${money(inv.paid)} – المتبقي ${money(rem)} – رصيد العميل ${money(custBal(c.id))}</div>
+  modal((inv.kind === 'S' ? 'فاتورة ' : 'مرتجع ') + inv.no + (fresh ? ' – تم الحفظ ✅' : ''), `<div class="muted">العميل: <b>${esc(c.name)}</b> – الصافي <b>${money(inv.total)}</b> – المدفوع ${money(inv.paid)} – المتبقي ${money(rem)}${inv.collect ? ` – <b style="color:var(--ok)">تحصيل من المديونية ${money(inv.collect)}</b>` : ''} – رصيد العميل ${inv.balBefore != null ? money(inv.balBefore) + ' ← ' : ''}<b>${money(custBal(c.id))}</b></div>
   <div class="mbtns" style="justify-content:center"><button onclick="printInvoice(byId('invoices','${id}'),'A5')">🖨 حفظ وطباعة A5</button><button onclick="printInvoice(byId('invoices','${id}'),'80')">🧾 إيصال 80 مم</button><button onclick="printInvoice(byId('invoices','${id}'),'58')">🧾 إيصال 58 مم</button>
   ${inv.kind === 'S' && rem > 0 ? `<button class="ok" onclick="markPaid('${id}')">✅ خالص الثمن</button>` : ''}<button class="acc" onclick="payModal('${c.id}','${inv.rep || ''}')">💵 تحصيل</button><button style="background:#25d366" onclick="waInvoice(byId('invoices','${id}'))">واتساب</button>
   ${inv.kind === 'S' ? `<button class="bad" onclick="retFrom('${id}')">↩ مرتجع</button>` : ''}<button class="sec" onclick="stmtModal('${c.id}')">📄 كشف حساب</button></div>
@@ -637,8 +639,8 @@ function ordAssign(ids) {
 }
 function ordDeliver(id) {
   const o = byId('orders', id);
-  const F = [{ k: 'pay', t: 'طريقة السداد عند التسليم', type: 'select', req: 1, blank: '— اختر طريقة السداد —', opts: [['credit', 'آجل (يُحصَّل لاحقًا)'], ['cash', 'نقدي (خالص الثمن)'], ['partial', 'جزئي']] }, { k: 'paid', t: 'المبلغ المدفوع (للجزئي)', type: 'number' }];
-  window._dl = () => { try { const f = readForm(F); const inv = deliverOrder(id, { pay: f.pay, paid: f.paid }); closeM(); toast('تم التسليم وإصدار الفاتورة ' + inv.no); notifyInv(inv); invActions(inv.id); } catch (e) { toast(e.message, 1); } };
+  const F = [{ k: 'pay', t: 'طريقة السداد عند التسليم', type: 'select', req: 1, blank: '— اختر طريقة السداد —', opts: [['credit', 'آجل (يُحصَّل لاحقًا)'], ['cash', 'نقدي (خالص الثمن)'], ['partial', 'جزئي']] }, { k: 'paid', t: 'المبلغ المدفوع (للجزئي)', type: 'number' }, { k: 'collect', t: 'محصّل من المديونية السابقة (اختياري)', type: 'number' }];
+  window._dl = () => { try { const f = readForm(F); const inv = deliverOrder(id, { pay: f.pay, paid: f.paid, collect: f.collect }); closeM(); toast('تم التسليم وإصدار الفاتورة ' + inv.no); notifyInv(inv); invActions(inv.id); } catch (e) { toast(e.message, 1); } };
   modal('تسجيل تسليم ' + o.no, `<div class="muted">العميل: <b>${esc(nameOf('customers', o.customer))}</b> – القيمة ${money(o.total)} – يُصرف من سيارة ${esc(nameOf('reps', o.deliveryRep))}</div>` + formHTML(F) + `<div class="mbtns"><button class="ok" onclick="_dl()">تأكيد التسليم</button></div>`);
 }
 VIEWS.orders = () => {
