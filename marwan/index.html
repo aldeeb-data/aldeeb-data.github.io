@@ -377,14 +377,16 @@ const st=document.createElement('style');st.textContent='.soc{position:fixed;lef
 
 /* العروض السريعة من كاشير المطعم — تُطبَّق على المنيو لحظيًا */
 (function(){const OT='deeb-mwo-520e3f5baad2d1f6';let base=null;
-function apply(list,prices,hidden){if(!base)base=M.map(m=>({p:m.p,tag:m.tag,old:m.old,s:m.s?JSON.parse(JSON.stringify(m.s)):null}));M.forEach((m,i)=>{m.p=base[i].p;m.tag=base[i].tag;if(base[i].s)m.s=JSON.parse(JSON.stringify(base[i].s));if(base[i].old)m.old=base[i].old;else delete m.old;const n=m.code,P=prices&&prices[n];if(P!=null){const a=Array.isArray(P)?P:[P];m.p=+a[0];if(m.s&&a[1]!=null)m.s[1][1]=+a[1]-m.p}m.hide=!!(hidden&&hidden.includes(n))});
+function apply(list,prices,hidden,info){if(!base)base=M.map(m=>({p:m.p,tag:m.tag,old:m.old,n:m.n,d:m.d,s:m.s?JSON.parse(JSON.stringify(m.s)):null}));M.forEach((m,i)=>{m.p=base[i].p;m.n=base[i].n;m.d=base[i].d;const I=info&&info[m.code];if(I){if(I.n)m.n=I.n;if(I.d!=null)m.d=I.d}m.tag=base[i].tag;if(base[i].s)m.s=JSON.parse(JSON.stringify(base[i].s));if(base[i].old)m.old=base[i].old;else delete m.old;const n=m.code,P=prices&&prices[n];if(P!=null){const a=Array.isArray(P)?P:[P];m.p=+a[0];if(m.s&&a[1]!=null)m.s[1][1]=+a[1]-m.p}m.hide=!!(hidden&&hidden.includes(n))});
 const now=Date.now();(list||[]).filter(o=>!o.until||o.until>now).forEach(o=>{const m=(o.c&&M.find(x=>x.code===o.c))||M.find(x=>x.n.trim()===String(o.n).trim());if(m){m.tag=(o.t||'عرض');if(o.v&&m.s&&o.v===m.s[1][0]){m.s[1][1]=o.p-m.p;m.s[1][0]=m.s[1][0]+' (عرض)'}else{const sz=m.s?m.s[1][1]+m.p:0;m.old=m.p;m.p=o.p;if(m.s)m.s[1][1]=sz-m.p}}});
 try{renderList();bar()}catch(e){}
 const hot=(list||[]).filter(o=>!o.until||o.until>now);let el=document.getElementById('liveOff');if(!el){el=document.createElement('div');el.id='liveOff';const t=document.getElementById('tabs')||document.querySelector('.offers');t&&t.parentNode.insertBefore(el,t)}
 el.innerHTML=hot.map(o=>`<div class="lo"><b>🔥 ${o.t||'عرض'}</b> ${o.n} بـ <span class="nw">${o.p} ج</span> بدل <del class="nw">${o.old} ج</del></div>`).join('');}
+function use(d){if(!d)return;try{localStorage.setItem('mw_live',JSON.stringify(d))}catch(e){}apply(d.list,d.prices,d.hidden,d.info)}
+function get(m){if(m.attachment&&m.attachment.url){fetch(m.attachment.url).then(r=>r.json()).then(use).catch(()=>{})}else{try{use(JSON.parse(m.message))}catch(e){}}}
 const st=document.createElement('style');st.textContent='#liveOff{padding:0 16px}#liveOff .lo{background:linear-gradient(90deg,#ff6a00,#C8102E);color:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}#liveOff del{opacity:.75}';document.head.appendChild(st);
-fetch('https://ntfy.sh/'+OT+'/json?poll=1&since=24h').then(r=>r.text()).then(t=>{const L=t.trim().split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(m=>m&&m.event==='message');if(L.length){try{{const d=JSON.parse(L[L.length-1].message);apply(d.list,d.prices,d.hidden)}}catch(e){}}}).catch(()=>{});
-try{const es=new EventSource('https://ntfy.sh/'+OT+'/sse');es.onmessage=e=>{try{const m=JSON.parse(e.data);{const d=JSON.parse(m.message);apply(d.list,d.prices,d.hidden)}}catch(x){}}}catch(e){}
+fetch('https://ntfy.sh/'+OT+'/json?poll=1&since=24h').then(r=>r.text()).then(t=>{const L=t.trim().split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(m=>m&&m.event==='message');if(L.length){const m=L[L.length-1];get(m)}else{try{const d=JSON.parse(localStorage.getItem('mw_live')||'null');if(d)apply(d.list,d.prices,d.hidden,d.info)}catch(e){}}}).catch(()=>{});
+try{const es=new EventSource('https://ntfy.sh/'+OT+'/sse');es.onmessage=e=>{try{get(JSON.parse(e.data))}catch(x){}}}catch(e){}
 })();
 
 }
