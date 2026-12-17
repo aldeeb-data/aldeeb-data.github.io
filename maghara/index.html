@@ -125,6 +125,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {setupFX,qualityButton} from '../js/deeb-fx.js?v=1';
 const TLX=new THREE.TextureLoader();let _wn=null,_gr=null,_nd=null,_bk=null,_pine=null;
 function texWN(){if(!_wn){_wn=TLX.load('tex/waternormals.jpg');_wn.wrapS=_wn.wrapT=THREE.RepeatWrapping}return _wn}
 function texGrass(){if(!_gr){_gr=TLX.load('tex/grass.jpg');_gr.wrapS=_gr.wrapT=THREE.RepeatWrapping;_gr.colorSpace=THREE.SRGBColorSpace;_gr.anisotropy=8}return _gr}
@@ -204,6 +205,10 @@ try{new GLTFLoader().load('models/hand.glb',g=>{const m=g.scene;const box=new TH
 
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();$('#rot').classList.toggle('need',started)}
 addEventListener('resize',resize);
+const EMPTY=new THREE.Scene();let outPass=null;
+const fx=setupFX(R,cave,cam,{id:'maghara',ao:false,bloom:.6,bloomThreshold:1.8,bloomRadius:.65,vignette:.45,grain:.05,contrast:1.1,saturation:1.08,warm:[1.04,1,.95],
+ renderPasses:(c,RP)=>{outPass=new RP(EMPTY,cam);c.addPass(outPass);const cp=new RP(cave,cam);cp.clear=false;cp.clearDepth=true;c.addPass(cp);}});
+qualityButton(fx,document.body,'bottom:auto;top:calc(env(safe-area-inset-top) + 96px);left:10px;opacity:.75;font-size:11px;padding:4px 10px');
 
 /* ---------- rock texture ---------- */
 let rockMap,rockBump,tombMap=null,chalkMap=null,waterNrm=null,batG=null;
@@ -700,7 +705,7 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDel
   if(!L){R.clear();return}
   if(mode==='play')update(dt);else if(mode==='cine')updateCine(dt);
   updateOut(dt,mode==='play');
-  cam.updateMatrixWorld();R.clear();if(out)R.render(out.sc,cam);R.clearDepth();R.render(cave,cam)}
+  cam.updateMatrixWorld();if(fx.composer){if(outPass)outPass.scene=out?out.sc:EMPTY;fx.render(dt)}else{R.clear();if(out)R.render(out.sc,cam);R.clearDepth();R.render(cave,cam)}}
 
 /* ---------- boot ---------- */
 renderStages();resize();frame();
