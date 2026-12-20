@@ -694,7 +694,7 @@ addEventListener('mouseup',e=>{if(e.button===0)mouseDown=false;if(e.button===2)r
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('wheel',e=>{if(!G.paused)switchWeapon(e.deltaY>0?1:-1)});
 addEventListener('mousemove',e=>{if(document.pointerLockElement!==canvas||G.paused)return;const s=.0022*ST.sens*(P.ads>.5?WEAPONS[curW()].fov/72:1);P.yaw-=e.movementX*s;P.pitch-=e.movementY*s*(ST.inv?-1:1);P.pitch=clamp(P.pitch,-1.45,1.45)});
-function lockPointer(){if(isTouch)return;canvas.requestPointerLock?.()}
+function lockPointer(){if(isTouch)return;try{const r=canvas.requestPointerLock?.();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 function unlockPointer(){if(document.pointerLockElement)document.exitPointerLock()}
 document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&(G.mode==='campaign'||G.mode==='online')&&!G.paused&&!isTouch&&!padActive)pause(true)});
 function doNade(){if(P.nades<=0||P.nadeCD>0)return;P.nades--;P.nadeCD=1;const dir=new THREE.Vector3(0,.18,-1).normalize().applyQuaternion(camera.quaternion);throwNade(camera.position.clone().addScaledVector(dir,.6),dir,G.mode==='online'?G.net?.id:'p');say('nade');updateAmmoHUD()}
