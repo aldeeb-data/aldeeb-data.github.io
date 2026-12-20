@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>الديب — مهمة ب-001 | DEEB GAMES</title>
-<meta name="description" content="لعبة أكشن مصرية ثلاثية الأبعاد: باسل الديب، الكود ب-001، في مهمة من ميناء الإسكندرية لشوارعها. ببلاش ومن غير تحميل.">
+<meta name="description" content="لعبة حرب مصرية ثلاثية الأبعاد: باسل الديب، الكود ب-001. ٥ مهمات، أعداء أذكيا، ٤ صعوبات، وأونلاين ضد صحابك بكود غرفة. ببلاش ومن غير تحميل.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DEEB GAMES">
 <meta property="og:title" content="الديب — مهمة ب-001 | DEEB GAMES">
-<meta property="og:description" content="باسل الديب في مهمة من الميناء لشوارع إسكندرية. أكشن مصري ثلاثي الأبعاد، ببلاش ومن غير تحميل.">
+<meta property="og:description" content="٥ مهمات من ميناء إسكندرية للمواجهة الأخيرة، وأونلاين ضد صحابك على الواي فاي أو الداتا. ببلاش ومن غير تحميل.">
 <meta property="og:image" content="https://aldeebdata.com/deeb-war/og.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://aldeebdata.com/deeb-war/">
@@ -18,159 +18,154 @@
 <link rel="icon" href="../img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
-<!-- DEEB GAMES — الديب: مهمة ب-001 — Developed and provided by : Mohammad Aldeeb — aldeebdata.com -->
-<style>
-:root{--gold:#f2c14e;--red:#e0433a;--ink:#f4efe6;--glass:rgba(10,12,16,.55)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;overflow:hidden;background:#07080a;color:var(--ink);font-family:Cairo,Tahoma,sans-serif;touch-action:none}
-canvas{display:block}
-.hide{display:none!important}
-#hud{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .3s}
-#hud.on{opacity:1}
-#obj{position:absolute;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--glass);border:1px solid #ffffff22;border-radius:10px;padding:5px 16px;font-weight:700;font-size:14px;text-align:center;white-space:nowrap;backdrop-filter:blur(4px)}
-#obj small{display:block;font-weight:500;opacity:.8;font-size:11px}
-#radar{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;width:118px;height:118px;border-radius:50%;background:rgba(8,12,10,.55);border:2px solid #ffffff30;box-shadow:0 0 0 4px #00000030}
-#who{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:16px;width:230px}
-#who b{font-size:13px;letter-spacing:.5px}#who span{font-size:11px;opacity:.7;margin-inline-start:6px}
-.bar{height:9px;background:#ffffff22;border-radius:5px;overflow:hidden;margin-top:4px;transform:skewX(-18deg)}
-.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9fe870,#5fc04a);transition:width .2s}
-.bar.ar i{background:linear-gradient(90deg,#7fc8ff,#3d8fe0)}
-#ammo{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));right:18px;text-align:right;direction:ltr;font-family:Lalezar,Cairo;line-height:1}
-#ammo .n{font-size:46px;text-shadow:0 2px 8px #000}#ammo .r{font-size:20px;opacity:.75}
-#ammo .w{display:block;font:700 12px Cairo;opacity:.85;direction:rtl;margin-bottom:2px}
-#ammo.low .n{color:var(--red)}
-#xh{position:absolute;left:50%;top:50%;width:0;height:0}
-#xh i{position:absolute;background:#fff;box-shadow:0 0 2px #000}
-#xh .t,#xh .b{width:2px;height:9px;left:-1px}#xh .l,#xh .r{height:2px;width:9px;top:-1px}
-#xh .d{width:3px;height:3px;left:-1.5px;top:-1.5px;border-radius:50%}
-#hit{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:0;transition:opacity .12s}
-#hit:before,#hit:after{content:'';position:absolute;left:12px;top:-2px;width:2px;height:30px;background:#fff;transform:rotate(45deg);box-shadow:0 0 3px #000}
-#hit:after{transform:rotate(-45deg)}#hit.k:before,#hit.k:after{background:var(--red)}
-#dmg{position:absolute;inset:0}
-#dmg i{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px;border-radius:50%;border-top:6px solid rgba(255,40,30,.85);filter:blur(1px);transition:opacity .6s}
-#feed{position:absolute;top:max(70px,calc(env(safe-area-inset-top) + 60px));right:14px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
-#feed div{background:var(--glass);padding:3px 10px;border-radius:6px;font-size:12px;font-weight:700;animation:fd 3.5s forwards}
-#feed div b{color:var(--gold)}
-@keyframes fd{0%{opacity:0;transform:translateX(20px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
-#sub{position:absolute;bottom:max(80px,calc(env(safe-area-inset-bottom) + 70px));left:50%;transform:translateX(-50%);max-width:70%;text-align:center;background:rgba(0,0,0,.6);padding:6px 14px;border-radius:8px;font-size:15px;font-weight:700;opacity:0;transition:opacity .3s}
-#sub.on{opacity:1}#sub b{color:var(--gold);margin-inline-end:6px}
-#big{position:absolute;top:30%;left:50%;transform:translate(-50%,-50%);text-align:center;font-family:Lalezar,Cairo;font-size:44px;text-shadow:0 4px 20px #000;opacity:0;transition:opacity .4s;white-space:nowrap}
-#big.on{opacity:1}#big small{display:block;font:700 16px Cairo;color:var(--gold)}
-#pausebtn{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;width:42px;height:42px;border-radius:10px;border:1px solid #ffffff33;background:var(--glass);color:#fff;font-size:18px;pointer-events:auto;cursor:pointer}
-#reloadbar{position:absolute;left:50%;top:58%;width:120px;height:4px;margin-left:-60px;background:#ffffff25;border-radius:2px;overflow:hidden;opacity:0}
-#reloadbar i{display:block;height:100%;width:0;background:var(--gold)}
-/* touch controls */
-#touch{position:fixed;inset:0;z-index:6;display:none;pointer-events:none}
-#touch.on{display:block}
-#stick{position:absolute;left:calc(env(safe-area-inset-left) + 40px);bottom:calc(env(safe-area-inset-bottom) + 40px);width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid #ffffff30;pointer-events:auto}
-#knob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid #ffffff70}
-.tb{position:absolute;border-radius:50%;border:2px solid #ffffff55;background:rgba(10,12,16,.45);color:#fff;font:700 13px Cairo;pointer-events:auto;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}
-.tb.on{background:rgba(242,193,78,.55)}
-#tFire{width:86px;height:86px;right:calc(env(safe-area-inset-right) + 28px);bottom:calc(env(safe-area-inset-bottom) + 96px);background:rgba(224,67,58,.5);font-size:15px}
-#tAim{width:62px;height:62px;right:calc(env(safe-area-inset-right) + 128px);bottom:calc(env(safe-area-inset-bottom) + 150px)}
-#tJump{width:56px;height:56px;right:calc(env(safe-area-inset-right) + 128px);bottom:calc(env(safe-area-inset-bottom) + 70px)}
-#tRel{width:52px;height:52px;right:calc(env(safe-area-inset-right) + 196px);bottom:calc(env(safe-area-inset-bottom) + 110px)}
-#tSw{width:52px;height:52px;right:calc(env(safe-area-inset-right) + 40px);bottom:calc(env(safe-area-inset-bottom) + 200px);font-size:11px}
-#tCr{width:52px;height:52px;right:calc(env(safe-area-inset-right) + 196px);bottom:calc(env(safe-area-inset-bottom) + 40px);font-size:11px}
-#tRun{width:52px;height:52px;left:calc(env(safe-area-inset-left) + 176px);bottom:calc(env(safe-area-inset-bottom) + 130px);font-size:11px}
-#touch .tb{transform:none}
-/* screens */
-.screen{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 30%,rgba(40,22,10,.55),rgba(4,5,7,.92) 70%)}
-.screen.clear{background:linear-gradient(90deg,rgba(4,5,7,.88),rgba(4,5,7,.35) 60%,transparent)}
-.brand{font:900 12px Cairo;letter-spacing:4px;color:var(--gold);opacity:.9}
-h1{margin:0;font:400 74px/1 Lalezar,Cairo;color:#fff;text-shadow:0 6px 30px rgba(242,140,40,.45)}
-h1 em{font-style:normal;color:var(--gold)}
-.tag{opacity:.85;font-weight:700;max-width:560px;font-size:15px}
-.go{font:400 24px Lalezar,Cairo;padding:10px 38px;border-radius:12px;border:0;background:linear-gradient(180deg,#ffd468,#e09a1c);color:#2a1504;cursor:pointer;box-shadow:0 6px 0 #8a5208,0 12px 24px rgba(0,0,0,.5);margin:4px}
-.go:active{transform:translateY(3px);box-shadow:0 3px 0 #8a5208}
-.go.alt{background:linear-gradient(180deg,#3a3f48,#23272e);color:#fff;box-shadow:0 6px 0 #111,0 12px 24px rgba(0,0,0,.5);font-size:19px;padding:8px 26px}
-.go:disabled{opacity:.5}
-#missions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.ms{width:210px;border-radius:14px;padding:14px 12px;background:linear-gradient(160deg,#2b2f36,#14171c);border:1px solid #ffffff22;cursor:pointer;text-align:right;color:#fff;font-family:Cairo}
-.ms b{display:block;font:400 22px Lalezar,Cairo;color:var(--gold)}.ms span{font-size:12px;opacity:.8}
-.ms i{display:block;font-style:normal;color:var(--gold);margin-top:6px;letter-spacing:2px}
-.ms.lock{opacity:.4;pointer-events:none}
-.keys{font-size:12px;opacity:.65;max-width:640px;line-height:1.8}
-#res .stats{display:grid;grid-template-columns:repeat(4,auto);gap:8px 24px;font-weight:700}
-#res .stats div{background:#ffffff10;border-radius:10px;padding:8px 14px}
-#res .stats small{display:block;opacity:.7;font-weight:500;font-size:11px}
-#res .stars{font-size:40px;color:var(--gold);letter-spacing:6px}#res .stars .off{color:#ffffff30}
-#load{font-size:13px;opacity:.8}
-#rot{position:fixed;inset:0;z-index:50;background:#07080a;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px;text-align:center;font-weight:700}
-#rot .ph{width:70px;height:40px;border:3px solid var(--gold);border-radius:8px;animation:rt 2s infinite}
-@keyframes rt{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
-@media (orientation:portrait) and (pointer:coarse){#rot.need{display:flex}}
-.sens{display:flex;align-items:center;gap:10px;font-size:13px}
-.credit{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:11px;opacity:.5;z-index:21}
-.credit a{color:var(--gold);text-decoration:none}
-@media (max-height:500px){h1{font-size:52px}.ms{width:170px;padding:10px}.screen{gap:8px}.keys{display:none}#radar{width:92px;height:92px}#ammo .n{font-size:36px}}
-</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js" defer></script>
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<div id="hud">
-  <canvas id="radar" width="236" height="236"></canvas>
-  <div id="obj"></div>
-  <div id="feed"></div>
-  <div id="xh"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="d"></i></div>
-  <div id="hit"></div>
+<canvas id="c"></canvas>
+
+<!-- الشاشة الرئيسية -->
+<section class="scr on" id="s-main">
+  <div class="brandbox">
+    <div class="code">ب-001</div>
+    <h1>الديب</h1>
+    <div class="tag">مهمة باسل الديب — من ميناء إسكندرية للمواجهة الأخيرة</div>
+  </div>
+  <div class="menu">
+    <button class="mb" data-go="campaign"><b>الحملة</b><span>٥ مهمات بالقصة</span></button>
+    <button class="mb" data-go="online"><b>أونلاين ضد صحابك</b><span>غرفة بكود — واي فاي أو داتا</span></button>
+    <button class="mb" data-go="settings"><b>الإعدادات والتحكم</b><span>الصعوبة، الحساسية، الجودة</span></button>
+  </div>
+  <div class="foot"><b>DEEB GAMES</b> — تطوير: محمد الديب · <a href="https://aldeebdata.com" target="_blank" rel="noopener">aldeebdata.com</a> · <button class="lnk" id="sharebtn">ابعتها لصحابك</button></div>
+</section>
+
+<!-- الحملة -->
+<section class="scr" id="s-campaign">
+  <div class="panel wide">
+    <h2>الحملة — ملف ب-001</h2>
+    <div id="missions"></div>
+    <div class="row"><span class="lbl">الصعوبة:</span><div class="seg" id="diffseg"></div></div>
+    <div class="row"><button class="btn ghost" data-go="main">رجوع</button></div>
+  </div>
+</section>
+
+<!-- البريفنج -->
+<section class="scr" id="s-brief">
+  <div class="panel wide brief">
+    <div class="bfile">ملف المهمة <span id="b-num"></span> · سري للغاية</div>
+    <h2 id="b-title"></h2>
+    <div class="bmap" id="b-place"></div>
+    <p id="b-text"></p>
+    <ul id="b-obj"></ul>
+    <div class="row"><button class="btn" id="b-go">ابدأ المهمة</button><button class="btn ghost" data-go="campaign">رجوع</button></div>
+    <div class="hint" id="b-ctrl"></div>
+  </div>
+</section>
+
+<!-- أونلاين -->
+<section class="scr" id="s-online">
+  <div class="panel">
+    <h2>أونلاين ضد صحابك</h2>
+    <p class="hint">واحد يفتح غرفة ويبعت الكود لصحابه، والباقي يكتبوا الكود ويدخلوا. شغالة على أي واي فاي أو داتا موبايل، لحد ٨ لاعيبة.</p>
+    <div class="row"><span class="lbl">اسمك:</span><input id="o-name" maxlength="14" placeholder="مثلاً: باسل"></div>
+    <div class="row"><span class="lbl">النظام:</span><div class="seg" id="modeseg"></div></div>
+    <div class="row"><span class="lbl">الخريطة:</span><div class="seg" id="mapseg"></div></div>
+    <div class="row"><button class="btn" id="o-host">افتح غرفة جديدة</button></div>
+    <div class="row"><input id="o-code" maxlength="5" placeholder="كود الغرفة" class="code-in"><button class="btn" id="o-join">ادخل الغرفة</button></div>
+    <div id="o-status" class="status"></div>
+    <div id="o-lobby" class="lobby hidden">
+      <div class="roomcode">كود الغرفة: <b id="o-roomcode"></b> <button class="btn sm ghost" id="o-copy">انسخ</button> <button class="btn sm ghost" id="o-wa">ابعت واتساب</button></div>
+      <ul id="o-players"></ul>
+      <div class="row"><button class="btn" id="o-start">ابدأ الماتش</button></div>
+    </div>
+    <div class="row"><button class="btn ghost" id="o-back">رجوع</button></div>
+  </div>
+</section>
+
+<!-- الإعدادات -->
+<section class="scr" id="s-settings">
+  <div class="panel">
+    <h2>الإعدادات والتحكم</h2>
+    <div class="row"><span class="lbl">حساسية الماوس:</span><input type="range" id="st-sens" min="0.3" max="3" step="0.1"><span id="st-sens-v"></span></div>
+    <div class="row"><span class="lbl">حساسية الموبايل:</span><input type="range" id="st-tsens" min="0.3" max="3" step="0.1"><span id="st-tsens-v"></span></div>
+    <div class="row"><span class="lbl">الجودة:</span><div class="seg" id="qseg"></div></div>
+    <div class="row"><span class="lbl">الصوت:</span><input type="range" id="st-vol" min="0" max="1" step="0.05"></div>
+    <div class="row"><label><input type="checkbox" id="st-inv"> اعكس الماوس فوق وتحت</label></div>
+    <div class="ctrls">
+      <div><h3>كيبورد وماوس</h3><p>W A S D حركة · Shift جري · C ركوع · Space نط<br>ضغطة شمال ضرب نار · ضغطة يمين تنشين<br>R تعمير · 1 2 3 4 تغيير السلاح · عجلة الماوس كمان<br>G قنبلة · E تفاعل · V ضربة سكينة · Tab النتيجة · Esc وقف</p></div>
+      <div><h3>دراع (Gamepad)</h3><p>الأنالوج الشمال حركة · اليمين نظر<br>RT ضرب · LT تنشين · X تعمير · Y تغيير السلاح<br>A نط · B ركوع · RB قنبلة · LB تفاعل · اضغط الأنالوج الشمال جري · Start وقف</p></div>
+      <div><h3>موبايل</h3><p>الجزء الشمال من الشاشة: جويستيك الحركة<br>اسحب على اليمين: نظر<br>زراير على الشاشة: ضرب، تنشين، تعمير، نط، ركوع، قنبلة، سلاح</p></div>
+    </div>
+    <div class="row"><button class="btn ghost" data-go="main">رجوع</button></div>
+  </div>
+</section>
+
+<!-- التحميل -->
+<section class="scr" id="s-load">
+  <div class="panel"><h2 id="ld-title">بنجهّز الميدان…</h2><div class="bar"><i id="ld-bar"></i></div><div class="hint" id="ld-tip"></div></div>
+</section>
+
+<!-- واجهة اللعب -->
+<div id="hud" class="hidden">
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="hitmark"></div>
+  <div id="scope"><div class="ring"></div></div>
   <div id="dmg"></div>
-  <div id="reloadbar"><i></i></div>
+  <div id="obj"><div class="ot" id="obj-title"></div><div id="obj-list"></div></div>
+  <div id="marker"><span id="marker-d"></span></div>
   <div id="sub"></div>
-  <div id="big"></div>
-  <div id="who"><b>باسل الديب</b><span>ب-001</span><div class="bar"><i id="hp"></i></div><div class="bar ar"><i id="arm"></i></div></div>
-  <div id="ammo"><span class="w" id="wname">بندقية</span><span class="n" id="mag">30</span><span class="r"> / <span id="rsv">120</span></span></div>
-  <button id="pausebtn">❚❚</button>
-</div>
-<div id="touch">
-  <div id="stick"><div id="knob"></div></div>
-  <div class="tb" id="tFire">ضرب</div>
-  <div class="tb" id="tAim">نيشان</div>
-  <div class="tb" id="tJump">نط</div>
-  <div class="tb" id="tRel">تعمير</div>
-  <div class="tb" id="tSw">تبديل<br>السلاح</div>
-  <div class="tb" id="tCr">وطّي</div>
-  <div class="tb" id="tRun">جري</div>
+  <div id="toast"></div>
+  <div id="kills"></div>
+  <div id="hp"><div class="hpbar"><i id="hp-bar"></i></div><div class="hpbar ar"><i id="ar-bar"></i></div><span id="hp-n"></span></div>
+  <div id="ammo"><div id="wname"></div><div><b id="mag"></b> / <span id="res"></span></div><div id="nades"></div></div>
+  <canvas id="mini" width="180" height="180"></canvas>
+  <div id="score" class="hidden"></div>
+  <div id="prog"><div class="pt" id="prog-t"></div><div class="bar"><i id="prog-bar"></i></div></div>
+  <div id="netinfo"></div>
+  <div id="touch" class="hidden">
+    <div id="joy"><div id="joyk"></div></div>
+    <button class="tb" id="t-fire">ضرب</button>
+    <button class="tb sm" id="t-ads">تنشين</button>
+    <button class="tb sm" id="t-rel">تعمير</button>
+    <button class="tb sm" id="t-jump">نط</button>
+    <button class="tb sm" id="t-crouch">ركوع</button>
+    <button class="tb sm" id="t-nade">قنبلة</button>
+    <button class="tb sm" id="t-sw">سلاح</button>
+    <button class="tb sm" id="t-use">تفاعل</button>
+    <button class="tb sm" id="t-pause">وقف</button>
+  </div>
 </div>
 
-<div id="menu" class="screen clear">
-  <div class="brand">DEEB GAMES</div>
-  <h1>الديب</h1>
-  <div class="tag">الكود <b style="color:var(--gold)">ب-001</b> • باسل الديب في مهمة من ميناء إسكندرية لشوارعها</div>
-  <div id="load">بنجهّز المعدّات…</div>
-  <div><button class="go" id="play" disabled>ابدأ المهمة</button></div>
-  <div><button class="go alt" id="tomis">المهمات</button><button class="go alt" id="opts">الإعدادات</button></div>
-  <div class="keys">W A S D حركة • الماوس نيشان • كليك شمال ضرب • كليك يمين تنشين • R تعمير • Shift جري • C توطية • Space نط • 1 / 2 تبديل السلاح • Esc إيقاف</div>
-</div>
-<div id="mis" class="screen hide">
-  <h2 style="margin:0;font:400 34px Lalezar,Cairo">اختار المهمة</h2>
-  <div id="missions"></div>
-  <button class="go alt" id="mback">رجوع</button>
-</div>
-<div id="opt" class="screen hide">
-  <h2 style="margin:0;font:400 34px Lalezar,Cairo">الإعدادات</h2>
-  <div class="sens">حساسية النيشان <input type="range" id="sens" min="0.3" max="2.5" step="0.05"><span id="sensv"></span></div>
-  <div class="sens"><label><input type="checkbox" id="voice"> صوت الراديو (غرفة العمليات)</label></div>
-  <div class="sens"><label><input type="checkbox" id="invy"> اعكس النيشان لفوق وتحت</label></div>
-  <button class="go alt" id="oback">رجوع</button>
-</div>
-<div id="paused" class="screen hide">
-  <h1 style="font-size:54px">استراحة</h1>
-  <button class="go" id="resume">كمّل</button>
-  <div><button class="go alt" id="restart">من الأول</button><button class="go alt" id="quit">القايمة</button></div>
-</div>
-<div id="res" class="screen hide">
-  <div class="brand" id="rmis"></div>
-  <h1 id="rt" style="font-size:58px">المهمة نجحت</h1>
-  <div class="stars" id="rstars"></div>
-  <div class="stats" id="rstats"></div>
-  <div><button class="go" id="rnext">المهمة الجاية</button></div>
-  <div><button class="go alt" id="ragain">العبها تاني</button><button class="go alt" id="rmenu">القايمة</button></div>
-</div>
-<div id="rot"><div class="ph"></div>لف الموبايل بالعرض عشان تلعب<br><small style="opacity:.7">اللعبة معمولة للشاشة العرضية</small></div>
-<div class="credit" id="credit">DEEB GAMES • <a href="https://aldeebdata.com" target="_blank" rel="noopener">aldeebdata.com</a></div>
+<!-- وقف -->
+<section class="scr" id="s-pause">
+  <div class="panel"><h2>وقف مؤقت</h2>
+    <div class="row col"><button class="btn" id="p-resume">كمّل</button><button class="btn ghost" id="p-restart">ابدأ من آخر نقطة</button><button class="btn ghost" id="p-quit">اخرج للقائمة</button></div>
+    <div class="hint">اضغط على الشاشة عشان ترجع للعب</div>
+  </div>
+</section>
 
-<script src="../deeb-share.js" defer data-game="الديب — مهمة ب-001" data-show="#menu"></script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
-<script type="module" src="game.js?v=1"></script>
+<!-- نهاية المهمة -->
+<section class="scr" id="s-end">
+  <div class="panel"><h2 id="e-title"></h2><div id="e-stars" class="stars"></div><div id="e-stats" class="stats"></div>
+    <div class="row"><button class="btn" id="e-next">المهمة الجاية</button><button class="btn ghost" id="e-retry">عيد المهمة</button><button class="btn ghost" id="e-menu">القائمة</button></div>
+  </div>
+</section>
+
+<!-- مشاركة -->
+<section class="scr" id="s-share">
+  <div class="panel"><h2>ابعت اللعبة لصحابك</h2>
+    <div class="grid2">
+      <a class="btn" id="sh-wa" target="_blank" rel="noopener">واتساب</a>
+      <a class="btn" id="sh-ms" target="_blank" rel="noopener">ماسنجر</a>
+      <a class="btn" id="sh-fb" target="_blank" rel="noopener">فيسبوك</a>
+      <a class="btn" id="sh-tg" target="_blank" rel="noopener">تليجرام</a>
+      <button class="btn ghost" id="sh-copy">انسخ اللينك</button>
+      <button class="btn ghost" id="sh-close">قفل</button>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="game.js?v=2"></script>
 </body>
 </html>
