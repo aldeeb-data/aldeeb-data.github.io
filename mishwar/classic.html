@@ -65,7 +65,7 @@ canvas{display:block;position:fixed;inset:0}
 <div id="hint">اسحب يمين وشمال عشان تلف</div>
 
 <style>
-.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,rgba(60,30,8,.35),rgba(20,10,3,.88));transition:opacity .4s;overflow:auto}
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 30%,rgba(60,30,8,.35),rgba(20,10,3,.88));transition:opacity .4s;overflow:auto}
 .screen.hide{opacity:0;pointer-events:none}
 .brand{font:900 13px Cairo;letter-spacing:.5px;color:var(--gold);border:1px solid #f2b63266;border-radius:999px;padding:3px 14px;margin-bottom:14px}
 .screen h1{font:400 clamp(48px,15vw,84px)/1 Lalezar,Cairo,sans-serif;margin:0;color:#fff;text-shadow:0 4px 0 #b05a07,0 9px 0 #5a2a02,0 18px 40px rgba(0,0,0,.6)}
@@ -365,8 +365,8 @@ function buildLevel(li){disposeWorld();const lv=LEVELS[li];
     const th=Math.atan(.9/4);const pl=mesh(new THREE.PlaneGeometry(W,Math.hypot(4,.9)),chevMat);pl.rotation.x=-PI/2+th;pl.position.set(0,.465,z0-4);add(pl,z0-4);}
    else if(s.ty==='B'){const pl=mesh(new THREE.PlaneGeometry(W*.8,3.4),boostMat);pl.rotation.x=-PI/2;pl.position.set(0,.012,z0-3);add(pl,z0-3);}
    else if(s.ty==='O'||s.ty==='M'){const n=s.ty==='M'?1:(R()<.4+li*.04?2:1);const pick=[...lanes].sort(()=>R()-.5).slice(0,n);
-    pick.forEach(x=>{const o=prop(obsK,obsS)||FB.block();o.position.set(x,0,z0-3);add(o,z0-3);const bb=new THREE.Box3().setFromObject(o);const h=Math.max(.5,bb.max.y);
-     obstacles.push({x,bx:x,z:z0-3,r:Math.min(.45,obsS*.5),h,m:o,mv:s.ty==='M',ph:R()*6,sp:1.2+li*.08});});
+    pick.forEach(x=>{const o=prop(obsK,obsS)||FB.block();o.position.set(x,0,z0-3);o.updateMatrixWorld(true);let bb=new THREE.Box3().setFromObject(o);{const hx0=(bb.max.x-bb.min.x)/2;if(hx0>.5){o.scale.multiplyScalar(.5/hx0);o.updateMatrixWorld(true);bb=new THREE.Box3().setFromObject(o)}}add(o,z0-3);const h=Math.max(.5,bb.max.y);
+     obstacles.push({x,bx:x,z:z0-3,r:Math.max(.2,(bb.max.x-bb.min.x)/2),hz:Math.max(.2,(bb.max.z-bb.min.z)/2),h,m:o,mv:s.ty==='M',ph:R()*6,sp:1.2+li*.08});});
     if(s.ty==='O'){const free=lanes.find(l=>!pick.includes(l));[1.6,3,4.4].forEach(zl=>coin(free,.4,z0-zl));}}
    else if(i>2&&R()<.5){const x=lanes[R()*3|0];[1.5,3,4.5].forEach(zl=>coin(x,.4,z0-zl));}}
  });
@@ -375,7 +375,7 @@ function buildLevel(li){disposeWorld();const lv=LEVELS[li];
  for(let z=-3;z>-total-30;z-=4.5+R()*3){[-1,1].forEach(d=>{if(R()<.12)return;const pr=lv.props[R()*lv.props.length|0];const size=pr[1]+R()*(pr[2]-pr[1]);
   let x=d*(W/2+1.2+size*.45+R()*5);if((lv.sea&&d>0)||lv.nile){if(WATERY.has(pr[0])){if(lv.sea&&d<0)return;x=d*(W/2+(lv.nile?12:16)+R()*14);}else x=d*Math.min(Math.abs(x),W/2+8);}
   else if(WATERY.has(pr[0]))return;
-  const p=prop(pr[0],size);if(!p)return;p.position.set(x,WALL,z);p.rotation.y=R()*6;add(p,z);});}
+  const p=prop(pr[0],size);if(!p)return;p.position.set(x,WALL,z);p.rotation.y=R()*6;p.updateMatrixWorld(true);{const bb=new THREE.Box3().setFromObject(p);const inner=d>0?bb.min.x:-bb.max.x,lim=W/2+.8;if(inner<lim)p.position.x+=d*(lim-inner);}add(p,z);});}
  // arches
  if(lv.arch)for(let i=4;i<END-3;i+=5+(R()*4|0)){const ar=arch(lv.arch);if(ar){const z=-i*SEG-3;ar.position.z=z;add(ar,z);if(lv.glow){const l=prop('lantern',1.3);if(l){l.position.set(0,WALL+(W/2+.6)*1.45-1.1,0);ar.add(l);}}}}
  // finish gate
@@ -498,13 +498,14 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.
   if(S.y<-2.6)crash('وقعت!');
   if(S.inv>0)S.inv-=dt;
   for(const o of obstacles){if(o.mv){o.x=o.bx*0+Math.sin(t*o.sp+o.ph)*1.05;o.m.position.x=o.x;o.m.rotation.z=-Math.cos(t*o.sp+o.ph)*.3;}
-   if(Math.abs(o.z-S.z)<.55+o.r*.6&&Math.abs(o.x-S.x)<.38+o.r&&S.y<o.h-.1){crash('خبطت!');break;}}
-  for(const c of coins){if(c.got)continue;if(Math.abs(c.z-S.z)<.6&&Math.abs(c.x-S.x)<.55&&Math.abs(c.y-(S.y+.4))<.7){c.got=true;c.m.visible=false;S.coins++;$('coins').textContent=AR(S.coins);beep(1300,1900,.12,'sine',.07);}}
+   if(Math.abs(o.z-S.z)<.5+(o.hz||o.r*.6)&&Math.abs(o.x-S.x)<.36+o.r&&S.y<o.h-.1){crash('خبطت!');break;}}
+  for(const c of coins){if(c.got)continue;if(Math.abs(c.z-S.z)<.6&&Math.abs(c.x-S.x)<.55&&Math.abs(c.y-(S.y+.4))<.7){c.got=true;c.m.visible=false;c.m.userData.got=true;S.coins++;$('coins').textContent=AR(S.coins);beep(1300,1900,.12,'sine',.07);}}
   if(S.on&&frame%3===0)puff(S.x,S.y+.06,S.z+.55,1,.6);
-  if(-S.z>=END*SEG+4){S.state='over';finish(true);}
+  if(-S.z>=END*SEG-.8){S.z=-(END*SEG-.8);S.state='over';finish(true);}
   $('prog').style.width=Math.min(100,-S.z/(END*SEG)*100)+'%';
   if(engG){engG.gain.value=.035;eng.frequency.value=55+sp*5+(S.on?0:40)+Math.sin(t*30)*2;}
- }else if(S.state==='menu'||S.state==='over'){S.z-=dt*2.5;if(END&&-S.z>END*SEG-10)S.z=-2;S.y=0;}
+ }else if(S.state==='over'){const gh=groundAt(S.x,S.z);if(gh!==null)S.y=gh;else{S.vy-=G*dt;S.y=Math.max(-2.4,S.y+S.vy*dt)}}
+ else if(S.state==='menu'){S.z-=dt*2.5;if(END&&-S.z>END*SEG-10)S.z=-2;const gh=groundAt(S.x,S.z);if(gh===null){S.z=Math.floor(S.z/SEG)*SEG-SEG*.99}S.y=gh===null?0:gh;}
  car.position.set(S.x,S.y,S.z);
  body.rotation.z=-(S.tx-S.x)*.35;body.rotation.x=S.on?Math.sin(t*20)*.006:THREE.MathUtils.clamp(S.vy*.035,-.3,.3);
  body.position.y=S.on?Math.abs(Math.sin(t*14))*.012:0;
@@ -515,7 +516,7 @@ function tick(){requestAnimationFrame(tick);const dt=Math.min(clock.getDelta(),.
  if(frame%2===0)coins.forEach(c=>{if(!c.got&&Math.abs(c.z-S.z)<40)c.m.rotation.y=t*3+c.z;});
  water.forEach(w=>{w.map.offset.x=t*.01;w.map.offset.y=t*.02;});
  for(let i=0;i<DN;i++){if(dlife[i]<=0)continue;dlife[i]-=dt;dpos[i*3]+=dvel[i*3]*dt;dpos[i*3+1]+=dvel[i*3+1]*dt;dpos[i*3+2]+=dvel[i*3+2]*dt;if(dlife[i]<=0)dpos[i*3+1]=-99;}dGeo.attributes.position.needsUpdate=true;
- if(frame%10===0)for(const o of culled){const dz=o.userData.z-S.z;o.visible=dz<14&&dz>-(scene.fog.far+30);}
+ if(frame%10===0)for(const o of culled){if(o.userData.got){o.visible=false;continue}const dz=o.userData.z-S.z;o.visible=dz<14&&dz>-(scene.fog.far+30);}
  const fov=62+S.boost*1.6;if(Math.abs(camera.fov-fov)>.05){camera.fov+=(fov-camera.fov)*.1;camera.updateProjectionMatrix();}
  camPos.lerp(tmp.set(S.x*.55,Math.max(S.y,0)*.7+2.35,S.z+3.3),Math.min(1,dt*6));
  camera.position.copy(camPos);if(S.shake>0){S.shake-=dt;camera.position.x+=(R()-.5)*S.shake*.5;camera.position.y+=(R()-.5)*S.shake*.5;}
@@ -529,6 +530,7 @@ buildLevel(Math.max(0,Math.min(save.open-1,11)));
 tick();
 $('play').disabled=false;$('load').textContent=save.open>1?`وصلت للمرحلة ${AR(save.open)}`:'جاهز!';
 useMeshyCar();
+window.__mw={S,startLevel,getCoins:()=>coins,getObs:()=>obstacles,getCulled:()=>culled,groundAt,world,W:()=>W,END:()=>END,SEG};
 }
 </script>
 <script src="/deeb-share.js" defer data-game="مشوار صغنّن" data-show="#start:not(.hide), #levels:not(.hide), #over:not(.hide)"></script>
