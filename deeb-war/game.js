@@ -4,7 +4,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {MISSIONS,ARENAS,DIFFS,LINES} from './levels.js?v=2';
+import {MISSIONS,ARENAS,DIFFS,LINES} from './levels.js?v=3';
 import {Net} from './net.js?v=2';
 import {setupFX} from '../js/deeb-fx.js?v=1';
 
@@ -78,7 +78,7 @@ function loadPBR(){const TL=new THREE.TextureLoader(),ks=['asphalt','sand','dirt
     MAT.plas=new THREE.MeshStandardMaterial({roughness:1});ap(MAT.plas,'plas',{ns:1.3})})}
 /* ===================== تحميل المجسمات ===================== */
 const gltf=new GLTFLoader();
-const MODELS={};const MODEL_LIST={soldier:'a/soldier.glb',enemy:'a/m/enemy.glb',hero:'a/m/hero.glb',rifle:'a/m/rifle.glb',pistol:'a/m/pistol.glb',sniper:'a/m/sniper.glb',rpg:'a/m/rpg.glb',jeep:'a/m/jeep.glb',tank:'a/m/tank.glb',heli:'a/m/heli.glb',sandbag:'a/m/sandbag.glb',barrel:'a/m/barrel.glb',crate:'a/m/crate.glb',tower:'a/m/tower.glb'};
+const MODELS={};const MODEL_LIST={soldier:'a/soldier.glb',enemy:'a/m/enemy.glb',hero:'a/m/hero.glb',rifle:'a/m/rifle.glb',pistol:'a/m/pistol.glb',sniper:'a/m/sniper.glb',rpg:'a/m/rpg.glb',jeep:'a/m/jeep.glb',tank:'a/m/tank.glb',heli:'a/m/heli.glb',sandbag:'a/m/sandbag.glb',barrel:'a/m/barrel.glb',crate:'a/m/crate.glb',tower:'a/m/tower.glb',smg:'a/m/smg.glb',shotgun:'a/m/shotgun.glb',lmg:'a/m/lmg.glb',dmr:'a/m/dmr.glb',container:'a/m/container.glb',crane:'a/m/crane.glb',house:'a/m/house.glb',barrier:'a/m/barrier.glb',lamp:'a/m/lamp.glb'};
 function loadModels(onp){
   const keys=Object.keys(MODEL_LIST);let done=0;const pbr=loadPBR();
   return Promise.all([pbr,...keys.map(k=>new Promise(res=>{gltf.load(MODEL_LIST[k],g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;if(o.material&&o.material.map)o.material.map.anisotropy=8}});MODELS[k]=g;onp(++done/keys.length);res()},undefined,()=>{onp(++done/keys.length);res()})}))]);
@@ -146,6 +146,9 @@ function applySky(k){
   sun.color.set(S.sun[0]);sun.intensity=S.sun[1];hemi.intensity=S.hemi;renderer.toneMappingExposure=S.exp;
   scene.environment=envTex;scene.environmentIntensity=k==='night'?.25:k==='sunset'?.7:.9;
 }
+const _grey=new Map();function greyMap(t){if(!t||!t.image)return null;if(_grey.has(t))return _grey.get(t);try{const im=t.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);const d=g.getImageData(0,0,c.width,c.height),a=d.data;
+  for(let i=0;i<a.length;i+=4){/* نحافظ على الصدا (البرتقالي) ونخلّي الدهان رمادي عشان يتلوّن */const r=a[i],gg=a[i+1],b=a[i+2],l=.3*r+.59*gg+.11*b;const rust=Math.max(0,Math.min(1,(gg-b)/60-(r-gg)/90));const v=Math.min(255,l*1.25);a[i]=v;a[i+1]=v;a[i+2]=v}
+  g.putImageData(d,0,0);const nt=new THREE.CanvasTexture(c);nt.colorSpace=THREE.SRGBColorSpace;nt.flipY=t.flipY;nt.wrapS=t.wrapS;nt.wrapT=t.wrapT;nt.anisotropy=8;_grey.set(t,nt);return nt}catch(e){_grey.set(t,null);return null}}
 function addBox(min,max,kind='w'){BOXES.push({min,max,kind});return BOXES[BOXES.length-1]}
 function boxGeo(w,h,d,x,y,z,uvS=4){const g=new THREE.BoxGeometry(w,h,d);const uv=g.attributes.uv,n=g.attributes.normal;
   for(let i=0;i<uv.count;i++){const nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i));const fw=nx>.5?d:w,fh=ny>.5?d:h;uv.setXY(i,uv.getX(i)*fw/uvS,uv.getY(i)*fh/uvS)}g.translate(x,y,z);return g}
@@ -185,7 +188,11 @@ function buildLevel(def){
       push(b.m,boxGeo(b.w,.3,b.d,b.x,y+b.h,b.z));
       continue;
     }
-    if(b.m==='cnt'){const T=TXP.cnt,cm=T&&T.d?new THREE.MeshStandardMaterial({map:T.d,normalMap:T.n||null,roughnessMap:T.r||null,color:b.c,roughness:.9,metalness:.45}):new THREE.MeshStandardMaterial({map:TX.cnt,color:b.c,roughness:.6,metalness:.35});const m=new THREE.Mesh(boxGeo(b.w,b.h,b.d,0,0,0,T&&T.d?2.6:(b.d>b.w?b.d:b.w)),cm);m.position.set(b.x,y+b.h/2,b.z);m.castShadow=m.receiveShadow=true;world.add(m);b.mesh=m}
+    if(b.inv){}
+    else if(b.m==='cnt'&&MODELS.container){const o=MODELS.container.scene.clone(true);const along=b.w>=b.d;const g=new THREE.Group();g.add(o);o.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(o),sz=bb.getSize(new THREE.Vector3()),c=bb.getCenter(new THREE.Vector3());o.position.set(-c.x,-bb.min.y,-c.z);const L0=Math.max(sz.x,sz.z),W0=Math.min(sz.x,sz.z),lx=sz.x>=sz.z;
+      const inner=new THREE.Group();inner.add(o);inner.scale.set(lx?(along?b.w:b.d)/L0:(along?b.d:b.w)/W0,b.h/sz.y,lx?(along?b.d:b.w)/W0:(along?b.w:b.d)/L0);const outer=new THREE.Group();outer.add(inner);if(along!==lx)outer.rotation.y=Math.PI/2;outer.position.set(b.x,y,b.z);
+      const tint=new THREE.Color(b.c||'#a33');o.traverse(m=>{if(m.isMesh){m.material=m.material.clone();const gm=greyMap(m.material.map);if(gm){m.material.map=gm;m.material.color.copy(tint).multiplyScalar(1.35)}else m.material.color.copy(new THREE.Color(1,1,1).lerp(tint,.55));m.castShadow=m.receiveShadow=true}});world.add(outer);b.mesh=outer}
+    else if(b.m==='cnt'){const T=TXP.cnt,cm=T&&T.d?new THREE.MeshStandardMaterial({map:T.d,normalMap:T.n||null,roughnessMap:T.r||null,color:b.c,roughness:.9,metalness:.45}):new THREE.MeshStandardMaterial({map:TX.cnt,color:b.c,roughness:.6,metalness:.35});const m=new THREE.Mesh(boxGeo(b.w,b.h,b.d,0,0,0,T&&T.d?2.6:(b.d>b.w?b.d:b.w)),cm);m.position.set(b.x,y+b.h/2,b.z);m.castShadow=m.receiveShadow=true;world.add(m);b.mesh=m}
     else if(b.m==='mtl'&&b.c){const T=TXP.cnt,mm=T&&T.d?new THREE.MeshStandardMaterial({map:T.d,normalMap:T.n||null,roughnessMap:T.r||null,color:b.c,roughness:.9,metalness:.45}):new THREE.MeshStandardMaterial({map:TX.mtl,color:b.c,roughness:.5,metalness:.6});const m=new THREE.Mesh(boxGeo(b.w,b.h,b.d,0,0,0,T&&T.d?2.6:4),mm);m.position.set(b.x,y+b.h/2,b.z);m.castShadow=true;world.add(m)}
     else if(b.m==='snd'&&MODELS.sandbag){ // أكياس رمل حقيقية من Meshy
       const along=b.w>=b.d,len=along?b.w:b.d,n=Math.max(1,Math.round(len/2.6)),seg=len/n;
@@ -210,7 +217,7 @@ function buildLevel(def){
   // المجسمات
   PROPS.length=0;for(const p of def.p)makeProp(p);
   // الكونتينر الأحمر في مهمة الميناء
-  for(const o of def.obj||[])if(o.k==='use')for(const pt of o.pts){const b=def.b.find(b=>b.mesh&&Math.abs(b.x-pt[0])<1.5&&Math.abs(b.z-pt[1])<3.2&&!(b.y>0));if(b){b.mesh.material.color.set(0xa81e14)}}
+  for(const o of def.obj||[])if(o.k==='use')for(const pt of o.pts){const b=def.b.find(b=>b.mesh&&Math.abs(b.x-pt[0])<1.5&&Math.abs(b.z-pt[1])<3.2&&!(b.y>0));if(b){b.mesh.traverse(m=>{if(m.material&&m.material.color)m.material.color.set(m.isMesh&&b.mesh.isGroup?0xd04030:0xa81e14)})}}
   buildNav();
   // الشمس تتبع اللاعب
   sun.position.set(...SKIES[def.sky].sunPos);
@@ -237,8 +244,8 @@ function procProp(t){
   else if(t==='hostage'){}
   return g;
 }
-const PROP_MODEL={crate:['crate',{h:1.1}],ammo:['crate',{h:.6}],barrel:['barrel',{h:1.25}],jeep:['jeep',{len:4.4}],tank:['tank',{len:7}],heli:['heli',{len:12}],tower:['tower',{h:8.8}]};
-const PROP_COL={crate:[.55,1.1],ammo:[.45,.5],barrel:[.42,1.25,'r'],jeep:[[1,2.2],1.9],car:[[.9,2.1],1.6],tank:[[1.8,3.4],2.4],tower:[1.4,6.1,'legs'],term:[.5,1.6],fountain:[4.2,.8,'r'],palm:[.3,7,'r'],lamp:[.15,7,'r']};
+const PROP_MODEL={crate:['crate',{h:1.1}],ammo:['crate',{h:.6}],barrel:['barrel',{h:1.25}],jeep:['jeep',{len:4.4}],tank:['tank',{len:7}],heli:['heli',{len:12}],tower:['tower',{h:8.8}],lamp:['lamp',{h:7.4}],crane:['crane',{h:27}],house:['house',{h:7.6}],barrier:['barrier',{len:3.2}]};
+const PROP_COL={crate:[.55,1.1],ammo:[.45,.5],barrel:[.42,1.25,'r'],jeep:[[1,2.2],1.9],car:[[.9,2.1],1.6],tank:[[1.8,3.4],2.4],tower:[1.4,6.1,'legs'],term:[.5,1.6],fountain:[4.2,.8,'r'],palm:[.3,7,'r'],lamp:[.15,7,'r'],barrier:[[1.6,.32],.85],house:[[3.3,3.05],7.6]};
 function makeProp(p){
   let obj;const pm=PROP_MODEL[p.t];
   if(pm&&MODELS[pm[0]]){obj=fitModel(MODELS[pm[0]].scene.clone(true),pm[1]);if(p.t==='ammo')obj.add(procProp('ammo').children[1]||new THREE.Group())}else obj=procProp(p.t);
@@ -250,8 +257,8 @@ function makeProp(p){
     else pr.box=addBox(new THREE.Vector3(p.x-ax,0,p.z-az),new THREE.Vector3(p.x+ax,c[1],p.z+az),p.t)}
   if(p.t==='heli'){pr.y=14;pr.ang=0;obj.position.y=14;pr.box=null;
     if(pm&&MODELS.heli){const bb=new THREE.Box3().setFromObject(obj);const top=bb.max.y-obj.position.y;const disc=new THREE.Mesh(new THREE.CircleGeometry(6.2,40),new THREE.MeshBasicMaterial({map:canvasTex(256,256,(g,w,h)=>{const gr=g.createRadialGradient(128,128,10,128,128,128);gr.addColorStop(0,'rgba(20,20,20,.0)');gr.addColorStop(.2,'rgba(20,20,20,.35)');gr.addColorStop(.95,'rgba(20,20,20,.25)');gr.addColorStop(1,'rgba(20,20,20,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=6;for(let a=0;a<4;a++){g.beginPath();g.moveTo(128,128);g.lineTo(128+Math.cos(a*1.57)*126,128+Math.sin(a*1.57)*126);g.stroke()}}),transparent:true,depthWrite:false,side:THREE.DoubleSide}));disc.rotation.x=-Math.PI/2;disc.position.y=top+.05;disc.name='rotor';obj.add(disc)}}
-  if(p.t==='lamp'&&L.sky==='night'&&ST.q!=='low'){const l=new THREE.PointLight(0xffd890,30,22,1.6);l.position.set(p.x,6.6,p.z+.4);world.add(l);
-    /* مخروط نور خفيف تحت العمود */const cone=new THREE.Mesh(new THREE.ConeGeometry(2.6,6.6,24,1,true),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.07,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:true}));cone.position.set(p.x,3.3,p.z+.4);world.add(cone)}
+  if(p.t==='lamp'&&L.sky==='night'&&ST.q!=='low'){const l=new THREE.PointLight(0xffd890,18,20,1.6);l.position.set(p.x,6.6,p.z+.4);world.add(l);
+    /* مخروط نور خفيف تحت العمود */const cone=new THREE.Mesh(new THREE.ConeGeometry(2.6,6.6,24,1,true),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:.028,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:true}));cone.position.set(p.x,3.3,p.z+.4);world.add(cone)}
   if(p.t==='hostage'){pr.npc=true}
   PROPS.push(pr);return pr;
 }
@@ -362,7 +369,7 @@ const WEAPONS={
 const VM_FLIP={};
 function makeViewModel(k){
   const g=new THREE.Group();const mk=MODELS[k]?k:{rifle:'rifle',pistol:'pistol',sniper:'sniper',rpg:'rpg',smg:'pistol',shotgun:'rifle',lmg:'rifle',dmr:'sniper'}[k];
-  if(MODELS[mk]){const o=MODELS[mk].scene.clone(true);const w=fitModel(o,{len:{pistol:.22,rpg:1.0,sniper:1.0,dmr:.95,lmg:.95,shotgun:.82,smg:MODELS.smg?.55:.34}[k]||.8});
+  if(MODELS[mk]){const o=MODELS[mk].scene.clone(true);const w=fitModel(o,{len:{pistol:.22,rpg:1.0,sniper:1.0,dmr:.95,lmg:.95,shotgun:.82,smg:MODELS.smg?.5:.34}[k]||.8});
     // نخلي السبطانة لقدام (-z)
     const bb=new THREE.Box3().setFromObject(w),sz=bb.getSize(new THREE.Vector3());w.rotation.y=(sz.x>sz.z?-Math.PI/2:0)+(VM_FLIP[k]||0);w.children[0].position.y-=sz.y/2;g.add(w);g.userData.model=true}
   else{const M=(c,r=.5,m=.6)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);g.add(m);return m};

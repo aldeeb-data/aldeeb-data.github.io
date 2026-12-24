@@ -40,7 +40,7 @@ function m1(){
   // مخزن كبير
   b.push({x:24,z:14,w:24,d:16,h:7,m:'mtl',hollow:1});
   // ونش الميناء
-  b.push({x:-8,z:-50,w:1.2,d:1.2,h:18,m:'mtl',c:'#d1a020'},{x:-2,z:-50,w:1.2,d:1.2,h:18,m:'mtl',c:'#d1a020'},{x:-5,z:-50,w:9,d:1.6,h:1.4,y:18,m:'mtl',c:'#d1a020'});
+  b.push({x:-8,z:-50,w:1.2,d:1.2,h:18,m:'mtl',c:'#d1a020',inv:1},{x:-2,z:-50,w:1.2,d:1.2,h:18,m:'mtl',c:'#d1a020',inv:1});p.push({t:'crane',x:-5,z:-50,r:Math.PI/2},{t:'crane',x:34,z:-50,r:Math.PI/2});
   // سور ومكتب أمن
   building(b,-36,32,10,8,4,'con');
   sand(b,-6,24);sand(b,-2,24);sand(b,8,-2,3,1);sand(b,-14,-4);
@@ -73,6 +73,9 @@ function m2(){
   // واحة في الآخر
   p.push({t:'tower',x:-16,z:12},{t:'tower',x:16,z:-12},{t:'jeep',x:-6,z:-38,r:0,id:'j1',hp:400},{t:'jeep',x:7,z:-44,r:.4,id:'j2',hp:400},{t:'tank',x:24,z:30,r:2.4},
     {t:'barrel',x:-3,z:-35},{t:'barrel',x:-2.3,z:-34.4},{t:'barrel',x:10,z:-41},{t:'crate',x:-8,z:4},{t:'crate',x:6,z:-3},{t:'palm',x:0,z:-68},{t:'palm',x:5,z:-72},{t:'palm',x:-6,z:-71},{t:'ammo',x:-9,z:4.8});
+  // قرية مهجورة على جناب الطريق + حواجز خرسانية للكمين
+  p.push({t:'house',x:-50,z:-14,r:.3},{t:'house',x:-52,z:16,r:-.4},{t:'house',x:50,z:12,r:2.9},{t:'house',x:52,z:-18,r:3.4},{t:'house',x:-26,z:-58,r:.1},{t:'house',x:28,z:56,r:3},
+    {t:'barrier',x:-7,z:-24},{t:'barrier',x:-3.6,z:-24},{t:'barrier',x:3.6,z:24},{t:'barrier',x:7,z:24},{t:'barrier',x:-20,z:-30,r:.5},{t:'barrier',x:20,z:32,r:-.4});
   [[-6,8],[6,-8],[-14,-12],[14,10],[0,-12],[-2,12],[-16,12,0,'sniper',4.5],[16,-12,0,'sniper',4.5]].forEach(([x,z,pat,type,y])=>e.push({x,z,y:y||0,type:type||'rifle',g:'A'}));
   [[-6,-46],[8,-50],[2,-56],[-10,-52]].forEach(([x,z])=>e.push({x,z,type:'rifle',g:'B'}));
   e.push({x:0,z:-48,type:'heavy',g:'B'});
@@ -88,6 +91,7 @@ function m2(){
 /* ============ المهمة ٣: قاعدة العدو ============ */
 function m3(){
   const b=[],p=[],e=[];
+  p.push({t:'house',x:-62,z:-30,r:.2},{t:'house',x:-64,z:22,r:-.2},{t:'house',x:62,z:30,r:3},{t:'house',x:64,z:-24,r:2.8},{t:'house',x:-20,z:66,r:1.6});
   wallRing(b,0,0,90,90,3.2,'con',[['s',10],['e',8]]);
   // عنابر
   for(let i=0;i<3;i++)building(b,-28+i*16,-26,11,18,4.2,'mtl');
@@ -123,7 +127,8 @@ function m4(){
   p.push({t:'fountain',x:0,z:0});
   sand(b,-6,6);sand(b,6,-6);sand(b,6,6,3,1);sand(b,-6,-6,3,1);
   p.push({t:'car',x:-12,z:10,r:1.57},{t:'car',x:12,z:-30,r:0},{t:'car',x:36,z:12,r:1.57},{t:'car',x:-36,z:-12,r:.2},{t:'jeep',x:-12,z:-36,r:0},
-    {t:'barrel',x:12,z:12},{t:'barrel',x:-12,z:-12},{t:'crate',x:10,z:-10},{t:'ammo',x:9.4,z:-10.6},{t:'lamp',x:-12,z:0},{t:'lamp',x:12,z:0},{t:'lamp',x:0,z:-12},{t:'lamp',x:0,z:12});
+    {t:'barrel',x:12,z:12},{t:'barrel',x:-12,z:-12},{t:'crate',x:10,z:-10},{t:'ammo',x:9.4,z:-10.6},{t:'lamp',x:-12,z:0},{t:'lamp',x:12,z:0},{t:'lamp',x:0,z:-12},{t:'lamp',x:0,z:12},
+    {t:'barrier',x:-14,z:-19},{t:'barrier',x:-10.6,z:-19},{t:'barrier',x:14,z:19},{t:'barrier',x:10.6,z:19},{t:'barrier',x:19,z:-12,r:1.57},{t:'barrier',x:-19,z:12,r:1.57});
   // قناصة على السطوح
   [[-24,-24,'s1'],[24,-24,'s2'],[24,24,'s3']].forEach(([x,z,id],k)=>{const bl=b.find(o=>o.x===x&&o.z===z);e.push({x:x+(k===1?-5:5),z:z+5,y:bl.h,type:'sniper',g:'S',id})});
   [[-12,-24],[12,-24],[-36,0],[36,0],[0,36],[-12,36],[12,-36]].forEach(([x,z])=>e.push({x,z,type:'rifle',g:'A'}));
