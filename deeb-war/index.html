@@ -16,6 +16,7 @@
 <meta name="twitter:image" content="https://aldeebdata.com/deeb-war/og.jpg">
 <meta name="theme-color" content="#0b0d10">
 <link rel="icon" href="../img/favicon.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d0a07"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -36,6 +37,7 @@
     <button class="mb" data-go="campaign"><b>الحملة</b><span>٥ مهمات بالقصة</span></button>
     <button class="mb" data-go="online"><b>أونلاين ضد صحابك</b><span>غرفة بكود — واي فاي أو داتا</span></button>
     <button class="mb" data-go="settings"><b>الإعدادات والتحكم</b><span>الصعوبة، الحساسية، الجودة</span></button>
+    <button class="mb" id="installbtn" style="display:none"><b>ثبّت اللعبة على جهازك</b><span>أيقونة على سطح المكتب وتفتح شاشة كاملة زي أي لعبة</span></button>
   </div>
   <div class="foot"><b>DEEB GAMES</b> — تطوير: محمد الديب · <a href="https://aldeebdata.com" target="_blank" rel="noopener">aldeebdata.com</a> · <button class="lnk" id="sharebtn">ابعتها لصحابك</button></div>
 </section>
@@ -166,7 +168,14 @@
   </div>
 </section>
 
-<script type="module" src="game.js?v=7"></script>
+<script type="module" src="game.js?v=8"></script>
+<script>
+/* تثبيت اللعبة كتطبيق على الكمبيوتر/الموبايل */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let deferredInstall=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;const b=document.getElementById('installbtn');if(b)b.style.display=''});
+addEventListener('appinstalled',()=>{const b=document.getElementById('installbtn');if(b)b.style.display='none'});
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#installbtn')&&deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;document.getElementById('installbtn').style.display='none'})}});
+</script>
 <script src="/deeb-exit.js" defer></script>
 </body>
 </html>

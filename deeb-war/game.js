@@ -455,7 +455,8 @@ function spawnEnemy(def){
 function playAnim(e,k,fade=.2){const A=e.mesh.acts;let a=A[k]||(k==='shoot'?A.idle:k==='walk'?A.run:null)||A.idle;if(!a||e.cur===a)return;if(k==='death'){a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true}a.reset().setEffectiveTimeScale(k==='walk'&&!A.walk?.6:1).fadeIn(fade).play();if(e.cur)e.cur.fadeOut(fade);e.cur=a}
 function headPos(e){return new THREE.Vector3(e.pos.x,e.pos.y+1.66*(e.T.scale||1),e.pos.z)}
 function damageEnemy(e,dmg,head,byPlayer,from){
-  if(!e.alive)return;e.hp-=dmg;e.alert=1;e.state='combat';e.lastSeen=P.pos.clone();e.react=0;
+  if(!e.alive)return;e.hp-=dmg;e.alert=1;if(e.state!=='cover')e.state='combat';e.lastSeen=P.pos.clone();e.react=0;
+  if(e.hp>0&&e.hp<e.maxhp*.65&&e.state!=='cover'&&byPlayer&&Math.random()<.55)tryCover(e);
   if(e.hp<=0){e.alive=false;e.deadT=0;playAnim(e,'death',.1);if(e.laser)e.laser.visible=false;
     if(byPlayer){P.kills++;if(head)P.heads++;killFeed(head?'طلقة في الراس!':'عدو وقع',head);hitMarker(true);if(P.kills===1)say('kill1')}
     // إنذار للي جنبه
@@ -473,29 +474,45 @@ function enemySees(e){
   const fov=e.state==='combat'?-1:.25;if(dir.dot(fwd)<fov&&d>4)return false;
   return losClear(eye,tgt);
 }
+/* ===== ذكاء الأعداء: ساتر حقيقي وقنابل ===== */
+let lastEnemyNade=0;
+function findCover(e){const pp=P.pos,head=new THREE.Vector3(pp.x,pp.y+1.5,pp.z);let best=null,bd=1e9;
+  for(const b of BOXES){if(b.ground||b.kind==='water'||b.max.y-b.min.y<1.0||b.min.y>.5)continue;const cx=(b.min.x+b.max.x)/2,cz=(b.min.z+b.max.z)/2;const de=Math.hypot(cx-e.pos.x,cz-e.pos.z);if(de>16)continue;
+    const away=new THREE.Vector3(cx-pp.x,0,cz-pp.z);if(away.lengthSq()<1)continue;away.normalize();
+    const hx=(b.max.x-b.min.x)/2+.7,hz=(b.max.z-b.min.z)/2+.7;const t=Math.min(hx/Math.max(1e-3,Math.abs(away.x)),hz/Math.max(1e-3,Math.abs(away.z)));
+    const c=new THREE.Vector3(cx+away.x*t,0,cz+away.z*t);if(BOXES.some(o=>!o.ground&&o.kind!=='water'&&c.x>o.min.x-.35&&c.x<o.max.x+.35&&c.z>o.min.z-.35&&c.z<o.max.z+.35&&o.min.y<1.5))continue;
+    if(losClear(new THREE.Vector3(c.x,1.2,c.z),head))continue;const dd=c.distanceTo(e.pos);if(dd<11&&dd<bd){bd=dd;best=c}}
+  return best}
+function tryCover(e){if(!e.T.speed||(e.coverCD||0)>0)return false;const c=findCover(e);if(!c)return false;e.coverPt=c;e.state='cover';e.coverT2=rnd(2,3.6);e.coverCD=rnd(7,11);if(Math.random()<.35)toast('العدو بيستخبى!');return true}
+function enemyNade(e,tgt){const from=headPos(e).clone();const h=new THREE.Vector3(tgt.x-from.x,0,tgt.z-from.z);const d=h.length();h.normalize();const vy=7.5,tt=2*vy/16;const a=clamp(d/(17*tt),.15,1);
+  throwNade(from,new THREE.Vector3(h.x*a,(vy-4)/17,h.z*a),'e');e.nadeCD=rnd(14,20);lastEnemyNade=performance.now();toast('⚠ قنبلة! ابعد بسرعة!');sfx('click',null,1)}
 function updateEnemy(e,dt){
   const D=DIFFS[ST.diff],T=e.T;
   if(e.mesh.mixer)e.mesh.mixer.update(dt);
   if(e.alive&&e.mesh.bones.RightArm&&(e.pos.distanceTo(P.pos)<70)){e.mesh.root.position.copy(e.pos);e.mesh.root.rotation.y=e.yaw+Math.PI;e.mesh.root.updateMatrixWorld(true);poseRifle(e.mesh)}
   if(!e.alive){e.deadT+=dt;if(!e.mesh.acts.death){e.mesh.root.rotation.x=Math.max(-Math.PI/2,-e.deadT*4)}if(e.deadT>12){world.remove(e.mesh.root)}return}
   const sees=P.alive&&enemySees(e);const toP=P.pos.clone().sub(e.pos);const dist=toP.length();
-  if(sees){e.lastSeen=P.pos.clone();e.lostT=0;if(e.state!=='combat'){e.alert+=dt*(dist<12?3:1.4)*(P.shotNoise>0?3:1);if(e.alert>=1){e.state='combat';e.react=D.react*rnd(.8,1.3);if(Math.random()<.4)say('spotted');for(const o of ENEMIES)if(o.alive&&o!==e&&o.pos.distanceTo(e.pos)<30&&o.state!=='combat'){o.state='combat';o.lastSeen=P.pos.clone();o.react=D.react*1.5}}}}
+  if(sees){e.lastSeen=P.pos.clone();e.lostT=0;if(e.state!=='combat'&&e.state!=='cover'){e.alert+=dt*(dist<12?3:1.4)*(P.shotNoise>0?3:1);if(e.alert>=1){e.state='combat';e.react=D.react*rnd(.8,1.3);if(Math.random()<.4)say('spotted');for(const o of ENEMIES)if(o.alive&&o!==e&&o.pos.distanceTo(e.pos)<30&&o.state!=='combat'){o.state='combat';o.lastSeen=P.pos.clone();o.react=D.react*1.5}}}}
   else{e.alert=Math.max(0,e.alert-dt*.2);if(e.state==='combat'){e.lostT+=dt;if(e.lostT>14){e.state='search'}}}
   // سمع ضرب النار
   if(P.shotNoise>0&&e.state!=='combat'&&dist<(P.shotNoise)){e.state='combat';e.lastSeen=P.pos.clone();e.react=D.react*1.3}
-  let moveTo=null,speed=0,anim='idle';
+  let moveTo=null,speed=0,anim='idle';e.coverCD=Math.max(0,(e.coverCD||0)-dt);e.nadeCD=Math.max(0,(e.nadeCD??rnd(4,9))-dt);
+  if(e.state==='cover'){const c=e.coverPt;if(!c){e.state='combat'}else{if(e.pos.distanceTo(c.clone().setY(e.pos.y))>.6){moveTo=c.clone();speed=e.T.speed*1.15;anim='run'}else{anim='idle';e.coverT2-=dt;e.yaw=angLerp(e.yaw,Math.atan2(-toP.x,-toP.z),dt*6)}
+    if(e.coverT2<=0||sees&&dist<6){e.state='combat';e.react=Math.min(e.react,.2)}}}
   if(e.state==='idle'){
     if(e.pat&&T.speed){const wp=e.pat[e.patI];moveTo=new THREE.Vector3(wp[0],0,wp[1]);if(e.pos.distanceTo(moveTo.setY(e.pos.y))<1){e.patI=(e.patI+1)%e.pat.length;e.waitT=rnd(1,3)}speed=1.4;anim='walk';if(e.waitT>0){e.waitT-=dt;moveTo=null}}
   }else if(e.state==='combat'||e.state==='search'){
     const tgt=e.lastSeen||P.pos;
-    if(sees){e.react-=dt;const want=Math.atan2(-(toP.x),-(toP.z));e.yaw=angLerp(e.yaw,want,dt*8);
-      if(e.react<=0){e.fireT-=dt;if(e.fireT<=0){enemyShoot(e,dist);if(--e.burst>0)e.fireT=T.rate;else{e.burst=(T.burst[0]+Math.random()*(T.burst[1]-T.burst[0]))|0;e.fireT=rnd(.8,1.6)*(T.rate>1?1:1)}}}
+    if(sees){e.hideT=0;e.react-=dt;const want=Math.atan2(-(toP.x),-(toP.z));e.yaw=angLerp(e.yaw,want,dt*8);
+      if(e.react<=0){e.fireT-=dt;if(e.fireT<=0){enemyShoot(e,dist);if(--e.burst>0)e.fireT=T.rate;else{e.burst=(T.burst[0]+Math.random()*(T.burst[1]-T.burst[0]))|0;e.fireT=rnd(.8,1.6)*(T.rate>1?1:1);if(Math.random()<.22)tryCover(e)}}}
       // حركة جانبية وساتر
       if(T.speed){e.coverT-=dt;if(dist>T.range*.7){moveTo=P.pos.clone();speed=T.speed;anim='run'}else if(dist<5){moveTo=e.pos.clone().sub(toP.clone().normalize().multiplyScalar(3));speed=T.speed*.8;anim='run'}
         else{if(e.coverT<=0){e.strafe=rnd(-1,1)>0?1:-1;e.coverT=rnd(1.2,2.8)}const side=new THREE.Vector3(toP.z,0,-toP.x).normalize().multiplyScalar(e.strafe);moveTo=e.pos.clone().add(side.multiplyScalar(2));speed=T.speed*.45;anim='shoot'}}
       else anim='shoot';
       if(e.laser){e.laser.visible=true;const a=headPos(e);const b=P.pos.clone().setY(P.pos.y+1.3);e.laser.position.copy(a);e.laser.lookAt(b);e.laser.scale.z=a.distanceTo(b)}
-    }else{if(e.laser)e.laser.visible=false;if(T.speed&&tgt){moveTo=tgt.clone();speed=e.state==='search'?1.8:T.speed;anim='run';if(e.pos.distanceTo(tgt)<1.5){e.lastSeen=null;e.state=e.state==='search'?'idle':'search';if(e.state==='search')e.lastSeen=e.pos.clone().add(new THREE.Vector3(rnd(-12,12),0,rnd(-12,12)))}}}
+    }else{if(e.laser)e.laser.visible=false;e.hideT=(e.hideT||0)+dt;
+      if(e.state==='combat'&&e.lastSeen&&e.hideT>2.2&&e.nadeCD<=0&&T.speed&&ST.diff>0&&performance.now()-lastEnemyNade>7000){const dl=e.pos.distanceTo(e.lastSeen);if(dl>7&&dl<26)enemyNade(e,e.lastSeen)}
+      if(T.speed&&tgt){moveTo=tgt.clone();speed=e.state==='search'?1.8:T.speed;anim='run';if(e.pos.distanceTo(tgt)<1.5){e.lastSeen=null;e.state=e.state==='search'?'idle':'search';if(e.state==='search')e.lastSeen=e.pos.clone().add(new THREE.Vector3(rnd(-12,12),0,rnd(-12,12)))}}}
   }
   // الحركة بالمسار
   if(moveTo&&speed&&e.y==null||moveTo&&speed&&!(e.y>0)){

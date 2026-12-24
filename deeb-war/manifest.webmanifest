@@ -1,0 +1,21 @@
+{
+  "name": "الديب — مهمة ب-001 | DEEB GAMES",
+  "short_name": "الديب",
+  "description": "لعبة حرب مصرية من ديب جيمز: حملة «الديب» ب-001 وأونلاين ضد صحابك",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/deeb-war/",
+  "start_url": "/deeb-war/",
+  "scope": "/deeb-war/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0d0a07",
+  "theme_color": "#0d0a07",
+  "categories": ["games", "action"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
