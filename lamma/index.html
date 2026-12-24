@@ -1515,6 +1515,7 @@ $('#quit').onclick=()=>goMenu();
 
 let capT=null;
 function renderLobby(force){
+ if(!force&&document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('nmi'))return; // متبوّظش الكتابة في خانة الاسم
  const key=JSON.stringify(PL)+botFill+(capT?capT.join():'')+lv;if(!force&&key===lastLobby)return;lastLobby=key;
  $('#slots').innerHTML=PL.map((p,i)=>{const c=COLORS[p.slot];const kb=p.dev==='kb';
   const kb_=(f,lab)=>`<span>${lab}</span><button data-i="${i}" data-f="${f}" class="${capT&&capT[0]==i&&capT[1]==f?'wait':''}">${capT&&capT[0]==i&&capT[1]==f?'دوس الزرار…':(f==='a'?aName(p.keys.a):kName(p.keys[f]))}</button>`;
@@ -1533,7 +1534,9 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest
  if(t.classList.contains('on')){PL[i].on=!PL[i].on;saveP();renderLobby(true)}
  else if(t.dataset.f){capT=[i,t.dataset.f];renderLobby(true)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.classList&&t.classList.contains('dv')){PL[+t.dataset.i].dev=t.value;saveP();renderLobby(true)}});
-document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('nmi')){PL[+t.dataset.i].name=t.value.trim()||PL[+t.dataset.i].name;saveP()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('nmi')){const v=t.value.trim();if(v){PL[+t.dataset.i].name=v.slice(0,14);saveP()}}});
+document.addEventListener('focusout',e=>{const t=e.target;if(t.classList&&t.classList.contains('nmi')){if(!t.value.trim())t.value=PL[+t.dataset.i].name;setTimeout(()=>renderLobby(true),0)}});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.classList.contains('nmi')){e.stopPropagation();if(e.key==='Enter')t.blur()}},true);
 addEventListener('keydown',e=>{if(!capT||state!=='lobby')return;e.preventDefault();e.stopImmediatePropagation();if(e.code==='Escape'){capT=null;renderLobby(true);return}
  const [i,f]=capT,p=PL[i];if(f==='a')p.keys.a=[e.code];else p.keys[f]=e.code;capT=null;saveP();renderLobby(true)},true);
 function lobbyStep(){renderLobby()}
