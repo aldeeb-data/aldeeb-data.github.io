@@ -640,7 +640,7 @@ function playerFire(){
   else for(const e of ENEMIES){if(!e.alive)continue;const sc=e.T.scale||1;const ht=raySphere(from,dir,headPos(e),.16*sc);const bt=rayCyl(from,dir,e.pos.x,e.pos.z,.32*sc,e.pos.y,e.pos.y+1.52*sc);
       if(ht>=0&&ht<best){best=ht;target=e;head=true}if(bt>=0&&bt<best){best=bt;target=e;head=false}}
   // الهليكوبتر والعربيات والبراميل
-  let propHit=null;for(const pr of PROPS){if(!pr.alive||!pr.hp)continue;let t=-1;if(pr.t==='heli')t=raySphere(from,dir,pr.obj.position,3);else if(pr.box)t=rayBox(from,dir,pr.box,best);if(t>=0&&t<best){best=t;propHit=pr;target=null}}
+  let propHit=null;for(const pr of PROPS){if(!pr.alive||!pr.hp)continue;let t=-1;if(pr.t==='heli')t=raySphere(from,dir,pr.obj.position,3);else if(pr.box)t=rayBox(from,dir,pr.box,best+.01);if(t>=0&&t<=best+.005){best=t;propHit=pr;target=null}}
   const hp=from.clone().addScaledVector(dir,best);
   tracer(from.clone().add(new THREE.Vector3(0,-.06,0).applyQuaternion(camera.quaternion)).addScaledVector(dir,.8),hp);
   if(target){const fall=clamp(1-best/W.range,.5,1);const dmg=W.dmg*(head?W.head:1)*fall;P.hits++;
