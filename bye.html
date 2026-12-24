@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>خرجت من اللعبة — DEEB GAMES</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0a07;color:#fff;font-family:Cairo,Tahoma,Arial,sans-serif}
+body{display:flex;align-items:center;justify-content:center;text-align:center}
+.box{padding:28px 22px;max-width:420px}
+.ic{font-size:56px;margin-bottom:6px}
+h1{margin:0 0 8px;font-size:26px;color:#e7b23c}
+p{margin:0 0 22px;color:#cfc6b6;font-size:16px;line-height:1.8}
+kbd{background:#2a231a;border:1px solid #5a4a30;border-radius:6px;padding:1px 7px;font-family:Tahoma,Arial;color:#fff}
+a,button{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:13px;border-radius:14px;border:0;font:700 17px Cairo,Tahoma,sans-serif;text-decoration:none;cursor:pointer}
+.p{background:#e7b23c;color:#2a1a05}.s{background:#2a231a;color:#fff}
+small{display:block;margin-top:18px;color:#7d7262}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="ic">👋</div>
+  <h1>خرجت من اللعبة</h1>
+  <p id="msg">اللعبة اتقفلت. تقدر تقفل التاب ده دلوقتي بـ <span dir="ltr"><kbd>Ctrl</kbd> + <kbd>W</kbd></span>.</p>
+  <a class="p" id="back" href="/">ارجع للعبة</a>
+  <a class="s" href="/#games">ألعاب تانية من DEEB GAMES</a>
+  <small>DEEB GAMES · aldeebdata.com</small>
+</div>
+<script>
+(function(){var q=new URLSearchParams(location.search),g=q.get('g'),u=q.get('u');
+ if(g)document.getElementById('msg').innerHTML='خرجت من «'+g.replace(/[<>&"]/g,'')+'». تقدر تقفل التاب ده دلوقتي بـ <span dir="ltr"><kbd>Ctrl</kbd> + <kbd>W</kbd></span>.';
+ if(/Android|iPhone|iPad/i.test(navigator.userAgent))document.getElementById('msg').textContent=(g?'خرجت من «'+g+'».':'خرجت من اللعبة.')+' تقدر تقفل الصفحة دي من المتصفح.';
+ var b=document.getElementById('back');if(u&&/^\/[\w\-\/.]*$/.test(u))b.href=u;else b.style.display='none';
+ try{window.close()}catch(e){}})();
+</script>
+</body>
+</html>

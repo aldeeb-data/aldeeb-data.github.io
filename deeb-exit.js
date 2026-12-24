@@ -2,7 +2,7 @@
    الاستخدام: <script src="/deeb-exit.js" defer></script>
    data-pos (اختياري): tl | tr | bl | br  — مكان الزرار (افتراضي tl = فوق شمال)
    data-y / data-x (اختياري): إزاحة بالبكسل من الحافة
-   data-to (اختياري): الصفحة اللي يرجع لها لو المتصفح مقفلش النافذة (افتراضي ألعاب الموقع)
+   data-to (اختياري): الصفحة اللي يروح لها لو المتصفح مقفلش النافذة (افتراضي /bye.html)
    Developed and provided by : Mohammad Aldeeb — aldeebdata.com */
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
   var S = document.currentScript || {};
   var D = S.dataset || {};
   var POS = D.pos || 'tl', Y = (D.y || 8) + 'px', X = (D.x || 8) + 'px';
-  var TO = D.to || 'https://aldeebdata.com/#games';
+  var TO = D.to || ('/bye.html?g=' + encodeURIComponent(document.title.split(/[—|–-]/)[0].trim()) + '&u=' + encodeURIComponent(location.pathname));
   var side = (POS.charAt(0) === 'b' ? 'bottom:' : 'top:') + Y + ';' + (POS.charAt(1) === 'r' ? 'right:' : 'left:') + X + ';';
 
   var css = '' +
@@ -33,8 +33,13 @@
     try { if (document.pointerLockElement) document.exitPointerLock(); } catch (e) {}
     try { document.querySelectorAll('audio,video').forEach(function (m) { m.pause(); }); } catch (e) {}
     try { window.close(); } catch (e) {}
-    /* لو المتصفح ما سمحش يقفل النافذة، نرجع لصفحة الألعاب */
-    setTimeout(function () { location.href = TO; }, 200);
+    /* لو المتصفح ما سمحش يقفل النافذة (كروم بيمنع ده للتابات العادية):
+       نرجع للصفحة اللي جيت منها لو موجودة، وإلا صفحة «خرجت من اللعبة» خفيفة توقف اللعبة تمامًا */
+    setTimeout(function () {
+      var ref = document.referrer, here = location.href.split('#')[0];
+      if (ref && ref.split('#')[0] !== here && history.length > 1) { history.back(); setTimeout(function () { location.replace(TO); }, 700); }
+      else location.replace(TO);
+    }, 200);
   }
 
   function init() {
