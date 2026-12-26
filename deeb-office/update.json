@@ -1,0 +1,14 @@
+{
+ "app": "DEEB OFFICE",
+ "version": "2.7.3",
+ "date": "26/12/2026",
+ "notes": [
+  "أول تحديث عبر زر «البحث عن تحديثات»: للتأكد من عمل قناة التحديث على الجهاز.",
+  "لا تغيير في وظائف البرنامج في هذا الإصدار."
+ ],
+ "url": "deeb_office_2.7.3.bin",
+ "size": 3307148,
+ "sha256": "225a4e2de6884f73ef76e44b17020dab456ff1a38a0fdb8912d035e5a276e304",
+ "sig": "YVdwByXzzU7/OR9CZIgfbAGWZ8MRcB8Ilw/EIC/phD/joVro3sx7JSjudHB9vjq/cFmnR+Ckd/eNcq+KaVDhDw==",
+ "min": "2.7.2"
+}
