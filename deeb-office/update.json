@@ -1,16 +1,16 @@
 {
  "app": "DEEB OFFICE",
- "version": "2.7.7",
+ "version": "2.7.8",
  "date": "26/12/2026",
  "notes": [
-  "حفظ لقطة الشاشة وسطر تشخيص عند تعذر فحص عميل في مراقب البوابة",
-  "قراءة أوسع لصفحة «مستنداتي» في منظومة الخدمات الضريبية",
-  "تصحيح صياغة التقرير عند عدم اكتمال الفحص",
+  "صلاحية مراقب البوابة للموظف: عرض نتائج الفحص وتشغيله من جهازه دون بيانات الدخول",
+  "المدير يعرض نتائج المراقب من أي جهاز مرتبط",
+  "حفظ لقطة الشاشة وسطر تشخيص عند تعذر الفحص وقراءة أوسع لصفحة «مستنداتي»",
   "خانات الرقم السري لا تُعرض للحفظ في المتصفح"
  ],
- "url": "deeb_office_2.7.7.bin",
- "size": 3312505,
- "sha256": "163f61f349abb2e0fd0c7deab09334a80fd457880930d0a5426ed8f9544e2bf0",
- "sig": "lfLV5ofxZFiVOuJszCFGI3SQgwlkBUJ8nPx0Lp6BMD1K4GpVBGXsUqaHy8mgP2swG0w7pZwSZEifP4wmBoQmDg==",
+ "url": "deeb_office_2.7.8.bin",
+ "size": 3313955,
+ "sha256": "969fa04a192a8374fdd70c0e5c89ed404a76034dcc59df7e9165db7dbb0894b4",
+ "sig": "kd3kQpWCpCcf8iJPVXppceYKl3BSDA5Zx2nRGvEE8rulBQ5Z3ZxKptWvOOnjinRnJa3nKRx7Y0wESjka5dw2Bw==",
  "min": "2.7.2"
 }
