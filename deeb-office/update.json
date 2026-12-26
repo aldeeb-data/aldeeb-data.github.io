@@ -8,9 +8,9 @@
   "حفظ لقطة الشاشة وسطر تشخيص عند تعذر الفحص وقراءة أوسع لصفحة «مستنداتي»",
   "خانات الرقم السري لا تُعرض للحفظ في المتصفح"
  ],
- "url": "deeb_office_2.7.8.bin",
- "size": 3313955,
- "sha256": "969fa04a192a8374fdd70c0e5c89ed404a76034dcc59df7e9165db7dbb0894b4",
- "sig": "kd3kQpWCpCcf8iJPVXppceYKl3BSDA5Zx2nRGvEE8rulBQ5Z3ZxKptWvOOnjinRnJa3nKRx7Y0wESjka5dw2Bw==",
+ "url": "deeb_office_2.7.8s.bin",
+ "size": 254192,
+ "sha256": "865fbc78a579f98c1aea39735a9693b06fc1767a12e32ca8c291d90b381d73d6",
+ "sig": "EIifqHBfl6jGmu2l0ajusP8yTemxQ9s/95o6KTWMCnqZK7C5dnGGdlsicfFsnn9F7fj6D2vKHTO4xtWsQbKTBA==",
  "min": "2.7.2"
 }
